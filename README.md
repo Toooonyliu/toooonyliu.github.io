@@ -6,6 +6,7 @@ Tony Liu's portfolio of product, UX and game design work, hand-built in HTML, CS
 
 | Project | What it is | Links |
 | --- | --- | --- |
+| **Duowen (多问)** | Transcription workspace for reviewing and organizing recordings | [Project](https://toooonyliu.github.io/projects/duowen/) · [Try Duowen](https://duowen-sandbox-trial.vercel.app/#/upload) · [Source](https://github.com/Toooonyliu/Duowen) |
 | **One Cut Atlas** (Project 2) | Pixel-art travel and sword-duel game with an AI backend | [Play](https://toooonyliu.github.io/projects/one-cut-atlas/) · [README](projects/one-cut-atlas/README.md) · [Walkthrough](https://toooonyliu.github.io/projects/one-cut-atlas/presentation.html) · [Prompt log](projects/one-cut-atlas/prompt_log.md) · [Backend](https://github.com/Toooonyliu/OneCutAtlas_Backend) |
 | **Mibly** | Map-first social food product-design case study with a separate AI process reflection | [Case study](https://toooonyliu.github.io/projects/mibly/) · [AI process](https://toooonyliu.github.io/projects/mibly/ai-process.html) · [README](projects/mibly/README.md) |
 | **Nail the Moment** | Manicure-history, 3D-design and AR-preview case study with animated feature demonstrations | [Case study](https://toooonyliu.github.io/projects/nail-the-moment/) · [README](projects/nail-the-moment/README.md) |
