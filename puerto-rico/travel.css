@@ -185,3 +185,9 @@ input{padding:13px 16px;border-radius:25px;border:1px solid #ccc;width:100%;marg
 #atlas{background-color:#d8f2fa;background-image:url("data:image/svg+xml,%3Csvg width='71' height='55' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M8 11q5 4 10 0q5 4 10 0M48 40q4 3 8 0q4 3 8 0' fill='none' stroke='%23ffffff' stroke-width='1.6' opacity='.7'/%3E%3C/svg%3E")}
 #atlas .pin{background:white;border-color:#fff}
 #atlas .leaflet-control-zoom{border:0;border-radius:20px;overflow:hidden;box-shadow:0 1px 5px #14201824}
+.plan{font-size:14px;line-height:1.65;margin:0 0 20px;max-width:830px}
+.plan b{color:var(--blue);font-size:13px}
+.plan p{margin:6px 0;color:#484745}
+.plan strong{color:var(--ink);margin-right:6px}
+.plan small{display:block;color:var(--muted);margin-top:10px}
+.plan a{color:var(--blue);text-underline-offset:3px}

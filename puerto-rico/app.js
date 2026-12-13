@@ -1,14 +1,22 @@
-
 const days=[
- ['抵达圣胡安',2,'晚上到，放下行李就休息。饿了再看看 Calle Loíza 附近还有什么开着。',[6],'明天再出发！'],
- ['雨林与东海岸',12,'选有往返接送的雨林半日游，顺路去 Luquillo 吃鱼。下大雨就和 17 日的老城散步对调。',[10,44,6],'去雨林找小青蛙！'],
- ['C 岛 · 白沙与浮潜',13,'先约好两段海滩接送。上午看水下，下午躺沙滩，返程前在 Dewey 吃饭。海况不佳就留在主岛。',[31,32,33,29,30,38,40],'去看海龟吧！'],
- ['老圣胡安漫步',0,'沿彩色街巷逛书店，午饭后往海角走，傍晚沿城墙找晚餐。只想坐着喝咖啡也行。',[14,19,20,0,2,15,16,1,3],'今天带上相机！'],
- ['从画廊到壁画街',14,'Miramar 看设计，Santurce 拍壁画。街区间打车，晚上在老宅吃饭或去 La Placita 听音乐。',[21,5,17,4,7],'晚饭吃哪家？'],
- ['V 岛 · 追一场荧光海',15,'白天留给南岸小镇。早场、送港、回船和回城车都落实再夜游。也可改去主岛西南的 La Parguera。',[27,26,22,23,24,37,39],'等天黑，去划船！'],
- ['慢逛海岸或远行',1,'昨晚回得晚就睡到自然醒，喝咖啡、去海边。想跑远点，烤猪肉公路、庞塞或西岸灯塔挑一个，先约往返车。',[43,18,8,9,42,41],'海边再坐一会儿。']
+ ['抵达圣胡安',2,'今晚只入住。饿了就近吃点东西，把防雨袋、相机和明天的鞋备好。',[6],'今晚早点睡！'],
+ ['老城 · 彩色街巷',0,'从 Calle Sol 和 Luna 的门窗开始拍，走到 Laberinto 翻书。午饭选 Manolín，下午随光线走，风大就进 Chocobar 坐坐。',[14,19,0,20,2,16,1],'今天拍几扇门？'],
+ ['街区 · 艺术与咖啡',5,'上午在 Calle Loíza 喝咖啡，沿街慢逛。下午去 Miramar 看设计或去 Calle Cerra 拍壁画，选一处就好。晚餐可留在 Miramar。',[43,21,17,4,5],'这面墙好上镜！'],
+ ['El Yunque · 半日雨林',12,'上午看 La Coca 瀑布，在 Yokahú 塔看树冠。只走开放路段，不下溪。下午回城休息，晚餐就近解决。',[10,50,51,6],'去听雨林的声音！'],
+ ['C 岛 · 自驾看海',3,'优先查 Isla Grande 往返 CPX。上岛取车后去 Tamarindo 和 Flamenco，留大段时间坐在沙滩上。Dewey 吃饭后还车，回城再约同学。',[40,31,32,33,29,38],'只挑两片海滩！'],
+ ['潟湖与周六夜',15,'上午去 Condado 潟湖，优先问自然向导能否在许可水域浮潜。若不适合就从岸边观察海牛。下午回去午睡，晚饭后和同学逛 La Placita。',[45,13,7,46,47],'今晚一起听音乐！'],
+ ['海边慢慢走',1,'睡醒去喝咖啡，走到 Ocean Park 看海。若全天有空、海况允许，可补一次向导浮潜。晚班机也别把行程排满。',[43,18,13,6],'最后一杯咖啡？']
 ]
-const islands=['主岛','V 岛 · Vieques','C 岛 · Culebra'],layers=['餐厅','Tour 活动','摄影点','小店','交通']
+const plan=[
+ ['0 项 · 入住','全岛白天大风，北岸离岸流风险高。晚上不下水。','若从 SJU 到达，叫车约 10–25 分钟，另留取行李和等车时间。','提前确认次日天气，今晚不赶餐厅。'],
+ ['2 段 · 步行约 3–5 公里','老城约 32°C，白天阵雨概率 20%，风强。高离岸流风险持续至 16 日清晨，避开浪边和暴露的城墙。','约 9:30 后打车到老城，预留 20–40 分钟。下午 3:30 前回，或吃完晚餐再走。','想拍人少的街道可以提早去，午间进书店避晒。'],
+ ['2 段 · 街拍半天','市区约 31°C，白天阵雨概率 30%。近海外浪仍大，今天留在陆地。','上午步行，下午到 Miramar 约 10–25 分钟。街区间叫车，傍晚避开通勤车流。','遇雨先查 MADMi 当日展期。想多走路，就把时间留给小店和咖啡馆。'],
+ ['1 个半日活动 · 两处短停','山区约 24°C，白天阵雨概率 20%。比周三更适合进山。雷雨、涨水或道路关闭就改市区。','建议 7:30 左右出发，含接送小团或包车，单程预留 60–90 分钟。约 14:00 离山，别指望在林区临时叫车。','若同学已到，晚上在 Calle Loíza 简单吃。翌日要早起，今晚不赶酒吧。'],
+ ['1 个日归 · 2 处海滩','C 岛约 29°C，白天阵雨概率 40%，风约 8–16 公里/时。近海外浪仍可能偏大，浮潜听现场向导判断。','到 SIG 预留 15–35 分钟，另计值机。备选是约 75–105 分钟到 Ceiba，再提前至少 1 小时抵港。先锁三人往返和单日租车，岛上取还车。','没有合适票或车就改约岛上接送，或留在主岛。返程前留加油、还车和报到时间。回城后再约 Bebo’s，别订固定晚餐。'],
+ ['白天 1 项 · 晚上 1 区','市区约 29°C，白天阵雨概率 30%。先核实水质、能见度和开放情况。海牛是野生动物，只能偶遇。','早上打车去潟湖约 10–20 分钟。周六晚到 La Placita 留 20–40 分钟，在外围下车，约好同一上车点。','18:30 左右 Santaella 和同学聚餐，提前确认大桌。饭后走到广场、El Coco de Luis，再看气氛决定下一家。若改去老城，整晚留在那边。'],
+ ['0–1 项 · 返程机动','市区约 28°C，属远期模型预估。上午重新看海滩旗示和离岸流预报。','附近步行。若当天飞离，从住处到 SJU 留 15–30 分钟车程，另算行李、排队和航司要求的提前量。','若还住一晚，同学可约老城 Princesa 晚餐，再步行去 La Factoría。']
+]
+const islands=['主岛','V 岛 · Vieques','C 岛 · Culebra'],layers=['餐厅','Tour 活动','摄影点','小店','交通','夜生活']
 const $=id=>document.getElementById(id)
 const icon=k=>`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${icons[k]}</svg>`
 const art=i=>`<span class="art" style="background-position:${i%4*100/3}% ${Math.floor(i/4)*100/3}%"></span>`
@@ -19,7 +27,7 @@ document.querySelector('.close').innerHTML=icon('close')
 function scene(){
  return ['Coquí','Guacamayo','Tortuga'].map((name,i)=>{
  const sayings=[['先吃大蕉泥吧！','记得约回程车！'],[days[day][4],'¡Vamos! 出发！'],['慢一点也没关系。','海边见！']]
- return `<button data-speaker="${'ABC'[i]}" onclick="speak(${i})" class="speaker" aria-pressed="${speaker===i}">${speaker===i?`<span class="speech"><span>${['San Juan','El Yunque','Culebra','Old San Juan','Santurce','Vieques','Puerto Rico'][day]}</span><strong>${sayings[i][line]}</strong></span>`:''}<span class="art" style="background-position:${i*50}% 50%"></span><span class="friend-name">${name}</span></button>`
+ return `<button data-speaker="${'ABC'[i]}" onclick="speak(${i})" class="speaker" aria-pressed="${speaker===i}">${speaker===i?`<span class="speech"><span>${['San Juan','Old San Juan','Santurce','El Yunque','Culebra','Condado','Ocean Park'][day]}</span><strong>${sayings[i][line]}</strong></span>`:''}<span class="art" style="background-position:${i*50}% 50%"></span><span class="friend-name">${name}</span></button>`
  }).join('')
 }
 function speak(i){line=speaker===i?1-line:0;speaker=i;$('scene').innerHTML=scene()}
@@ -32,8 +40,8 @@ function details(id){
 }
 function locate(id){dialog.close();const p=places[id];island=p.island;layer=p.layer;street=true;go('map');map.setView(p,15,{animate:false});map.openTooltip(p.name,p,{direction:'bottom',offset:[0,18]})}
 $('privacy').onclick=()=>modal(`<h2 id="detail-title">出行贴士</h2>
-<h3>三人同行 · 每晚回 San Juan</h3><p>市内街区之间打车，到了就步行。雨林、离岛和远郊先约好往返。餐厅与活动均为备选，价格来自先前攻略，出发前再核实营业、余位和接送。</p>
-<h3>C 岛 · 先约两片海滩之间的车</h3><p>飞到 CPX 或从 Ceiba 坐船到 Dewey。码头往返 Flamenco 可问共享小巴，去 Tamarindo 另约车。岛上别依赖 Uber。</p>
+<h3>白天三人 · 晚餐可加人</h3><p>18 日起先在群里确认晚餐人数，6 人以上先问大桌、订金和分账。喝酒后不开车。市内街区之间打车，到了就步行。雨林、离岛和远郊先约好往返。餐厅与活动均为备选，价格来自先前攻略，出发前再核实营业、余位和接送。</p>
+<h3>C 岛 · 先查返程和单日租车</h3><p>先查 <a target="_blank" href="https://www.viequesairlink.com/">SIG 到 CPX 航班</a>，或从 Ceiba 坐船到 Dewey。主岛租车不能直接带上船。可问 Jerry’s Jeep Rental 单日租车，确认年龄、驾照、保险和还车接驳。码头往返 Flamenco 可问共享小巴，去 Tamarindo 另约车。岛上别依赖 Uber。</p>
 <h3>V 岛 · 先解决怎么回来</h3><p>码头在北，夜游在南。问清持牌团能否衔接早场和晚船。若搭 21:30 的船，按 20:30 抵港倒推。Ceiba 另需回城车，抵达可能过午夜。若衔接不上，改选含接送的全程团或主岛 Laguna Grande。</p>
 <div class="sheet-actions"><a class="action" href="https://www.puertoricoferry.com/" target="_blank">官方船票 ↗</a><a class="action" href="https://abessnorkeling.com/faq/" target="_blank">V 岛夜游 ↗</a><a class="action" href="https://www.weather.gov/sju/" target="_blank">天气与海况 ↗</a></div>`)
 document.addEventListener('click',e=>{
@@ -48,8 +56,8 @@ document.addEventListener('click',e=>{
  }
 })
 function go(p){page=p;tag='';if(p==='itinerary')street=false;render();scrollTo(0,0)}
-function choose(key,i){if(key==='island'){island=i;layer=layer===3&&i?0:layer}else layer=i;tag='';render()}
-function filters(names,key,value){return '<div class="filters">'+names.map((s,i)=>key==='layer'&&i===3&&island?'':`<button class="pill" aria-pressed="${i===value}" onclick="choose('${key}',${i})">${s}</button>`).join('')+'</div>'}
+function choose(key,i){if(key==='island'){island=i;layer=(layer===3||layer===5)&&i?0:layer}else layer=i;tag='';render()}
+function filters(names,key,value){return '<div class="filters">'+names.map((s,i)=>key==='layer'&&(i===3||i===5)&&island?'':`<button class="pill" aria-pressed="${i===value}" onclick="choose('${key}',${i})">${s}</button>`).join('')+'</div>'}
 function render(){
  if(map){map.remove();map=null}
  $('nav').innerHTML=pages.map(([k,t,s])=>`<button class="nav-btn" data-page="${k}" aria-current="${page===k?'page':'false'}">${icon(s)}${t}</button>`).join('')
@@ -59,7 +67,7 @@ function render(){
  if(page==='itinerary'){
  const [title,a,note,ids]=days[day]
  list=ids.map(i=>places[i]);region=list[0].island
- head=`<div class="scene" id="scene">${scene()}</div><div class="calendar">${days.map((_,i)=>`<button class="date" aria-pressed="${i===day}" onclick="day=${i};speaker=1;line=0;render()"><small>周${'一二三四五六日'[i]}</small><strong>12/${i+14}</strong></button>`).join('')}</div><div class="dayhead">${art(a)}<h1>${title}</h1><span>12 月 ${day+14} 日</span></div><p class="intro">${note}</p>`
+ head=`<div class="scene" id="scene">${scene()}</div><div class="calendar">${days.map((_,i)=>`<button class="date" aria-pressed="${i===day}" onclick="day=${i};speaker=1;line=0;render()"><small>周${'一二三四五六日'[i]}</small><strong>12/${i+14}</strong></button>`).join('')}</div><div class="dayhead">${art(a)}<h1>${title}</h1><span>12 月 ${day+14} 日</span></div><div class="plan"><b>${plan[day][0]}</b><p>${note}</p><p><strong>天气</strong> ${plan[day][1]}</p><p><strong>交通</strong> ${plan[day][2]}</p><p><strong>备选</strong> ${plan[day][3]}</p><small>12/13 预报快照 · 车程为单程估算 · <a target="_blank" rel="noopener" href="https://www.weather.gov/beach/sju">海况</a> · <a target="_blank" rel="noopener" href="https://forecast.weather.gov/MapClick.php?lat=${[18.45,18.46,18.45,18.30,18.32,18.45,18.45][day]}&lon=${[-66.05,-66.11,-66.07,-65.79,-65.31,-66.08,-66.05][day]}">最新预报</a></small></div>`
  }else{
  head=`<h1 class="title">${page==='map'?'岛屿地图':'探索地点'}</h1>`+filters(islands,'island',island)+filters(layers,'layer',layer)
  if(!layer){
