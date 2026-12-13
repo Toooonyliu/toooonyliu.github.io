@@ -1,6 +1,6 @@
 # Puerto Rico · 波多黎各
 
-2026 年 12 月 14–20 日的三人行程和圣胡安指南。网站沿用 [Kansai Table](https://toooonyliu.github.io/kansai-table/) 的版式，使用原创 AI 剪纸插画。
+2026 年 12 月 14–21 日的三人行程和圣胡安指南。网站沿用 [Kansai Table](https://toooonyliu.github.io/kansai-table/) 的版式，使用原创 AI 剪纸插画。
 
 ## 运行与更新
 
@@ -35,3 +35,13 @@ Google Maps 搜索和地点链接无需密钥。若要使用 Google Maps JavaScr
 `google.js` 提供配色和图钉覆盖物。默认留空时只用 Leaflet。若 Google 授权或加载失败，也回退到 Leaflet。详见 [Google Maps 文档](https://developers.google.com/maps/documentation/javascript/get-api-key)。
 
 旧版兼容文件 land.js 采用 Natural Earth 1:10m Land 和美国 Census 县界（Plotly geojson-counties-fips）简化数据，当前页面不再加载。
+
+## 航班和听写
+
+- `flights.js` 展示六段航班的计划时间，每个航班号链接到 FlightStats 的对应日期。预订码不参与跟踪。
+- `boarding.js` 包含经过 AES-256-GCM 认证加密的预订信息。同行卡在浏览器中解锁。口令从网址片段中立即移除，不写入 localStorage。关闭页面或上锁后需重新打开同行卡。勿将同行卡、口令或私人版提交到仓库。
+- `voice.js` 在用户点击后启动浏览器中文听写。识别服务可能在线处理语音。网站不保存录音，用户可修改文本再发送。没有浏览器听写支持时，可改用系统键盘的麦克风。
+
+## 规划服务
+
+`service/server.mjs` 是单独运行的 Node.js HTTP 服务，静态页面无需它也可以使用。`node --test service/server.test.mjs` 用模拟响应检查鉴权、跨域和路线约束。生产端通过环境变量读取模型凭据和独立的同行人访问令牌校验值。服务仅接受指定来源和通过认证的请求，有请求频率限制。模型上下文只包括公共地点表、用户发送的文字、最近六条消息、天气及内置地点编号。模型无法读取航班预订码。生产服务地址未配置时仅提供本地规划。

@@ -5,6 +5,30 @@ function localPlan({text = '', day = 0, weather = {}, history = [], current = []
   const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[\s'’·.-]/g,'')
   const q = norm(text)
   const test = re => re.test(q)
+  // Flight days have hard time limits. Never fall through to the sightseeing defaults.
+  const answer = reply => ({reply,routes:[]})
+  const arrival = '12 月 14 日三人同行，16:00 从 PIT 乘 WN3639，18:15 在 BWI 转 WN2250，23:25 抵达 SJU。'
+  const west = 'Tony 和 Bobby 乘 AA3059，12:36 从 SJU 起飞，在 CLT 转乘 16:51 的 AA1740，18:59 到 SAN。'
+  const east = 'David 乘 AA419，13:02 从 SJU 起飞，在 PHL 转乘 17:10 的 AA5017，18:38 到 PIT。'
+  const outbound = test(/去程|抵达|落地|飞往圣胡安|飞到圣胡安|wn3639|wn2250/)
+  const inbound = test(/返程|回程|回国|回家|回去的|回匹兹堡|回圣地亚哥|aa3059|aa1740|aa419|aa5017|12[月/]21|21[号日]/)
+  const flight = test(/航班|航线|班机|机票|飞机|飞往|起飞|转机|飞哪|飞回|飞去|几点飞|几时飞|飞几点|落地|到达时间|flight|aa3059|aa1740|aa419|aa5017|wn3639|wn2250/)
+  const localFlight = test(/离岛|[cv]岛|维岛|库莱布拉|vieques|culebra|cpx|vqs|sig/)
+  const breakfast = test(/早餐|早饭|吃早|咖啡|kasalta|面包|吃什么/) && !test(/雨林|小店|晚餐|午饭|午餐|晚饭|老城|下午|晚上/)
+  if ((flight || (inbound && test(/几点|出发|哪班|航程/)) || (outbound && test(/什么时候|几点/))) && !localFlight && !(day===7 && breakfast && !test(/航班号|几点|哪班/))) {
+    if (!inbound && (outbound || day===0)) return answer(arrival + '取行李后直接去住处。')
+    const first = test(/tony|antonio|托尼|bobby|roberto|博比|鲍比|clt|圣地亚哥|aa3059|aa1740/)
+    const second = test(/david|大卫|戴维|phl|匹兹堡|aa419|aa5017/)
+    return answer('12 月 21 日返程，' + (first===second ? west+east : first ? west : east))
+  }
+  if (day===0) return answer('23:25 才抵达 SJU，取完行李直接去住处休息。')
+  if (day===7) {
+    const rush = test(/赶时间|来不及|直接去|直奔|不吃|不要|取消|删除|去掉|删掉|没时间/)
+    if (breakfast && !rush && places.some(p=>p.id===63 && !p.archived)) {
+      return {reply:'按 12:36 的早班预留值机和安检时间。有空再去 Kasalta 打包，来不及就直接去 SJU。',routes:[{title:'可选早餐',ids:[63]}]}
+    }
+    return answer('今天上午只安排去 SJU。' + west + east)
+  }
   const nearby = [43,63,6,64,58,61]
   const beforeAfter = [43,63,6,64,58]
   const closed = [[43,21,66],[4,5,66],[],[],[],[],[21]][day] || []
@@ -193,10 +217,6 @@ function localPlan({text = '', day = 0, weather = {}, history = [], current = []
     if(!c || v) add('V 岛 · 南岸',test(/荧光海/)?[27,22,24]:[26,27,22])
     return done(test(/荧光海/)?'夜游须找持牌团，先确认结束后能赶上回船和回城车。':'一天选一座岛。先确认往返、岛上取还车和海况，风浪大就跳过下水。')
   }
-  if (day===0 && test(/天气|随便|推荐|安排/) && !wanted && !area) {
-    add('抵达后晚餐',[6])
-    return done('晚上先办入住，饿了就近吃。出发前看关门时间。')
-  }
   if (wet || day===4 && bad && !area && !wanted) {
     if(!local && !dinner && !bar) add('老城室内慢逛',shop?[19,20,53]:[2,53,19,20])
     if(!old) add('住处附近',dinner||bar?[...(dinner?[6]:[]),...(bar?[58]:[])]:[43,61,64])
@@ -257,7 +277,11 @@ function localPlan({text = '', day = 0, weather = {}, history = [], current = []
     return done('集中在这一片，留足吃饭时间。')
   }
   const daily = base.length && base.every(id=>all.get(id).island===all.get(base[0]).island)
-  add('当天建议',daily?base:([ [6],[],[55,19,0,15],[43,61,64],[32,33,29],[45,7,59],[43,18] ][day]||[6]))
-  if(day>0 && day<6) add('主岛轻松备选',[43,61,64])
-  return done(day===0?'今晚先入住，饿了就近吃。':weather?.available?'按当天节奏留出机动时间，下水前另查海况。':'暂时没有可用预报，出发前查天气和开放情况。')
+  add('当天建议',daily?base:([ [],[],[55,19,0,15],[43,61,64],[32,33,29],[45,7,59],[43,18,61,64] ][day]||[6]))
+  if(day===6) {
+    add('周日老城慢逛',[55,19,20,16,1])
+    return done('周日整天都在岛上，任选一个街区慢慢逛。先确认周日营业时间。')
+  }
+  add('主岛轻松备选',[43,61,64])
+  return done(weather?.available?'按当天节奏留出机动时间，下水前另查海况。':'暂时没有可用预报，出发前查天气和开放情况。')
 }

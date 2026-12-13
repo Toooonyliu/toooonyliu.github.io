@@ -132,6 +132,7 @@ function guide(){
  $('query').oninput=show;show()
 }
 function render(){
+ stopVoice()
  disposeMap();disposeMap=()=>{}
  $('nav').innerHTML=pages.map(([k,t,s])=>`<button class="nav-btn" data-page="${k}" aria-current="${page===k?'page':'false'}">${icon(s)}${t}</button>`).join('')
  const main=$('main')

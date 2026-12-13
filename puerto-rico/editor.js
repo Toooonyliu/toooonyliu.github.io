@@ -38,7 +38,7 @@ function sanitizeRoutes(routes){
  })).filter(r=>r.ids.length)
 }
 const storedBook=readStore(keys.plans,[])
-const book=Array.from({length:7},(_,i)=>{
+const book=Array.from({length:8},(_,i)=>{
  const data=storedBook?.[i]||{}
  const routes=sanitizeRoutes(data.routes)
  return {routes,region:data.region,active:Number.isInteger(data.active)&&routes[data.active]?data.active:0,

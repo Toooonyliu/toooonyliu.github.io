@@ -1,0 +1,14 @@
+.send-row .voice-mic,
+.send-row .voice-cancel,
+.send-row [type=submit]{flex:none}
+.send-row .voice-mic{background:#f3f3f1;color:var(--ink);margin-left:auto}
+.send-row .voice-mic:hover,.send-row .voice-cancel:hover{background:#eaeefa;color:var(--blue)}
+.send-row .voice-mic[aria-pressed=true]{background:#fae5e3;color:#a8221f;margin-left:0}
+.send-row .voice-mic[aria-pressed=true] svg{display:none}
+.send-row .voice-mic[aria-pressed=true]::before{content:"";background:currentColor;width:13px;height:13px;border-radius:3px}
+.send-row .voice-cancel{margin-left:auto;background:none;color:#56534d;font-size:12px}
+.send-row .voice-cancel[hidden],.voice-status:empty,.send-row[data-voice-note] .mode{display:none}
+.voice-status{font-size:12px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
+.send-row button.mode,.send-row button.mode:hover{display:inline;background:none;border:0;width:auto;height:auto;font-weight:400;color:var(--blue);text-align:left;opacity:1}
+.send-row button.mode:disabled{color:var(--muted);cursor:default}
+.send-row[data-voice-note] button.mode{display:none}
