@@ -1,0 +1,105 @@
+/* Daily planner and editable stops */
+#main:has(.daily) .scene{--headroom:87px;padding-bottom:23px;min-height:0}
+#main:has(.daily) .speaker{width:min(25%,120px)}
+.daily{max-width:760px;margin:22px auto 0}
+.day-strip,.weather,.tour summary,.send-row,.edit-toolbar,.pick-search,.choice,.go-route{display:flex;align-items:center}
+.day-strip,.send-row{justify-content:space-between;gap:8px}
+.day-strip{position:relative;flex-wrap:wrap}
+.day-strip h1{font-size:clamp(20px,3.4vw,27px);letter-spacing:-.04em}
+.weather{font-size:13px;color:#43413e;gap:5px}
+.weather .icon{width:18px;color:#d67909}
+.weather select{font-size:inherit;padding:4px 0;border:none;background:transparent;cursor:pointer}
+#forecast summary,.tour summary{cursor:pointer;list-style:none}
+#forecast summary::-webkit-details-marker,.tour summary::-webkit-details-marker{display:none}
+#forecast summary span{margin-left:5px}
+#forecast p{position:absolute;right:0;top:100%;z-index:3;max-width:335px;background:white;border:1px solid var(--rule);line-height:1.65;padding:12px 15px;border-radius:14px;box-shadow:0 6px 20px #2221}
+#forecast a{color:var(--blue);display:block}
+.tour{margin:13px 0}
+.tour summary{gap:9px;font-size:14px;line-height:1.4}
+.tour b{font-size:11px;color:var(--blue);background:#edf3ff;padding:3px 6px;border-radius:6px}
+.tour time{margin-left:6px;font-variant-numeric:tabular-nums}
+.tour .art{width:34px}
+.tour p,.arrival{font-size:13px;line-height:1.7;color:var(--muted);margin-top:9px}
+.tour summary::after{content:'⌄';margin-left:auto;color:#666}
+.tour[open] summary::after{transform:rotate(180deg)}
+#messages{display:flex;flex-direction:column;gap:9px;max-height:min(42vh,340px);overflow-y:auto;border-block:1px solid var(--rule);padding:16px 1px;margin:14px 0;scrollbar-width:thin}
+.bubble{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.62;border-radius:17px;max-width:88%;padding:10px 14px}
+.bubble.user{align-self:end;background:#252423;color:white;border-bottom-right-radius:4px}
+.bubble.assistant{background:#f5f4f1;align-self:start;border-bottom-left-radius:4px}
+#planner{border:1.4px solid #bcbab5;border-radius:23px;margin:13px auto 12px;padding:16px 14px 10px 17px;background:#fff;box-shadow:0 3px 8px #1d253209}
+#planner:focus-within{border-color:var(--ink)}
+#planner textarea{display:block;background:transparent;color:inherit;font-family:inherit;line-height:1.55;font-size:16px;resize:none;width:100%;outline:0;border:none;padding:0}
+#planner textarea::placeholder{color:#807f7e}
+.send-row button{border-radius:50%;background:var(--ink);color:white;display:grid;place-items:center;width:38px;height:38px}
+.send-row button:hover{background:var(--blue)}
+.mode{font-size:12px;color:var(--muted)}
+.suggest,.pin-areas,#route-switch{display:flex;gap:8px;flex-wrap:wrap}
+.suggest button,.pin-areas button{color:#444;font-size:13px;border:1px solid var(--rule);border-radius:22px;padding:8px 13px;background:#fff}
+.suggest button:hover,.pin-areas button:hover{border-color:#76736e}
+#planning-status{margin-top:10px;color:var(--blue);font-size:13px}
+.edit-toolbar{margin:12px 0 15px;gap:16px;flex-wrap:wrap}
+.edit-toolbar button,.new-pin{font-size:13px;color:var(--blue);padding:6px 0}
+.edit-toolbar .clear-plan{color:#676462;margin-left:auto}
+#route-switch{margin:20px 0 13px}
+#route-switch button{display:flex;align-items:center;gap:7px;font-size:13px;padding:9px 11px;border-radius:15px;border:1px solid var(--rule);overflow-wrap:anywhere}
+#route-switch b{font-size:11px;border-radius:50%;background:#f5f4f1;line-height:22px;min-width:22px}
+#route-switch small{white-space:nowrap}
+#route-switch button[aria-pressed=true]{border-color:#222;background:#222;color:white}
+#route-switch button[aria-pressed=true] b{background:white;color:#222}
+.go-route{width:100%;justify-content:center;gap:6px;padding:12px 5px;color:var(--blue);font-size:13px;border-top:1px solid var(--rule);text-decoration:none}
+.go-route .icon{width:15px;height:15px}
+.trip-layout{margin-top:18px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.trip-layout .strip{gap:4px}
+.trip-layout .strip>div{white-space:nowrap}
+.stop-card .links{margin-right:0}
+.stop-icon{position:relative;flex:none}
+.stop-icon i{position:absolute;right:-4px;bottom:-3px;background:#154ccc;font-style:normal;font-size:11px;color:white;line-height:21px;text-align:center;width:21px;border-radius:50%;border:1px solid white}
+.move-stop{display:grid;justify-items:center}
+.move-stop button{display:grid;place-items:center;width:35px;height:33px;border-radius:50%}
+.move-stop button:hover{background:#f5f4f3}
+.move-stop .icon{width:17px}
+.move-stop button:first-child{color:#777}
+.move-stop button:nth-child(2) .icon{transform:rotate(-90deg)}
+.move-stop button:last-child .icon{transform:rotate(90deg)}
+.move-stop button:disabled{opacity:.18;cursor:default}
+.full-add{width:100%;padding:13px 15px;border-color:var(--rule)}
+.pick-search{align-items:stretch;gap:8px}
+.pick-search input{flex:1;min-width:0}
+.pick-search select{border:1px solid #ccc;border-radius:20px;background:white;padding:0 9px;font-size:14px}
+.pick-search input,#custom-stop input{margin:0;font-size:16px}
+.choice{width:100%;text-align:left;gap:14px;border-top:1px solid var(--rule);padding:12px 2px}
+.choice .art{width:46px;margin:0}
+.choice span:nth-child(2){min-width:0;overflow-wrap:anywhere;font-size:15px;font-weight:600}
+.choice small{display:block;font-size:12px;margin-top:4px;font-weight:400;color:#62615e}
+.choice b{margin-left:auto;flex:none;font-size:18px;color:var(--blue)}
+.choice:disabled b{font-size:13px}
+.new-pin{margin:5px 0 11px}
+#custom-stop{display:grid;gap:10px}
+#pin-map{width:100%;height:clamp(180px,34vh,305px);border-radius:16px;background:#b5e5f1}
+.manual-pin{background:var(--blue);border:3px solid white;border-radius:50%;box-shadow:0 2px 10px #10345655}
+#pin-status{margin:0;font-size:12px}
+@media(max-width:759px){
+ #main:has(.daily) .scene{--headroom:78px;padding-bottom:17px}
+ .daily{margin-top:17px}
+ .trip-layout{grid-template-columns:minmax(0,1fr)}
+ .weather{font-size:12px;gap:3px}
+ .weather .icon{width:15px}
+ .suggest{gap:6px}
+ .suggest button,.pin-areas button{padding:8px 10px;font-size:12px}
+ .tour summary{font-size:13px}
+ .edit-toolbar{gap:12px}
+ #route-switch{gap:6px}
+ #route-switch button{font-size:12px;padding:7px 9px}
+ .trip-layout #atlas{height:clamp(285px,39dvh,450px)}
+ #planner{border-radius:19px;padding:13px 11px 9px 14px}
+}
+@media(max-width:370px){
+ .day-strip h1{font-size:17px}
+ .weather{font-size:11px}
+ .weather>.icon{display:none}
+ .tour summary{gap:6px}
+ .edit-toolbar{gap:9px}
+ .edit-toolbar button{font-size:12px}
+ .strip button{padding-inline:6px}
+ .suggest button{padding-inline:7px}
+}

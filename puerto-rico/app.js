@@ -1,42 +1,10 @@
 'use strict'
 // Optional browser credential. Restrict by domain and Maps JavaScript API.
 const mapsBrowserKey = ''
-const days = [
-  {name:'抵达圣胡安',area:'San Juan',art:2,quote:'¡Hola, Puerto Rico!',ids:[6],plan:[
-    ['晚上','入住休息，饿了就近吃。']]},
-  {name:'El Yunque 雨林',area:'El Yunque',art:12,quote:'带好防滑鞋！',ids:[63,78,10,6],plan:[
-    ['09:00','Kasalta 早餐，留出打车时间。'],
-    ['10:30–16:30','雨林探索团','已订'],
-    ['傍晚','回去换衣，去 Bebo’s Café 吃晚餐。']]},
-  {name:'老圣胡安',area:'Old San Juan',art:0,quote:'先去喝咖啡？',ids:[55,19,0,68,15,1],plan:[
-    ['上午','喝咖啡，逛书店，午餐去 Manolín。'],
-    ['下午','美洲博物馆或 El Morro，傍晚走城墙。']]},
-  {name:'设计馆与当地小店',area:'Santurce',art:20,quote:'去逛逛吧！',ids:[43,61,21,62,69,4],plan:[
-    ['白天','Calle Loíza 逛古着，去 Miramar 看设计。'],
-    ['傍晚','可选美术馆周四晚场，晚餐约在 Casita Miramar。']]},
-  {name:'C 岛自驾',area:'Culebra',art:3,quote:'白沙滩见！',ids:[40,31,32,29,38],plan:[
-    ['白天','岛上取车，Tamarindo 和 Flamenco 二选一或都去。'],
-    ['返程','Dewey 吃饭，还车后回主岛。先确认三人往返和租车。']]},
-  {name:'潟湖与周六夜',area:'Condado',art:13,quote:'今晚喝什么？',ids:[45,7,46,59,60],plan:[
-    ['上午','可选 Condado 向导浮潜，海牛靠偶遇。'],
-    ['晚上','Santaella 约同学聚餐，再走去 JungleBird 和 La Penúltima。']]},
-  {name:'Ocean Park',area:'Ocean Park',art:1,quote:'再坐一会儿吧。',ids:[43,18,64],plan:[
-    ['上午','咖啡、海边散步。'],
-    ['下午','按航班时间留白。']]}
-]
 const travelers=[
   {name:'Antonio',alias:'Tony',animal:'鹦鹉',portrait:1},
   {name:'David',alias:'David',animal:'蛙',portrait:0},
   {name:'Roberto',alias:'Bobby',animal:'海龟',portrait:2}
-]
-const dailyNotes=[
- '北岸风大，今晚不下水。从 SJU 叫车约 10–25 分钟，另留取行李和等车时间。',
- '山区约 24°C，阵雨概率 40%，风偏强。穿防滑鞋，带泳衣、毛巾和干衣。出发前看向导通知。',
- '约 31°C，阵雨概率 30%。打车进老城预留 20–40 分钟，回程尽量避开傍晚车流。',
- '约 29°C，白天少雨。Calle Loíza 到 Miramar 打车约 10–25 分钟，抵达后步行。',
- '约 29°C，阵雨概率 40%。到 SIG 机场预留 15–35 分钟，另计值机。去 Ceiba 码头约 75–105 分钟，另留至少一小时登船。风浪大或返程不合适就留在主岛。',
- '约 29°C，阵雨概率 30%。到潟湖车程约 10–20 分钟，先问向导水质和能见度。周六晚去 La Placita 留 20–40 分钟。',
- '上午再查海况。去 SJU 机场预留 15–30 分钟车程，另算值机和安检。'
 ]
 const islands=['主岛','V 岛','C 岛']
 const areas=['老城','市区','主岛','V 岛','C 岛']
@@ -48,6 +16,7 @@ const art=i=>`<span class="art${i>=16?' objects':''}" style="background-position
 const clean=s=>s.normalize('NFD').replace(/[\u0300-\u036f'’\s]/g,'').toLowerCase()
 const external='target="_blank" rel="noopener noreferrer"'
 function mapsURL(p){
+  if(p.custom)return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.lat+','+p.lng)
   const query=p.address ? [p.name,p.address] : [p.name.replace(/[一-龥]+/g,''),p.area,['','Vieques','Culebra'][p.island],'Puerto Rico']
   const params=new URLSearchParams({api:1,query:query.filter(Boolean).join(', ')})
   if(p.placeId)params.set('query_place_id',p.placeId)
@@ -56,7 +25,7 @@ function mapsURL(p){
 function address(p){
   return `<a class="address" href="${mapsURL(p)}" ${external} aria-label="在 Google Maps 查看 ${p.name}">${icon('map')}${p.address?.replace(/, San Juan, 009\d\d, Puerto Rico$/,'')||p.area} ${icon('external')}</a>`
 }
-let page='itinerary',day=1,speaker=1,line=0,saved=[],fullDay=false
+let page='itinerary',day=tripDay(),speaker=1,line=0,saved=[]
 let area=0,layer=-1,street=false,focusId=null,disposeMap=()=>{}
 let group=0,kind=-1,district=-1
 const indexed=places.filter(p=>!p.archived)
@@ -85,7 +54,7 @@ function details(id){
   ${p.score?`<p class="rating"><a ${external} href="${p.review}">★ ${p.score.toFixed(1)} · ${p.count.toLocaleString('en-US')} 条 Google 评价 ↗</a><br>Wanderlog 收录 · 2026/12/13 查阅</p>`:''}
   <div class="sheet-actions">
   <a class="action primary" ${external} href="${mapsURL(p)}">Google Maps ${icon('external')}</a>
-  <button class="action" onclick="locate(${id})">地图定位</button>${heart(id)}
+  <button class="action" onclick="locate(${id})">地图定位</button>${heart(id)}${stopButton(id)}
   ${p.source&&p.source!==p.review?`<a class="action" ${external} href="${p.source}">${p.source.includes('airbnb.com')?'体验页面':'查看资料'} ↗</a>`:''}
   </div>`)
 }
@@ -118,11 +87,6 @@ function navigate(p){
  render()
 }
 function go(p){focusId=null;navigate(p);scrollTo(0,0)}
-function dayMap(){
- area=[1,2,0,1,4,1,1][day]
- layer=-1
- go('map')
-}
 function locate(id){
  dialog.close()
  const p=places[id]
@@ -136,8 +100,7 @@ function tabs(values,selected,key){
  return `<div class="filters">${values.map(([id,label])=>`<button class="pill" aria-pressed="${id===selected}" onclick="change('${key}',${id})">${label}</button>`).join('')}</div>`
 }
 function change(key,v){
- if(key==='day'){day=v;speaker=1;line=0;fullDay=false}
- if(key==='fullDay')fullDay=!!v
+ if(key==='day'){day=v;speaker=1;line=0}
  if(key==='area'){area=v;layer=-1;focusId=null}
  if(key==='layer'){layer=v;focusId=null}
  if(key==='group'){group=v;kind=-1;district=-1}
@@ -147,20 +110,6 @@ function change(key,v){
  if(key==='reset')focusId=null
  render()
 }
-function itinerary(){
- const t=days[day]
- const calendar=days.map((_,i)=>`<button class="date" aria-pressed="${i===day}" onclick="change('day',${i})"><small>周${'一二三四五六日'[i]}</small><strong>12/${i+14}</strong></button>`).join('')
- const entries=t.plan.map(([when,what,status])=>`<div class="moment ${status?'booked':''}"><time>${when}</time><span>${what}${status?` <b>${status}</b>`:''}</span></div>`).join('')
- return `<div class="scene" id="scene">${scene()}</div><div class="calendar">${calendar}</div>
-  <div class="dayhead">${art(t.art)}<h1>${t.name}</h1><span>${day===1?'当地时间':'可调整'}</span></div>
-  <div class="timeline">${entries}</div>
-  <details class="meeting"><summary>${day===1?'集合、天气与装备':'天气与交通'}</summary>
-   ${day===1?`<p>体验页参考集合点为 DoubleTree by Hilton San Juan（${address(places[78])}）。上车地点和报到时间以订单为准。</p>`:''}
-   <p>${dailyNotes[day]}</p>
-   <a href="https://www.weather.gov/sju/" ${external}>${day===6?'查看最新预报':'NWS · 白天预报（12 月 13 日查）'} ↗</a></details>
-  <div id="private-route"></div>`
-}
-
 function guide(){
  const section=indexed.filter(p=>group===0?p.guide&&p.layer!==6:group===1?p.layer===6:!p.guide)
  const categories=group===0?[0,5,3]:[0,1,2,3,4,5]
@@ -191,12 +140,9 @@ function render(){
    return
  }
  if(page==='explore')return guide()
+ if(page==='itinerary')return tripPage()
  let list,header
- const today=page==='itinerary'
- if(today){
-   header=itinerary()
-   list=days[day].ids.map(i=>places[i])
- }else{
+ {
    const regional=indexed.filter(inArea)
    const cats=[[-1,'全部'],...[0,5,3,6,1,2,4].filter(i=>regional.some(p=>p.layer===i)).map(i=>[i,layers[i]])]
    header=`<h1 class="title">岛屿地图</h1>${tabs(areas.map((s,i)=>[i,s]),area,'area')}${tabs(cats,layer,'layer')}`
@@ -206,17 +152,15 @@ function render(){
    }
  }
  const focus=focusId!=null?places[focusId]:null
- const caption=focus?`<button onclick="change('reset',0)">返回全览</button>`:today?
-   (day===1?`<button onclick="change('fullDay',${+!fullDay})">${fullDay?'回到市区':'看雨林位置'}</button>`:'<button onclick="dayMap()">完整地图 ↗</button>'):`<span>${list.length} 个地点</span>`
+ const caption=focus?`<button onclick="change('reset',0)">返回全览</button>`:`<span>${list.length} 个地点</span>`
  main.innerHTML=header+`<div class="layout">
   <div class="board" id="mapBoard"><div id="atlas" aria-label="互动地图"></div>
   <div class="strip">${caption}<div><button aria-pressed="${!street}" onclick="change('street',0)">插画</button><button aria-pressed="${street}" onclick="change('street',1)">街道</button></div></div></div>
   <div>${rows(list)}<button class="action" data-page="explore">圣胡安指南 ${icon('next')}</button></div></div>`
- if(today&&window.privateRoute)window.privateRoute(day)
- const frame=today&&day===1&&!fullDay?list.filter(p=>p.id!==10):list
- draw(list,focus,frame)
+ draw(list,focus,list)
 }
-function draw(list,focus,frame){
+function draw(list,focus,frame,route=false){
+ const status=text=>{if(live&&$('route-summary'))$('route-summary').textContent=text}
  const el=$('atlas')
  const b=L.latLngBounds(frame)
  const overview=page==='map'&&layer===-1&&area>=3&&!focus
@@ -229,7 +173,7 @@ function draw(list,focus,frame){
  const se=L.CRS.EPSG3857.latLngToPoint(b.getSouthEast(),0)
  const fit=Math.log2(Math.min((el.clientWidth-(overview?20:84))/(se.x-nw.x),(el.clientHeight-92)/(se.y-nw.y)))
  const zoom=focus?18:Math.min(16,Math.max(7,Math.floor(fit*4)/4))
- let disposeGoogle,leaf,live=true
+ let disposeGoogle,disposeRoute,leaf,live=true
  function fallback(){
    if(!live||leaf)return
    const map=leaf=L.map(el,{zoomAnimation:false,fadeAnimation:false,zoomSnap:0.25,scrollWheelZoom:false,minZoom:7,maxZoom:19,attributionControl:false,maxBounds:[[17.62,-67.78],[18.86,-64.92]]})
@@ -245,6 +189,10 @@ function draw(list,focus,frame){
        el.parentNode.querySelector('.strip [aria-pressed="true"]').textContent='离线插画'
      })
    }else streetAtlas(map,list)
+   if(route){
+     disposeRoute=drawRoute(map,list,{open:openPins,art,status})
+     return
+   }
    const pins=L.layerGroup().addTo(map)
    function markers(){
      pins.clearLayers()
@@ -265,9 +213,9 @@ function draw(list,focus,frame){
    }
    markers();map.on('zoomend',markers)
  }
- disposeMap=()=>{live=false;disposeGoogle?.();leaf?.stop().remove()}
+ disposeMap=()=>{live=false;disposeGoogle?.();disposeRoute?.();leaf?.stop().remove()}
  if(!mapsBrowserKey)return fallback()
- googleAtlas(el,list,{key:mapsBrowserKey,center:[center.lat,center.lng],zoom:Math.floor(zoom),street,open:openPins,art,fail:fallback})
+ googleAtlas(el,list,{key:mapsBrowserKey,center:[center.lat,center.lng],zoom:Math.floor(zoom),street,route,status,open:openPins,art,fail:fallback})
    .then(destroy=>{if(live)disposeGoogle=destroy;else destroy()})
 }
 function openPage(){

@@ -55,29 +55,56 @@ var googleAtlas = (() => {
       onAdd() {
         this.nodes = new Map();
         this.pane = this.getPanes().overlayMouseTarget;
+        if (opts.route) {
+          this.leaders = document.createElement('div');
+          this.getPanes().overlayLayer.append(this.leaders);
+        }
       }
       draw() {
         const projection = this.getProjection();
         const groups = [];
+        let offsets;
+        if (opts.route) {
+          this.leaders.replaceChildren();
+          const el = this.getMap().getDiv();
+          const pixels = points.map(p => projection.fromLatLngToContainerPixel({lat:p.lat,lng:p.lng}));
+          offsets = routeSketch.layout(pixels,el.clientWidth,el.clientHeight);
+        }
         for (const point of points) {
           const xy = projection.fromLatLngToDivPixel({lat:point.lat, lng:point.lng});
           if (!xy) continue;
+          if (opts.route) {
+            const offset=offsets[groups.length];
+            if (offset.dx || offset.dy) {
+              const leader=document.createElement('i');
+              const angle=Math.atan2(offset.dy,offset.dx);
+              leader.style.cssText='position:absolute;pointer-events:none;height:2px;background:#324170;transform-origin:0 0';
+              leader.style.left=xy.x+'px';
+              leader.style.top=xy.y+'px';
+              leader.style.transform='rotate('+angle+'rad)';
+              leader.style.width=Math.hypot(offset.dx,offset.dy)+'px';
+              this.leaders.append(leader);
+            }
+            groups.push({x:xy.x+offset.dx,y:xy.y+offset.dy,items:[point],offset});
+            continue;
+          }
           const group = groups.find(({x,y}) => Math.hypot(x - xy.x, y - xy.y) < 49);
           if (group) group.items.push(point);
           else groups.push({x:xy.x, y:xy.y, items:[point]});
         }
         const next = new Map();
-        for (const {x,y,items} of groups) {
-          const id = items.map(p => p.id).join(',');
+        for (const [i,{x,y,items,offset}] of groups.entries()) {
+          const id = opts.route ? i+'-'+items[0].id : items.map(p => p.id).join(',');
           let button = this.nodes.get(id);
           if (!button) {
             button = document.createElement('button');
             button.className = 'pin';
             button.type = 'button';
-            button.title = items.map(p => p.name).join(' · ');
+            button.title = (opts.route ? (i+1)+' · ' : '') + items.map(p => p.name).join(' · ');
             button.setAttribute('aria-label', button.title);
             button.style.cssText = 'position:absolute;width:41px;height:41px;padding:0;transform:translate(-50%,-50%);cursor:pointer;pointer-events:auto';
-            button.innerHTML = opts.art(items[0].art) + (items.length > 1 ? '<b>' + items.length + '</b>' : '');
+            button.innerHTML = opts.route ? routeSketch.pinHTML(items[0],i,opts)
+              : opts.art(items[0].art) + (items.length > 1 ? '<b>' + items.length + '</b>' : '');
             button.onclick = () => opts.open(items);
             api.OverlayView.preventMapHitsAndGesturesFrom(button);
             this.pane.append(button);
@@ -90,6 +117,7 @@ var googleAtlas = (() => {
         this.nodes = next;
       }
       onRemove() {
+        this.leaders?.remove();
         this.nodes?.forEach(button => button.remove());
         this.nodes?.clear();
       }
@@ -104,12 +132,14 @@ var googleAtlas = (() => {
     mount.style.cssText = 'width:100%;height:100%';
     el.replaceChildren(mount);
     let map, overlay, timer, api, dead = false;
+    const paths=[];
     function destroy() {
       if (dead) return;
       dead = true;
       clearTimeout(timer);
       failures.delete(fail);
       if (overlay) overlay.setMap(null);
+      paths.forEach(path=>path.setMap(null));
       if (map) api.event.clearInstanceListeners(map);
       mount.remove();
     }
@@ -132,6 +162,21 @@ var googleAtlas = (() => {
       });
       timer = setTimeout(fail, 9500);
       api.event.addListenerOnce(map, 'tilesloaded', () => clearTimeout(timer));
+      if (opts.route) {
+        const credit=document.createElement('a');
+        credit.href='https://www.openstreetmap.org/copyright';
+        credit.textContent='路线 © OpenStreetMap';
+        credit.target='_blank';
+        credit.rel='noopener';
+        credit.style.cssText='background:#fffc;padding:3px;color:#345;font-size:11px';
+        map.controls[api.ControlPosition.LEFT_TOP].push(credit);
+        for (const {path,dashed} of routeSketch.plan(list,opts)) {
+          const style={map,path:path.map(({lat,lng})=>({lat,lng})),clickable:false};
+          paths.push(new api.Polyline({...style,strokeColor:'#fff',strokeWeight:7,strokeOpacity:0.9}));
+          paths.push(new api.Polyline({...style,strokeColor:'#174dca',strokeWeight:4,
+            strokeOpacity:dashed?0:0.94,icons:dashed?[{icon:{path:'M 0,-1 0,1',strokeOpacity:1,scale:2},repeat:'10px'}]:[]}));
+        }
+      }
       overlay = makeOverlay(api, list, opts);
       overlay.setMap(map);
     } catch {
