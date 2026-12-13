@@ -131,7 +131,7 @@ var googleAtlas = (() => {
     const mount = document.createElement('div');
     mount.style.cssText = 'width:100%;height:100%';
     el.replaceChildren(mount);
-    let map, overlay, timer, api, dead = false;
+    let map, overlay, markerHome, timer, api, dead = false;
     const paths=[];
     function destroy() {
       if (dead) return;
@@ -139,6 +139,7 @@ var googleAtlas = (() => {
       clearTimeout(timer);
       failures.delete(fail);
       if (overlay) overlay.setMap(null);
+      if (markerHome) markerHome.setMap(null);
       paths.forEach(path=>path.setMap(null));
       if (map) api.event.clearInstanceListeners(map);
       mount.remove();
@@ -179,6 +180,7 @@ var googleAtlas = (() => {
       }
       overlay = makeOverlay(api, list, opts);
       overlay.setMap(map);
+      if (typeof houseGoogle==='function' && map.getDiv) markerHome=houseGoogle(map,api)
     } catch {
       fail();
     }

@@ -1,20 +1,33 @@
 'use strict'
 // The public site never receives an OpenAI credential.
 const assistantMode=(()=>{
- const endpoint=''
- let enabled=false
- const usable=()=>endpoint.startsWith('https://')&&location.protocol==='https:'&&flightAccess.unlocked()
+ const endpoint='https://tony-pr-planner.onrender.com'
+ let enabled=false,ready=false,checking=false,lastCheck=0
+ const authorized=()=>location.protocol==='https:'&&flightAccess.unlocked()&&!window.privateRoute
+ const usable=()=>ready&&authorized()
+ async function check(){
+  if(checking||!authorized())return
+  checking=true
+  const ctrl=new AbortController()
+  const timer=setTimeout(()=>ctrl.abort(),55000)
+  try{
+   const response=await fetch(endpoint+'/health',{credentials:'omit',cache:'no-store',redirect:'error',signal:ctrl.signal})
+   ready=response.ok&&(await response.json()).ready===true
+  }catch{ready=false}
+  finally{checking=false;lastCheck=Date.now();clearTimeout(timer);setMode()}
+ }
  function setMode(){
+  if(!usable())enabled=false
   const node=document.querySelector('.mode')
   if(!node)return
-  if(!usable())enabled=false
-  node.textContent=enabled?'OpenAI · 切换本地':'本地规划'
-  if(usable()&&!enabled)node.textContent+=' · 开启 AI'
-  node.disabled=!usable()
+  if(!ready&&Date.now()-lastCheck>60000)check()
+  node.textContent=enabled?'OpenAI · 切换本地':usable()?'本地规则 · 开启 AI':
+   !authorized()?'本地规则 · AI 未连接':checking?'本地规则 · 正在检查 AI':'本地规则 · AI 未连接，重试'
+  node.disabled=!authorized()||checking
   node.setAttribute('aria-pressed',String(enabled))
  }
  function toggle(){
-   if(!usable())return
+   if(!usable()){check();setMode();return}
    if(!enabled&&!confirm('开启后，你发送的文字、当天最近几轮对话、地点编号和天气会交给 OpenAI 规划，按 API 用量计费。请勿输入预订码或住址。'))return
    enabled=!enabled;setMode()
  }

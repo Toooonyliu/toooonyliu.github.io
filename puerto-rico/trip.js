@@ -24,25 +24,6 @@ function regionFrom(text,i){
  if(/市区|圣胡安|主岛|老城|住处|loiza|ocean park|潟湖/i.test(text))return 'juan'
  return choiceRegion[i]
 }
-async function displayWeather(){
- const element=$('forecast')
- if(!element)return
- const weather=await getTripWeather(days[day].date,choiceRegion[day])
- if(element!==$('forecast'))return
- const glyph=element.parentNode.querySelector('.icon')
- if(glyph&&weather.rain){
-   glyph.innerHTML='<path d="M6 15a4.5 4.5 0 0 1 .2-9 6.5 6.5 0 0 1 12.1 2.1A3.5 3.5 0 0 1 18 15H6Zm2 3-1 3m6-3-1 3m6-3-1 3"/>'
-   glyph.style.color='#2366cb'
- }else if(glyph)glyph.outerHTML=icon('sun')
- element.innerHTML=`<details><summary>${esc(weather.label)}<span>⌄</span></summary><p>${esc(weather.summary)} <a href="${esc(weather.source)}" ${external}>${esc(weather.updated||'当地预报')} ↗</a></p></details>`
-}
-function setRegion(value){
- choiceRegion[day]=value
- book[day].region=value
- persist()
- $('forecast').textContent='查询中…'
- displayWeather()
-}
 function messages(){
  const state=book[day]
  if(!state.history.length)return ''
@@ -51,16 +32,17 @@ function messages(){
 function itinerary(){
  const calendar=days.map((_,i)=>`<button class="date" aria-pressed="${i===day}" onclick="change('day',${i})"><small>周${'一二三四五六日一'[i]}</small><strong>12/${i+14}</strong></button>`).join('')
  const selected=!!stops().length
- const suggestions=day===0||day===7?['航班时间','天气怎么样']:selected?['少走一点','换一家餐厅','加个酒吧']:day===1?['雨林团前后吃什么','按天气推荐','晚餐和酒吧']:['按天气推荐','老城慢逛','咖啡和小店','晚餐和酒吧']
- return `<div class="scene" id="scene">${scene()}</div><div class="calendar">${calendar}</div>${flightPanel(day)}
+ const suggestions=day===0?['民宿附近还有吃的吗','机场到住处多久','今晚天气怎么样']:day===7?['返程时间','天气怎么样']:selected?['少走一点','换一家餐厅','加个酒吧']:day===1?['雨林团前后吃什么','按天气推荐','晚餐和酒吧']:['按天气推荐','老城慢逛','咖啡和小店','晚餐和酒吧']
+ return `<div class="scene" id="scene">${scene()}</div><div class="calendar">${calendar}</div>${weatherStrip()}${flightPanel(day)}
  <section class="daily">
  <div class="day-strip"><h1>${selected?'调整路线':'今天想去哪儿？'}</h1>
- <div class="weather">${icon('sun')}<select id="region" aria-label="天气地区" onchange="setRegion(this.value)">${Object.entries(regions).map(([key,label])=>`<option value="${key}" ${choiceRegion[day]===key?'selected':''}>${label}</option>`).join('')}</select><div id="forecast">查询中…</div></div></div>
- ${day===1?`<details class="tour"><summary>${art(12)}<span>雨林探索团 <time>10:30–16:30</time></span><b>已订</b></summary><p>上车时间和地点以订单为准。参考集合点为 DoubleTree by Hilton San Juan（${address(places[78])}）。带防滑鞋、泳衣、毛巾和干衣。</p></details>`:day===0?'<div class="arrival">23:25 落地，取行李后直接回住处。</div>':''}
+ </div>
+ ${day===1?`<details class="tour"><summary>${art(12)}<span>雨林探索团 <time>10:30–16:30</time></span><b>已订</b></summary><p>上车时间和地点以订单为准。参考集合点为 DoubleTree by Hilton San Juan（${address(places[78])}）。带防滑鞋、泳衣、毛巾和干衣。</p></details>`:''}
  <div id="private-route"></div>
  ${messages()}
+ ${proposed()?'<button class="review-again" onclick="reviewPlan()">查看路线建议 ↗</button>':''}
  <form id="planner" onsubmit="event.preventDefault();planLocal(this.elements.request.value)">
- <textarea name="request" rows="2" maxlength="500" aria-label="输入你的行程想法" placeholder="${day===7?'比如，我们今天几点起飞？':day===0?'比如，今晚几点落地？':selected?'比如，去掉第二站，再加一家酒吧':day===1?'比如，雨林回来想吃海鲜，步行就能到':'比如，想在老城喝咖啡，逛两家小店'}" oninput="drafts[day]=this.value">${esc(drafts[day])}</textarea>
+ <textarea name="request" rows="2" maxlength="500" aria-label="输入你的行程想法" placeholder="${day===7?'比如，我们今天几点起飞？':day===0?'比如，半夜到民宿，附近还有什么能吃？':selected?'比如，去掉第二站，再加一家酒吧':day===1?'比如，雨林回来想吃海鲜，步行就能到':'比如，想在老城喝咖啡，逛两家小店'}" oninput="drafts[day]=this.value">${esc(drafts[day])}</textarea>
  <div class="send-row"><button class="mode" type="button" disabled onclick="assistantMode.toggle()">本地规划</button>${voiceButton()}
  <button type="submit" aria-label="发送" ${pending[day]?'disabled':''}>${pending[day]?'…':'<svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>'}</button></div></form>
  <div class="suggest">${suggestions.map(s=>`<button onclick="planLocal(this.textContent)">${s}</button>`).join('')}</div>
@@ -100,7 +82,7 @@ async function planLocal(input){
  const region=regionFrom(text,i)
  choiceRegion[i]=region
  state.region=region
- $('region').value=region
+ showForecast(document.querySelector('.skies'))
  $('planning-status').textContent='正在查天气和地点…'
  $('planner').querySelector('button[type=submit]').disabled=true
  try{
@@ -113,20 +95,14 @@ async function planLocal(input){
   if(online&&day===i&&page==='itinerary')$('planning-status').textContent='OpenAI 正在整理路线…'
   const result=online?await assistantMode.plan(inputData):null
   if(token!==pending[i])return
-  const {reply,routes}=result||(onlyWeather?{reply:weather.available?weather.summary:'请查看当地气象局的最新消息。',routes:[]}:localPlan(inputData))
-  const next=sanitizeRoutes(routes)
-  remember(i)
-  const previous=state.history.length
-  const comment=result?'OpenAI · '+reply:(online?'本轮使用本地规划。':'')+(weather.available?`${regions[region]}${weather.label.replace(' · ',' ')}。`:'暂无当地预报。')+reply
+  const {reply,routes}=result||(onlyWeather?{reply:weather.available?weather.label+'。'+weather.summary:'暂无预报，请查看当地气象局的最新消息。',routes:[]}:localPlan(inputData))
+  const comment=result?'OpenAI · '+reply:(online?'本轮使用本地资料。':'')+reply
   state.history=[...state.history,{role:'user',content:text},{role:'assistant',content:comment}].slice(-20)
-  if(next.length){
-    const edit=previous&&state.routes.length>1&&next.length===1&&/加|移除|换一家|去掉|删|不要|少走|缩短|保留|倒序/.test(text)
-    if(edit)state.routes[state.active]=next[0]
-    else{state.routes=next;state.active=0}
-  }
+  prepareProposal(i,routes,comment,text)
   drafts[i]='';persist()
   if(page==='itinerary'&&day===i){
     refreshRoute()
+    if(proposed(i)&&!dialog.open){reviewPlan();return}
     const target=$('messages')||$('planner')
     window.scrollBy({top:target.getBoundingClientRect().top-25,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})
   }
@@ -137,14 +113,18 @@ async function planLocal(input){
    }
  }finally{if(token===pending[i])pending[i]=null}
 }
-function tripPage(){
- const list=stops().map(id=>places[id]),link=routeURL(list)
+function routeBoard(list){
+ const link=routeURL(list)
  const content=list.length?`<div class="layout trip-layout">
   <div class="board" id="mapBoard"><div id="atlas" aria-label="当日路线地图"></div>
   <div class="strip"><span id="route-summary"></span><div><button aria-pressed="${!street}" onclick="change('street',0)">插画</button><button aria-pressed="${street}" onclick="change('street',1)">街道</button></div></div>
   ${link?`<a class="go-route" href="${link}" ${external}>${list.length>1?'在 Google Maps 查看路线':'在 Google Maps 查看位置'} ${icon('external')}</a>`:''}</div>
   ${deck(list)}</div>`:''
- $('main').innerHTML=itinerary()+content
+ return content
+}
+function tripPage(){
+ const list=stops().map(id=>places[id])
+ $('main').innerHTML=itinerary()+routeBoard(list)
  mountTrip()
  if(list.length)draw(list,null,list,true)
 }

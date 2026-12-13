@@ -23,7 +23,7 @@ test('Pending credentials, group access and constrained plans',async t=>{
    assert.ok(!opts.body.includes(secret))
    count++
    return Response.json({output:[{content:[{type:'output_text',text:JSON.stringify({
-     reply:'留出打车时间。',routes:[{title:'近处',ids:[63,6,6,666,-1]},{title:'跨岛',ids:[24,33]}]
+     reply:'留出打车时间。',routes:count===4?[{title:'宵夜',ids:[6,79,80]},{title:'超市',ids:[80]},{title:'海鲜',ids:[81]}]:[{title:'近处',ids:[63,6,6,666,-1]},{title:'跨岛',ids:[24,33]}]
    })}]}]})
  }
  const root=await run(createPlanner({env,request}))
@@ -37,5 +37,6 @@ test('Pending credentials, group access and constrained plans',async t=>{
  assert.deepEqual((await (await post(1)).json()).routes,[{title:'近处',ids:[63,6]}])
  assert.deepEqual((await (await post(7)).json()).routes,[{title:'近处',ids:[63]}])
  assert.deepEqual((await (await post(0)).json()).routes,[])
- assert.equal(count,3)
+ assert.deepEqual((await (await post(0)).json()).routes,[{title:'宵夜',ids:[79]},{title:'超市',ids:[80]},{title:'海鲜',ids:[81]}])
+ assert.equal(count,4)
 })

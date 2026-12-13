@@ -6,11 +6,12 @@ const flightAccess=(()=>{
   const decode=s=>Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
   const token=location.hash.match(/^#crew=([A-Za-z0-9_-]+)$/)?.[1]
   if(token)try{history.replaceState(null,'',location.pathname+location.search)}catch{}
-  let values=null,credential='',request=0
+  const homeCipher='cchLJnnN3xerW17t3nrqODftg-dFfQtKNNtIdURuGpv7gk0-CkCUrfoC2UrsF56LecnjsKjcD-R_yrlBS-Esr2TLx6UF-TFPOHl2YxbU-f8onvqRA5nAs8JeA2BYMqJYk_iRcZyOgZh85pVTinjrBRARlXA-4WldVdFzdZiDtkOl1ofxh3q0WkYEEcXgm3ZR'
+  let values=null,credential='',request=0,home=null
   const fields={inbound:[['Tony','inbound'],['David','inboundDavid'],['Bobby','inboundBobby']],
     outbound:[['Tony','outbound'],['Bobby','outboundBobby']],outboundDavid:[['David','outboundDavid']]}
-  const access={initial:!!token,paint,unlocked:()=>!!values,
-    privateText:text=>!!values&&Object.values(values).some(s=>text.toUpperCase().includes(s)),
+  const access={initial:!!token,paint,controls,home:()=>home,unlocked:()=>!!values,
+    privateText:text=>!!values&&(Object.values(values).some(s=>text.toUpperCase().includes(s))||text.toLowerCase().includes(home?.address.toLowerCase())),
     async session(){
       if(!values||!credential)return null
       const data=new TextEncoder().encode('planner-v1:'+credential)
@@ -24,16 +25,26 @@ const flightAccess=(()=>{
       const payload=decode(sealed)
       const key=await crypto.subtle.importKey('raw',decode(keytext),'AES-GCM',false,['decrypt'])
       const decrypted=await crypto.subtle.decrypt({name:'AES-GCM',iv:payload.slice(0,12)},key,payload.slice(12))
+      const second=decode(homeCipher)
+      const secret=await crypto.subtle.decrypt({name:'AES-GCM',iv:second.slice(0,12)},key,second.slice(12))
       if(request!==serial)return
+      home=JSON.parse(new TextDecoder().decode(secret))
       values=JSON.parse(new TextDecoder().decode(decrypted));credential=keytext
-      paint()
-      const panel=document.querySelector('.flights')
-      if(panel)panel.open=true
+      onChange()
     }catch{
-      if(serial===request&&document.getElementById('crew-access'))hint('未能解锁。请检查同行口令，并使用安全浏览器。')
+      if(serial===request){
+        const node=document.querySelector('#access-home input,#crew-access input')
+        if(node){node.setCustomValidity('请检查同行口令');node.reportValidity();node.oninput=()=>node.setCustomValidity('')}
+        else hint('未能解锁。请检查同行口令或使用安全浏览器。')
+      }
     }
   }
-  function lock(){request++;values=null;credential='';paint()}
+  function onChange(){
+    paint()
+    if(dialog.open&&document.getElementById('access-home'))homeInfo()
+    window.dispatchEvent(new Event('trip-home-changed'))
+  }
+  function lock(){request++;values=null;credential='';home=null;onChange()}
   function fill(id){
     const text=prompt('填入 Bobby 本航程的 6 位预订码。仅在本次打开期间显示。')?.trim().toUpperCase()
     if(!text||!values)return
@@ -65,14 +76,17 @@ const flightAccess=(()=>{
         area.append(item)
       }
     }
+    controls(box,false)
+  }
+  function controls(box,forHome){
     box.innerHTML=values?
       `<button class="lock">${icon('lock')} 隐藏并上锁</button><span>仅同行人可见 · 请勿公开转发</span>`:
-      `<button class="lock">${icon('lock')} 查看预订码</button><span>需同行口令</span>`
+      `<button class="lock">${icon('lock')} ${forHome?'解锁民宿位置':'查看预订码'}</button><span>需同行口令</span>`
     box.querySelector('button').onclick=values?lock:()=>{
       box.innerHTML='<input aria-label="同行口令" placeholder="输入同行口令" autocomplete="off" type="password"><button class="lock">解锁</button><button>取消</button>'
       const input=box.querySelector('input')
       box.querySelector('button').onclick=()=>unlock(input.value)
-      box.lastElementChild.onclick=paint
+      box.lastElementChild.onclick=()=>controls(box,forHome)
       input.onkeydown=e=>{if(e.key==='Enter')unlock(input.value)}
       input.focus()
     }

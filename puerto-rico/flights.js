@@ -1,5 +1,6 @@
 'use strict'
 function flightPanel(day) {
+  if(day!==0&&day!==7)return ""
   const plane = `<svg class="flights-art" aria-hidden="true" viewBox="0 0 72 64">
     <g transform="rotate(-19 36 32)">
       <path fill="#1456ae" d="m31 29-9-21 9 1 19 20z"/>
@@ -32,43 +33,32 @@ function flightPanel(day) {
       <circle cx="47" cy="17" r="1.8" fill="#fff"/>
     </g>
   </svg>`
-  const leg=(num,from,start,to,end)=>{
-    const carrier=num.slice(0,2)
-    const href=`https://www.flightstats.com/v2/flight-tracker/${carrier}/${num.slice(2)}?year=2026&month=12&date=${carrier==='WN'?14:21}`
-    return `<a class="flights-leg" href="${href}" target="_blank" rel="noreferrer noopener" aria-label="追踪 ${num}，${from} 至 ${to}">
-      <b>${num} ↗</b><span>${from} <time>${start}</time></span><span>→</span><span>${to} <time>${end}</time></span></a>`
+  const hop=(from,to,code)=>{
+    const href=`https://www.flightstats.com/v2/flight-tracker/${code.slice(0,2)}/${code.slice(2)}?year=2026&month=12&date=${day===0?14:21}`
+    return `<a href="${href}" target="_blank" rel="noopener noreferrer">${from} → ${to} ↗</a>`
   }
-  return `<details class="flights"${day===0||day===7||flightAccess.initial?' open':''}>
-    <summary>
-      <span class="flights-chip">${plane}<span><small>12/14 · 抵达 SJU</small><strong>23:25</strong></span></span>
-      <span class="flights-chip">${bag}<span><small>12/21 · 分组起飞</small><strong>12:36 <em>/</em> 13:02</strong></span></span>
-      <span class="flights-toggle" aria-hidden="true"></span>
-    </summary>
-    <div class="flights-info">
-      <section>
-        <h3>12/14 · 三人同行</h3><p>匹兹堡 → 巴尔的摩 → 圣胡安</p>
-        ${leg('WN3639','PIT','16:00','BWI','17:05')}
-        ${leg('WN2250','BWI','18:15','SJU','23:25')}
-        <p>巴尔的摩转机 1 小时 10 分</p>
-        <div class="flight-refs" data-refs="inbound"></div>
-      </section>
-      <section>
-        <h3>12/21 · Tony 和 Bobby</h3><p>圣胡安 → 夏洛特 → 圣迭戈</p>
-        ${leg('AA3059','SJU','12:36','CLT','15:39')}
-        ${leg('AA1740','CLT','16:51','SAN','18:59')}
-        <p>夏洛特转机 1 小时 12 分</p>
-        <div class="flight-refs" data-refs="outbound"></div>
-      </section>
-      <section>
-        <h3>12/21 · David</h3><p>圣胡安 → 费城 → 匹兹堡</p>
-        ${leg('AA419','SJU','13:02','PHL','16:20')}
-        ${leg('AA5017','PHL','17:10','PIT','18:38')}
-        <p>费城转机 50 分钟 · 第二段由 American Eagle 执飞</p>
-        <div class="flight-refs" data-refs="outboundDavid"></div>
-      </section>
-    </div>
+  const line=(people,time,cities)=>`<div class="pass-line"><span>${people}</span><b>${time}</b><strong>${cities}</strong></div>`
+  const travel=day===0?
+    line('三人同行','23:25 抵达','匹兹堡 → 巴尔的摩 → 圣胡安'):
+    line('Tony 和 Bobby','12:36 起飞','圣胡安 → 夏洛特 → 圣迭戈')+
+    line('David','13:02 起飞','圣胡安 → 费城 → 匹兹堡')
+  const tracking=day===0?hop('匹兹堡','巴尔的摩','WN3639')+hop('巴尔的摩','圣胡安','WN2250'):
+   hop('圣胡安','夏洛特','AA3059')+hop('夏洛特','圣迭戈','AA1740')+
+   hop('圣胡安','费城','AA419')+hop('费城','匹兹堡','AA5017')
+  const midnight=day===0?`<div class="transfer"><span>${paperSky(8)}</span><div><strong>机场 → 民宿 · 约 10–20 分钟</strong>
+    <small>车程约 7 公里。取行李和等车另算，预计午夜后到。</small></div>
+    <button type="button" onclick="homeInfo()" aria-label="查看民宿位置">${icon('map')}</button></div>
+    <div class="supper"><b>午夜后吃什么？</b>
+    <p><button onclick="details(79)">Los Pinos Café</button> 约 700 米，标注 24 小时营业。想吃热食可先打电话问，赶时间就打包三明治。</p>
+    <p><button onclick="details(80)">SuperMax De Diego</button> 约 850 米，24 小时超市，能买即食餐和水。</p>
+    <button class="compare-night" onclick="showNightStops()">选一家放到地图上 ${icon('next')}</button></div>`:''
+  return `<section class="flights" aria-label="${day===0?'抵达圣胡安':'分组返程'}">
+  <div class="pass-main">${day===0?plane:bag}<div>${travel}</div></div>
+  ${midnight}
+  <details class="track"><summary>航段追踪与预订码</summary>
+    <div class="track-links">${tracking}</div>
+    ${day===0?'<div class="flight-refs" data-refs="inbound"></div>':'<div class="flight-refs" data-refs="outbound"></div><div class="flight-refs" data-refs="outboundDavid"></div>'}
     <div id="crew-access"></div>
-    <p class="flights-zone">均为当地计划时间。点航班号查动态，通常在起飞前 3 天内可查。<br>
-    <a href="https://www.southwest.com/air/flight-status/" target="_blank" rel="noreferrer">西南航空 ↗</a>　<a href="https://www.aa.com/travelInformation/flights/status" target="_blank" rel="noreferrer">美国航空 ↗</a></p>
-  </details>`
+    <small>均为当地计划时间。动态通常在起飞前 3 天内可查。</small>
+  </details></section>`
 }

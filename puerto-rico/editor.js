@@ -29,6 +29,19 @@ function makePin(row){
   art:[4,13,1,18,3,24,22][layer],tags:['自建地点'],note:safe(row.note)||'地图位置由你标记。'}
 }
 const storedPins=readStore(keys.pins,[])
+// A guide update can add POIs before the first custom pin. Keep each user's references intact.
+if(Array.isArray(storedPins)&&storedPins.length&&Number.isInteger(storedPins[0]?.id)&&storedPins[0].id<guideSize){
+ const mapping=new Map(storedPins.map((p,i)=>[p.id,guideSize+i]))
+ const remap=id=>mapping.get(id)??id
+ const data=readStore(keys.plans,[])
+ if(Array.isArray(data))for(const entry of data){
+   if(Array.isArray(entry?.routes))for(const r of entry.routes)if(Array.isArray(r?.ids))r.ids=r.ids.map(remap)
+ }
+ const favorites=readStore('prSaved',[])
+ if(Array.isArray(favorites))saveStore('prSaved',favorites.map(remap))
+ saveStore(keys.plans,data)
+ saveStore(keys.pins,storedPins.map((p,i)=>({...p,id:i+guideSize})))
+}
 if(Array.isArray(storedPins))for(const p of storedPins){const point=makePin(p);if(point)places.push(point)}
 const validPlace=id=>Number.isInteger(id)&&!!places[id]&&!places[id].archived
 function sanitizeRoutes(routes){
@@ -56,6 +69,7 @@ function changeRoute(index){
  book[day].active=index;persist();refreshRoute()
 }
 function editRoute(action,n){
+ proposals.delete(day)
  const state=book[day], ids=stops()
  if(action==='undo'){
    if(!past[day].length)return
@@ -77,6 +91,7 @@ function editRoute(action,n){
  refreshRoute()
 }
 function addStop(id,other=false){
+ proposals.delete(day)
  if(!validPlace(id))return
  cancelLocal(day)
  const state=book[day]
@@ -158,6 +173,7 @@ function customStop(other){
  const prev=places[stops().at(-1)]
  map.setView(prev?[prev.lat,prev.lng]:centers[1].slice(0,2),15)
  streetAtlas(map,[])
+ houseLeaflet(map,true)
  L.control.attribution({prefix:false}).addAttribution('© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>').addTo(map)
  let marker
  const cleanUp=()=>{map.stop().remove();dialog.removeEventListener('close',cleanUp)}

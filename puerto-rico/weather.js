@@ -39,9 +39,11 @@
     if (/isolated|slight chance/i.test(text) && /rain|showers/i.test(text)) return '局部阵雨';
     if (/showers/i.test(text)) return '阵雨';
     if (/rain|drizzle/i.test(text)) return '有雨';
-    if (/fog/i.test(text)) return '有雾';
-    if (/partly|cloud/i.test(text)) return '多云';
+    if (/fog|mist|haze/i.test(text)) return '有雾';
+    if (/overcast|mostly cloudy|^cloudy/i.test(text)) return '阴天';
+    if (/partly|cloud|mostly sunny/i.test(text)) return '多云';
     if (/sunny|clear/i.test(text)) return '晴';
+    if (/wind|breez/i.test(text)) return '大风';
     return '气温';
   }
   function codeLabel(code) {
@@ -50,7 +52,7 @@
     if (code >= 61) return '有雨';
     if (code >= 51) return '毛毛雨';
     if (code >= 45) return '有雾';
-    return code <= 1 ? '晴' : '多云';
+    return code <= 1 ? '晴' : code===3 ? '阴天' : '多云';
   }
 
   window.getTripWeather = async function getTripWeather(date, region) {
@@ -74,22 +76,23 @@
         else if (region === 'rain' && (windy || rain)) advice = '出发前问向导水位和步道情况。';
         else if (windy) advice = '风较强，出海前确认海况。';
         else if (rain) advice = '带轻便雨具。';
-        return {...empty, available:true, label:condition + ' · ' + Math.round(temp) + '°C',
+        return {...empty, available:true, condition, period, temperature:Math.round(temp),
+          probability:Math.round(probability),speed:Math.round(speed),label:condition + ' · ' + Math.round(temp) + '°C',
           summary:details.join(' · ') + (advice ? '。' + advice : ''), rain, windy, source:link, updated};
       }
 
-      // Use NWS daytime periods where available. For same-day evening requests use tonight.
+      // The group first lands after 23:00. Use the night of arrival, not the preceding afternoon.
       if (ahead < 8) {
         const nws = (await load('https://api.weather.gov/gridpoints/SJU/' + grid + '/forecast'))?.data?.properties;
         const issued = Date.parse(nws?.updateTime);
         const age = Date.now() - issued;
         const p = nws?.periods?.find(p => p.startTime.slice(0,10) === date &&
-          (p.isDaytime || ahead === 0) && Date.parse(p.endTime) > Date.now());
+          (date==='2026-12-14' ? !p.isDaytime : p.isDaytime || ahead === 0) && Date.parse(p.endTime) > Date.now());
         const pop = p?.probabilityOfPrecipitation?.value;
         const speed = Math.max(...(p?.windSpeed?.match(/\d+/g) || [])) * 1.609344;
         if (age >= -300000 && age < 18 * 3600000 && [p?.temperature,pop,speed].every(Number.isFinite)) {
           const temp = p.temperatureUnit === 'F' ? (p.temperature-32)*5/9 : p.temperature;
-          return result(describe(p.shortForecast), temp, pop, speed, p.isDaytime ? '白天' : '今晚', 'NWS · ' + stamp(issued), source);
+          return result(describe(p.shortForecast), temp, pop, speed, p.isDaytime ? '白天' : '夜间', 'NWS · ' + stamp(issued), source);
         }
       }
 
