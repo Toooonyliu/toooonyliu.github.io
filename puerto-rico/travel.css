@@ -32,9 +32,9 @@ main{min-height:76dvh;padding-bottom:calc(var(--nav) + 30px)}
 .scene[data-size="2"]{gap:10%}
 .speaker{width:19%;position:relative;isolation:isolate;border-radius:8px}
 .speaker .art{width:100%;transition:transform .24s ease;transform:rotate(var(--tilt,0deg)) scale(.97)}
-.speaker[data-speaker=A]{--tilt:-4deg}
-.speaker[data-speaker=B]{--tilt:3deg}
-.speaker[data-speaker=D]{--tilt:4deg}
+.speaker[data-speaker=Tony]{--tilt:-4deg}
+.speaker[data-speaker=David]{--tilt:3deg}
+.speaker[data-speaker=Bobby]{--tilt:4deg}
 .friend-name{display:block;font-size:15px;font-weight:500;line-height:1.45;margin-top:14px;color:var(--muted)}
 .speaker[aria-pressed=true] .friend-name{color:var(--ink);font-weight:700}
 .speaker[aria-pressed=true] .art{transform:rotate(var(--tilt,0deg)) scale(1.04)}
@@ -191,3 +191,67 @@ input{padding:13px 16px;border-radius:25px;border:1px solid #ccc;width:100%;marg
 .plan strong{color:var(--ink);margin-right:6px}
 .plan small{display:block;color:var(--muted);margin-top:10px}
 .plan a{color:var(--blue);text-underline-offset:3px}
+
+.objects{background-image:url(objects.webp)}
+.timeline{display:grid;gap:9px;margin:0 0 17px}
+.moment{display:grid;grid-template-columns:111px 1fr;align-items:baseline;font-size:14px;line-height:1.48;color:#484745}
+.moment time{font-weight:600;font-size:13px;font-variant-numeric:tabular-nums}
+.booked{color:var(--blue);font-weight:bold}
+.booked b{background:#edf3ff;font-size:11px;display:inline-block;padding:2px 6px;border-radius:6px;vertical-align:1px;white-space:nowrap}
+.meeting,#private-route{font-size:13px;color:#53514f;margin-bottom:16px}
+.meeting summary{cursor:pointer}
+.meeting p{margin-top:5px;line-height:1.8}
+.item{flex:1;min-width:0}
+.row{align-items:start;padding:14px;gap:6px}
+.row .heart{height:35px;min-height:35px;width:35px;border:0}
+.open{width:100%;align-items:center;gap:13px}
+.open .art{width:59px}
+.copy{min-width:0}
+.copy small{font-size:12px;margin-top:3px}
+.score{color:#845307;margin-left:4px}
+.tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.tags>span{font-size:11px;line-height:1.45;border-radius:6px;background:#f4f3f0;color:#514f4a;padding:3px 6px}
+.tags>span:first-child{background:#edf3ff;color:#2851a7}
+.links{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:9px -36px -6px 72px;font-size:12px}
+.address,.locate{color:var(--blue);display:inline-flex;gap:3px;align-items:center;line-height:1.35;padding:5px 0;text-decoration:none}
+.links .address{flex:1;min-width:110px}
+.address .icon{width:14px;height:14px}
+.address:hover,.locate:hover{text-decoration:underline}
+.locate{padding:6px}
+.guide-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:18px}
+.guide-head select{padding:8px 9px;border:1px solid var(--rule);border-radius:20px;background:white;font-size:13px}
+.sections{display:flex;border-bottom:1px solid #eee;gap:26px;margin:14px 0 18px}
+.sections button{font-size:15px;font-weight:500;padding-bottom:12px;border-bottom:2px solid transparent;color:#64635f}
+.sections [aria-pressed=true]{font-weight:700;border-color:var(--ink);color:var(--ink)}
+#guide-count{color:var(--muted);font-size:13px;margin-bottom:12px}
+.sheet .rating{font-size:12px}
+.sheet .rating a{text-decoration:none;color:#80561d}
+#detail-content .row .art{width:59px}
+#detail-content .row{padding-inline:8px}
+#detail-title{overflow-wrap:anywhere}
+.paper-streets{position:absolute;pointer-events:none;top:0;left:0}
+#atlas{background-color:#b5e5f1}
+#atlas .leaflet-tooltip{max-width:220px;white-space:normal;font-weight:bold;text-align:center}
+#atlas .leaflet-control-attribution{font-size:10px}
+#atlas .pin{transition:box-shadow .2s}
+#atlas .pin:hover{box-shadow:0 0 0 3px var(--blue)}
+#main:has(>.title) #atlas{height:clamp(380px,66dvh,690px)}
+.strip>button{color:var(--blue)}
+@media(max-width:759px){
+ .row{padding:12px 10px}
+ .open .art,#detail-content .row .art{width:48px}
+ .open{gap:10px}
+ .links{margin-left:58px}
+ .moment{font-size:13px;grid-template-columns:96px 1fr}
+ .moment time{font-size:12px}
+ .sections{gap:18px}
+ .sections button{font-size:14px}
+ .filters .pill{padding-inline:10px;min-height:35px}
+ #main:has(>.title) #atlas{height:clamp(305px,47dvh,480px)}
+ .guide-head select{font-size:14px}
+}
+@media(max-width:370px){
+ .filters .pill{padding-inline:8px}
+ .sections button{font-size:13px}
+ .moment{grid-template-columns:89px 1fr}
+}

@@ -1,5 +1,31 @@
-# Puerto Rico
+# Puerto Rico · 波多黎各
 
-三人七日自由行。静态网站，无构建步骤，使用任意 HTTP 服务器从本目录提供服务。行程和交互见 app.js，地点资料见 places.js，收藏保存在浏览器 localStorage。三枚临时头像用 heads.webp 横排，人物称呼见 scene()。
+2026 年 12 月 14–20 日的三人行程和圣胡安指南。网站沿用 [Kansai Table](https://toooonyliu.github.io/kansai-table/) 的版式，使用原创 AI 剪纸插画。
 
-设计沿用 Toooonyliu/kansai-table。原创剪纸风插画由 AI 生成。概览海岸线为 Natural Earth 1:10m Land 与美国 Census 县界（Plotly geojson-counties-fips）的简化数据。Leaflet 1.9.4 见 leaflet-LICENSE。街道图 © OpenStreetMap contributors。点位仅示意，出行使用详情中的 Google Maps 核对。攻略价格非实时，未预订。
+## 运行与更新
+
+用 `python3 -m http.server 8000` 从本目录提供静态文件。无构建步骤。可直接链接到 `#explore` 和 `#map`。
+
+- `app.js` 保存日期、旅伴和交互逻辑。`heads.webp` 中依次是蛙、鹦鹉、海龟。旅伴资料中的 portrait 决定头像。
+- `places.js` 以固定数字 ID 关联行程与本地收藏。新增地点只在末尾添加。每条指南记录包含来源和查阅时的资料，Google 评分来自 Wanderlog 转引（2026 年 12 月 13 日查阅）。书店 Librería Laberinto 使用官网地址和近似坐标。票价、开放时间和预报请出发前复核。
+- `paper.webp` 和 `objects.webp` 各有 16 个图标。`art` 从 0 起按行编号。
+- 公开页面不保存住宿地址。收藏在当前浏览器的 localStorage 中，未跨设备同步。
+
+## 地图数据
+
+[Leaflet 1.9.4](https://leafletjs.com/) 的授权见 leaflet-LICENSE。插画模式由 `atlas.js` 在本地绘制，在老圣胡安、市区、V 岛、C 岛与部分雨林区域提供较细街道。主岛其余区域主要展示干道。标准街道模式在线读取 OpenStreetMap 瓦片。请遵守 [瓦片使用政策](https://operations.osmfoundation.org/policies/tiles/)，不批量抓取瓦片。
+
+`streets.js` 为 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 的衍生数据库，依据 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 开放。源数据来自 [Geofabrik Puerto Rico](https://download.geofabrik.de/north-america/us/puerto-rico.html)。可用下列命令在本地重新提取、简化并编码道路、海岸线和选定街区的建筑。
+
+```sh
+python3 -m pip install osmium shapely
+python3 tools/streets.py /path/to/puerto-rico-latest.osm.pbf
+```
+
+## 可选 Google 底图
+
+Google Maps 搜索和地点链接无需密钥。若要使用 Google Maps JavaScript API 底图，在已绑定结算账户的 Cloud 项目中启用该服务，生成仅限该 API 且仅限 `https://toooonyliu.github.io/*` 的浏览器密钥。跨域请求通常只传来源域。将受限的浏览器密钥配置给 `app.js` 的 `mapsBrowserKey` 并更新资源版本。浏览器中的值对访问者可见，请勿使用服务端密钥。
+
+`google.js` 提供配色和图钉覆盖物。默认留空时只用 Leaflet。若 Google 授权或加载失败，也回退到 Leaflet。详见 [Google Maps 文档](https://developers.google.com/maps/documentation/javascript/get-api-key)。
+
+旧版兼容文件 land.js 采用 Natural Earth 1:10m Land 和美国 Census 县界（Plotly geojson-counties-fips）简化数据，当前页面不再加载。
