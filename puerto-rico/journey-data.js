@@ -25,8 +25,8 @@ const journeys={
    ids:[82,78,10,64],note:'酒店是参考集合点，接送位置和鞋款以向导通知为准。',
    slides:[
     ['买鞋','08:00','先买防滑鞋','先吃点面包，打电话问三人的鞋码。08:15 从民宿叫车去 Walmart，约 10–20 分钟。选包脚、抓地力好的鞋。附近的 Humberto Vidal 也可先问，现货未确认。',[[82,'Walmart'],[85,'附近鞋店']]],
-    ['集合','09:30','出发去集合点','09:30 前离店，打车约 8–15 分钟，目标 10:00 到。10:30 场参考上车点为 DoubleTree 正门，先核对订单。带水、午餐或零食、干衣和毛巾。',[[78,'DoubleTree'],[63,'早餐面包']]],
-    ['雨林','10:30','跟团探索雨林','10:30–16:30 留给向导。瀑布和溪流是否开放看当天水位，午餐跟团走。回城先回民宿冲澡换衣服。',[[10,'雨林区域']]],
+    ['集合','09:30','离店去集合，10:00 到场','09:30 前离店，打车约 8–15 分钟，计划 10:00 到。10:30 场参考上车点为 DoubleTree 正门，先核对订单。带水、午餐或零食、干衣和毛巾。',[[78,'DoubleTree'],[63,'早餐面包']]],
+    ['雨林','10:30','跟团探索雨林','10:30–16:30 跟团，先到酒店集合，图钉仅示意雨林区域。瀑布和溪流是否开放看当天水位，午餐按向导安排。回城先回民宿冲澡换衣服。',[[10,'雨林区域']]],
     ['晚餐','18:30','海鲜晚餐，早休息','步行去 Calle Loíza 的 La Cueva del Mar，点鱼肉塔可和蟹肉馅饼。记得买好明早的三明治和水，晚上不排酒吧。',[[64,'海鲜晚餐'],[80,'SuperMax']]]
    ]
  }],
@@ -115,4 +115,62 @@ const dayQuestions={
  4:['V 岛几点回船','荧光海怎么选','夜游怎么订'],
  5:['今天的安排','同学聚餐','晚上去哪喝'],
  6:['浮潜几点集合','能看到海牛吗','下午逛哪里']
+}
+
+// Main point, illustration, action label and short venue for each chronological card.
+// A port can be used on both legs, and a meetup can share the activity's location.
+const activityStops={
+ rainforest:[
+  [82,'shoes','买防滑鞋','Walmart San Juan'],
+  [78,'shuttle','出发集合','DoubleTree San Juan'],
+  [10,'rain','雨林团','El Yunque'],
+  [64,'tacos','海鲜晚餐','La Cueva del Mar']
+ ],
+ culebra:[
+  [36,'terminal','前往码头','Ceiba Ferry Terminal'],
+  [32,'beach','海滩漫步','Playa Flamenco'],
+  [83,'meal','水边午餐','Mamacita’s'],
+  [38,'boat','乘船返程','Culebra Ferry Terminal']
+ ],
+ ocean:[
+  [43,'cafe','早餐','Café Regina'],
+  [61,'street','逛古着店','Electroshock'],
+  [18,'beach','海边散步','Ocean Park Beach']
+ ],
+ old:[
+  [55,'cafe','老城咖啡','Cuatro Sombras'],
+  [0,'meal','家常午餐','Café Manolín'],
+  [15,'street','参观堡垒','El Morro'],
+  [1,'cocktails','聚餐串吧','Princesa']
+ ],
+ vieques:[
+  [36,'terminal','前往码头','Ceiba Ferry Terminal'],
+  [26,'beach','南岸看海','Sun Bay'],
+  [22,'meal','海滨午餐','Duffy’s · Esperanza'],
+  [37,'boat','乘船返程','Vieques Ferry Terminal']
+ ],
+ mosquito:[
+  [86,'shuttle','酒店上车','Marriott Stellaris'],
+  [36,'terminal','乘船上岛','Ceiba Ferry Terminal'],
+  [24,'kayak','荧光海','Mosquito Bay'],
+  [37,'boat','夜船返程','Vieques Ferry Terminal']
+ ],
+ fajardo:[
+  [43,'cafe','早午咖啡','Café Regina'],
+  [64,'tacos','鱼肉塔可','La Cueva del Mar'],
+  [11,'shuttle','前往码头','Kayak Village'],
+  [11,'kayak','夜划泻湖','Laguna Grande']
+ ],
+ santurce:[
+  [17,'mural','壁画街','Calle Cerra'],
+  [69,'gallery','美术馆','Museo de Arte de PR'],
+  [7,'meal','同学聚餐','Santaella'],
+  [59,'cocktails','串吧','JungleBird']
+ ],
+ lagoon:[
+  [45,'beach','泻湖集合','Laguna del Condado'],
+  [45,'manatee','海牛浮潜','Laguna del Condado'],
+  [62,'street','逛银饰店','LUCA · Miramar'],
+  [4,'meal','本地晚餐','Casita Miramar']
+ ]
 }

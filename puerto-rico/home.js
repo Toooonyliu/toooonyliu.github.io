@@ -42,6 +42,7 @@ function homeOverlay(container,adapter,adding=false){
      badge.style.left=(w-8)+'px'
      badge.style.top='9px'
      leader.hidden=true
+     adapter.leader?.()
      return
    }
    text.textContent=label()
@@ -61,6 +62,12 @@ function homeOverlay(container,adapter,adding=false){
      if(cost<best){dx=xx;dy=yy;best=cost}
    }
    badge.style.left=(x+dx)+'px';badge.style.top=(y+dy)+'px'
+   if(adapter.leader){
+     // Draw beneath map labels so the line never crosses a word.
+     leader.hidden=true
+     adapter.leader(dx||dy?[x+dx,y+dy]:null)
+     return
+   }
    leader.hidden=dx===0&&dy===0
    leader.style.width=Math.hypot(dx,dy)+'px'
    leader.style.transform='rotate('+Math.atan2(-dy,-dx)+'rad)'
@@ -94,7 +101,10 @@ function homeOverlay(container,adapter,adding=false){
  }}
 }
 function houseLeaflet(map,adding=false){
+ const onDraft=map.getContainer().id==='draft-map'
+ const connector=onDraft&&L.polyline([],{interactive:false,color:'#ae462b',weight:1.6}).addTo(map)
  const view=homeOverlay(map.getContainer(),{
+   leader:onDraft?pos=>connector.setLatLngs(pos?[homeLocation(),map.containerPointToLatLng(pos)]:[]):null,
    project:p=>map.latLngToContainerPoint(p),
    view:()=>({center:map.getCenter(),zoom:map.getZoom()}),
    set:(c,z)=>map.setView(c,z,{animate:false})

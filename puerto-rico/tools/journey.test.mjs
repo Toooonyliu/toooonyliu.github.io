@@ -6,8 +6,8 @@ import test from 'node:test'
 const source=['places.js','journey-data.js','journey.js'].map(file=>
   readFileSync(new URL('../'+file,import.meta.url),'utf8')
 ).join('\n')
-const {journeys,places,dayLinks,optionIndices,questionsFor,journeyAdvice}=runInNewContext(
-  source+'\n;({journeys,places,dayLinks,optionIndices,questionsFor,journeyAdvice})',
+const {journeys,places,dayLinks,optionIndices,questionsFor,journeyAdvice,activityStops,thumbnail}=runInNewContext(
+  source+'\n;({journeys,places,dayLinks,optionIndices,questionsFor,journeyAdvice,activityStops,thumbnail})',
   {readStore:(_key,fallback)=>fallback}
 )
 
@@ -29,6 +29,15 @@ for(const [day,choices] of Object.entries(journeys)){
     checkRoute(j.ids)
     if(j.port)assert.equal(j.ids[0],j.port)
     assert.ok(j.slides.length>=3)
+    const cards=activityStops[j.key]
+    assert.equal(cards.length,j.slides.length)
+    cards.forEach(([id,key,action,short],k)=>{
+      const venue=places[id]
+      assert.ok(venue.address && Number.isFinite(venue.lat) && Number.isFinite(venue.lng),j.key+' #'+k)
+      assert.ok(action && short)
+      assert.ok(j.ids.includes(id) || j.port && [36,86].includes(id))
+      assert.doesNotMatch(thumbnail(key),/-[0-9]+%/)
+    })
     for(const [tab,time,title,details,links] of j.slides){
       assert.ok(tab && time && title && details && links.length)
       for(const item of links){
@@ -55,4 +64,13 @@ test('Island transfers and night tours stay distinct',()=>{
   assert.match(answer(v,'几点回船'),/15:30.*16:30/)
   assert.match(answer(night,'几点回船'),/21:30/)
   assert.match(answer(mainland,'几点回船'),/无需搭船/)
+})
+
+test('Rainforest excursion opens the correct store, pickup point, park and dinner',()=>{
+  const cards=activityStops.rainforest
+  assert.deepEqual(Array.from(cards,([id])=>id),[82,78,10,64])
+  assert.ok(places[82].phone)
+  assert.match(places[78].name,/DoubleTree/)
+  assert.equal(places[10].approx,true)
+  assert.match(places[64].name,/Cueva del Mar/)
 })

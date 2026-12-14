@@ -3,7 +3,6 @@
 const browsing=readStore('pr-journeys-v1',{})
 const variant=daysIndex=>journeys[daysIndex]?.findIndex(j=>j.key===browsing?.[daysIndex])
 const optionIndices=Array.from({length:8},(_,i)=>Math.max(0,variant(i)||0))
-const panelIndices=optionIndices.map(()=>0)
 const optionFor=(i=day)=>journeys[i]?.[optionIndices[i]]
 let releasePreview=()=>{}
 function planLink(item){
@@ -17,38 +16,136 @@ function planLink(item){
 function planChips(links){
  return `<div class="day-links">${links.map(planLink).join('')}</div>`
 }
+const activityArt=['shoes','shuttle','tacos','terminal','beach','cafe','meal','cocktails','gallery']
+const regionArt=['rain','boat','street','kayak','mural','manatee']
+function thumbnail(key){
+ const newer=activityArt.includes(key),n=(newer?activityArt:regionArt).indexOf(key),cols=newer?3:2
+ return `<span aria-hidden="true" class="activity-image"><i class="${newer?'activity-art':'region-art'}" style="background-position:${n%cols*100/(cols-1)}% ${Math.floor(n/cols)*50}%"></i></span>`
+}
 function journeyCard(){
  const j=optionFor()
  if(!j)return ''
- const pic=j.art??day-1
  const nav=journeys[day].length<2?'':`<div class="day-options" role="group" aria-label="选择出行方案">${journeys[day].map((v,i)=>`<button aria-pressed="${j===v}" onclick="chooseDraft(${i})">${esc(v.tab)}</button>`).join('')}</div>`
- const railTabs=['概览',...j.slides.map(s=>s[0])]
- const outline=j.slides.map((s,k)=>`<button class="summary-step" onclick="slideTo(${k+1})"><time>${s[1]}</time><span>${s[2]}</span></button>`).join('')
+ const cards=activityStops[j.key]
+ const same=j.ids.join()===stops().join()
+ const links=j.port?(j.key==='mosquito'?['tourV','service']:[j.port===38?'cTickets':'vTickets','service']):j.key==='lagoon'?['snorkel']:j.key==='fajardo'?['kayak']:[]
+ const modes=j.port?['全程','岛上路线','如何上岛']:['rainforest','fajardo'].includes(j.key)?['全程','市区']:['全程']
  return `<section id="journey" aria-label="12 月 ${day+14} 日行程">
    ${nav}
    <div class="journey-heading"><h1>${j.title}</h1><span class="${day===1?'booked':''}">${j.status}</span></div>
-   <div class="journey-card">
-    <div class="journey-rail" role="region" aria-roledescription="轮播" aria-label="分时行程" tabindex="0">
-      <div class="journey-slide overview" role="group" aria-label="行程概览">
-        <div class="day-portrait"><div class="day-art" style="background-position:${pic%2*100}% ${Math.floor(pic/2)*50}%"></div><span>${j.area}</span></div>
-        <div class="day-steps">${outline}</div>
-      </div>
-      ${j.slides.map(([tab,time,title,text,links])=>`<section class="journey-slide phase" aria-label="${tab}"><h2><time>${time}</time>${title}</h2><p>${text}</p>${planChips(links)}</section>`).join('')}
+   <div id="preview-box">
+    <div id="draft-map" aria-label="${j.title}路线图"></div>
+    <div class="map-bar">
+     <div class="map-options" role="group" aria-label="地图范围">${modes.map((s,k)=>`<button type="button" aria-pressed="${k===0}" onclick="frameDraft(${k})">${k===0?icon('enlarge'):''}${s}</button>`).join('')}</div>
+     <a class="map-directions" href="${esc(routeURL(j.ids.map(id=>places[id])))}" ${external}>${j.port?'岛上导航':'Google Maps'} ${icon('external')}</a>
     </div>
-    <div class="journey-pager" role="group" aria-label="切换时段">${railTabs.map((s,k)=>`<button onclick="slideTo(${k})" aria-pressed="${panelIndices[day]===k}">${s}</button>`).join('')}</div>
+    <div id="transfer-links" hidden>${j.port?planChips(['ferryRide',j.port===38?'cSchedule':'vSchedule',j.port===38?'cSea':'vSea']):''}</div>
    </div>
-   <p class="journey-note">${j.note}</p>
-   <div class="draft-actions"><button id="toggle-draft" aria-expanded="false" aria-controls="preview-box" onclick="toggleDraft()">${icon('map')}<span>预览路线图</span></button>
-    ${j.port?planChips(j.key==='mosquito'?['tourV','service']:[j.port===38?'cTickets':'vTickets','service']):j.key==='lagoon'?planChips(['snorkel']):j.key==='fajardo'?planChips(['kayak']):''}
+   <div class="card-strip" role="group" aria-label="活动卡片">
+    ${cards.map(([id,key,label,location],k)=>`<button class="activity-card" data-stop="${id}" onclick="openActivity(${k})" aria-haspopup="dialog">
+     ${thumbnail(key)}
+     <span class="activity-number">${k+1}</span>
+     <span class="card-time"><time>${j.slides[k][1]}</time><strong>${label}</strong>${icon('next')}</span>
+     <span class="card-venue">${icon('map')}${esc(location)}</span></button>`).join('')}
    </div>
-   <div id="preview-box" hidden></div>
+   <div class="journey-foot">
+     <div><p class="journey-note">${j.note}</p>${links.length?planChips(links):''}</div>
+     <button class="action primary" onclick="offerDraft()">${same?'查看当天路线':'采用这条路线'}</button>
+   </div>
  </section>`
+}
+function mountJourney(){
+ if(!$('draft-map'))return
+ mountDraftMap(optionFor())
+ const rail=document.querySelector('.card-strip')
+ rail.onkeydown=e=>{
+   if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+   const cards=[...rail.children],k=cards.indexOf(e.target)
+   e.preventDefault()
+   cards[k+(e.key==='ArrowLeft'?-1:1)]?.focus()
+ }
+}
+function activityPage(j,k){
+ const [id,key,label]=activityStops[j.key][k], p=places[id]
+ const [,time,title,text,links]=j.slides[k]
+ const extras=links.filter(item=>Array.isArray(item)&&item[0]!==id)
+ const sources=links.filter(item=>!Array.isArray(item))
+ const locationText=p.address||p.area
+ const name=p.name.split(' | ')[0]
+ return `<article class="activity-slide" aria-label="第 ${k+1} 站，${esc(label)}">
+   ${thumbnail(key)}
+   <div class="place-intro">
+     <div><h3><time>${time}</time>${title}</h3><button class="activity-venue" onclick="activityPlace(${id},${k})">${esc(name)} ${icon('next')}</button></div>
+     ${heart(id)}
+   </div>
+   <a class="activity-address" href="${esc(mapsURL(p))}" ${external}>${icon('map')}<span>${esc(locationText)}${p.approx?'（近似位置）':''}</span>${icon('external')}</a>
+   <div class="activity-actions"><button class="action primary" onclick="locateActivity(${k})">${icon('map')}地图定位</button>
+    <a class="action" href="${esc(mapsURL(p))}" ${external}>Google Maps ${icon('external')}</a>
+    ${p.phone?`<a class="action" href="tel:${p.phone}">致电</a>`:''}
+   </div>
+   <p>${text}</p>
+   ${sources.length?planChips(sources):''}
+   <div class="activity-extras">
+     ${extras.map(([pid,subtitle])=>`<button onclick="activityPlace(${pid},${k})">${pid===85?thumbnail('shoes'):art(places[pid].art)}<span>${subtitle}<b>${esc(places[pid].name.split(' | ')[0])}</b></span>${icon('next')}</button>`).join('')}
+   </div>
+ </article>`
+}
+function activityPlace(id,k){
+ details(id)
+ body.insertAdjacentHTML('afterbegin',`<button class="activity-return" onclick="openActivity(${k})">${icon('next')}返回活动</button>`)
+}
+function locateActivity(k){
+ const [id]=activityStops[optionFor().key][k]
+ dialog.close()
+ frameDraft(-1,id)
+ const card=document.querySelectorAll('.activity-card')[k]
+ card.scrollIntoView({block:'nearest',inline:'center',behavior:'instant'})
+ $('draft-map').scrollIntoView({block:'center',behavior:'instant'})
+}
+function openActivity(k){
+ const j=optionFor(), cards=activityStops[j.key]
+ modal(`<section class="activity-dialog">
+   <div class="activity-toolbar">
+    <h2 id="detail-title">12/${day+14} · ${j.title}</h2>
+    <div><button aria-label="上一站">${icon('next')}</button><span aria-live="polite"></span><button aria-label="下一站">${icon('next')}</button></div>
+   </div>
+   <div class="activity-deck" role="region" aria-label="活动详情" aria-roledescription="轮播" tabindex="0">
+     ${cards.map((_,n)=>activityPage(j,n)).join('')}
+   </div>
+ </section>`)
+ const deck=dialog.querySelector('.activity-deck')
+ const bar=dialog.querySelector('.activity-toolbar')
+ const [prev,next]=bar.querySelectorAll('button')
+ const sheets=[...deck.children]
+ let active=-1
+ function sync(){
+   if(!deck.isConnected||!deck.clientWidth)return
+   const n=Math.max(0,Math.min(cards.length-1,Math.round(deck.scrollLeft/deck.clientWidth)))
+   if(active===n)return
+   active=n
+   bar.querySelector('span').textContent=(n+1)+' / '+cards.length
+   prev.disabled=!n
+   next.disabled=n===cards.length-1
+   sheets.forEach((sheet,i)=>{sheet.inert=i!==n})
+   dialog.scrollTop=0
+ }
+ function slide(delta){
+   deck.scrollTo({left:(active+delta)*deck.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})
+ }
+ prev.onclick=()=>slide(-1)
+ next.onclick=()=>slide(1)
+ dialog.querySelector('.activity-dialog').onkeydown=e=>{
+   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();slide(e.key==='ArrowLeft'?-1:1)}
+ }
+ deck.addEventListener('scroll',sync,{passive:true})
+ deck.scrollLeft=deck.clientWidth*k
+ sync()
+ deck.focus({preventScroll:true})
 }
 function chooseDraft(i){
  if(i===optionIndices[day]||!journeys[day]?.[i])return
  releasePreview()
  optionIndices[day]=i
- panelIndices[day]=0
  saveStore('pr-journeys-v1',Object.fromEntries(Object.keys(journeys).map(k=>[k,optionFor(k).key])))
  $('scene').innerHTML=scene()
  $('journey').outerHTML=journeyCard()
@@ -59,78 +156,6 @@ function chooseDraft(i){
  }
  mountJourney()
  $('journey').querySelector('.day-options [aria-pressed=true]').focus({preventScroll:true})
-}
-function slideTo(i){
- const rail=document.querySelector('.journey-rail')
- if(!rail||i<0||i>=rail.children.length)return
- rail.scrollTo({left:rail.clientWidth*i,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})
-}
-function mountJourney(){
- const rail=document.querySelector('.journey-rail')
- if(!rail)return
- const i=day
- const buttons=[...document.querySelectorAll('.journey-pager button')]
- const sync=()=>{
-   if(!rail.isConnected||!rail.clientWidth)return
-   const selected=Math.max(0,Math.min(Math.round(rail.scrollLeft/rail.clientWidth),buttons.length-1))
-   panelIndices[i]=selected
-   buttons.forEach((b,k)=>b.setAttribute('aria-pressed',k===selected))
-   Array.from(rail.children).forEach((el,k)=>el.querySelectorAll('a,button').forEach(x=>x.tabIndex=k===selected?0:-1))
- }
- rail.scrollLeft=rail.clientWidth*panelIndices[i]
- sync()
- rail.addEventListener('scroll',sync,{passive:true})
- rail.onkeydown=e=>{
-   if(!['ArrowLeft','ArrowRight'].includes(e.key))return
-   e.preventDefault()
-   slideTo(panelIndices[i]+(e.key==='ArrowLeft'?-1:1))
- }
-}
-function toggleDraft(){
- const box=$('preview-box'), btn=$('toggle-draft')
- const show=box.hidden
- releasePreview()
- box.hidden=!show
- btn.setAttribute('aria-expanded',show)
- btn.querySelector('span').textContent=show?'收起路线图':'预览路线图'
- if(!show){box.replaceChildren();return}
- showDraftMap(false)
- box.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})
-}
-function showDraftMap(transfer){
- releasePreview()
- const j=optionFor(), ids=j.ids
- const list=ids.map(id=>places[id])
- const box=$('preview-box')
- const same=ids.join()===stops().join()
- const track=transfer?['民宿所在街区','Ceiba 码头',j.port===38?'Culebra 码头':'Vieques 码头']:list.map(p=>p.name.split(' | ')[0])
- const buttons=j.port?`<div class="map-options"><button aria-pressed="${!transfer}" onclick="showDraftMap(false)">岛上路线</button><button aria-pressed="${transfer}" onclick="showDraftMap(true)">如何上岛</button></div>`:''
- box.innerHTML=`${buttons}<div id="draft-map" aria-label="行程路线预览"></div>
-   <div class="preview-caption" aria-live="polite"></div>
-   <div class="draft-list">${track.map((label,n)=>`<button onclick="${transfer&&n===0?'homeInfo()':`details(${transfer?(n===1?36:j.port):ids[n]})`}"><b>${n+1}</b>${esc(label)}</button>`).join('')}</div>
-   ${transfer?planChips(['ferryRide',j.port===38?'cSchedule':'vSchedule',j.port===38?'cSea':'vSea']):`<div class="draft-use"><a href="${esc(routeURL(list))}" ${external}>Google Maps ↗</a><button class="action primary" onclick="offerDraft()">${same?'查看当天路线':'采用这条路线'}</button></div>`}`
- const el=$('draft-map')
- const caption=box.querySelector('.preview-caption')
- let map,removeLine,removed=false
- releasePreview=()=>{removed=true;removeLine?.();map?.remove();releasePreview=()=>{}}
- withAtlas(el,()=>{
-   if(removed)return
-   map=L.map(el,{attributionControl:false,zoomAnimation:false,scrollWheelZoom:false,zoomSnap:.25,minZoom:7,maxZoom:19})
-   // Only use a neighborhood centroid for the illustrative transfer line.
-   const path=transfer?[{lat:18.452,lng:-66.055,art:0},places[36],places[j.port]]:list
-   const bounds=L.latLngBounds(path)
-   if(!transfer&&list.some(p=>meterDistance(p,homeLocation())<1400))bounds.extend(homeLocation())
-   map.fitBounds(bounds,{padding:[42,44],maxZoom:16})
-   streetAtlas(map,path)
-   houseLeaflet(map)
-   L.control.attribution({prefix:false}).addAttribution('© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>').addTo(map)
-   if(transfer){
-     L.polyline(path.slice(0,2),{color:'#1e51b3',weight:3,dashArray:'6 6'}).addTo(map)
-     L.polyline(path.slice(1),{color:'#09796d',weight:3,dashArray:'3 6'}).addTo(map)
-     path.slice(1).forEach((p,n)=>L.marker(p,{title:track[n+1],icon:L.divIcon({className:'pin',iconSize:[41,41],html:routeSketch.pinHTML(p,n+1,{art})})}).addTo(map).on('click',()=>details(p.id)))
-     caption.textContent='示意路线 · 车程约 75–90 分钟，船程约 '+(j.port===38?'90':'60')+' 分钟。提前 1 小时到港。'
-   }else removeLine=drawRoute(map,list,{open:openPins,art,status:text=>caption.textContent=text})
- })
 }
 function offerDraft(){
  const j=optionFor()

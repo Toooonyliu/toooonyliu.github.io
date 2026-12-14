@@ -29,7 +29,7 @@ const art=i=>i===32?`<svg class="art" aria-hidden="true" style="background:none"
 const clean=s=>s.normalize('NFD').replace(/[\u0300-\u036f'’\s]/g,'').toLowerCase()
 const external='target="_blank" rel="noopener noreferrer"'
 function mapsURL(p){
-  if(p.custom)return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.lat+','+p.lng)
+  if(p.custom||[45,11].includes(p.id))return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.lat+','+p.lng)
   const query=p.address ? [p.name,p.address] : [p.name.replace(/[一-龥]+/g,''),p.area,['','Vieques','Culebra'][p.island],'Puerto Rico']
   const params=new URLSearchParams({api:1,query:query.filter(Boolean).join(', ')})
   if(p.placeId)params.set('query_place_id',p.placeId)
