@@ -1,10 +1,12 @@
 'use strict'
 // Site-local planner, date-aware, uses the same data as the editorial guide.
 const days=Array.from({length:8},(_,i)=>({
-  date:'2026-12-'+(14+i), area:i===1?'El Yunque':'Puerto Rico',
-  quote:['¡Bienvenidos!','带好防滑鞋！','今天去哪儿？','要不要喝咖啡？','要去看海吗？','晚上一起吃？','慢慢走吧。','一路顺风！'][i]
+  date:'2026-12-'+(14+i), area:['Puerto Rico','El Yunque','Culebra','Viejo San Juan','Vieques','Santurce','Condado','Puerto Rico'][i],
+  quote:['¡Bienvenidos!','带好防滑鞋！','先看船班！','要不要喝咖啡？','要去看海吗？','晚上一起吃？','找找海牛！','一路顺风！'][i]
 }))
 function tripDay(){
+  const requested=new URLSearchParams(location.search).get('day')
+  if(/^(1[4-9]|2[01])$/.test(requested))return Number(requested)-14
   const now=new Date(Date.now()-4*3600000).toISOString().slice(0,10)
   try{
     const last=JSON.parse(sessionStorage.getItem('pr-selected'))
@@ -14,7 +16,7 @@ function tripDay(){
   return i<0?1:i
 }
 const regions={juan:'圣胡安',rain:'雨林',vieques:'V 岛',culebra:'C 岛'}
-const choiceRegion=days.map((_,i)=>regions[book[i].region]?book[i].region:i===1?'rain':'juan')
+const choiceRegion=days.map((_,i)=>regions[book[i].region]?book[i].region:'juan')
 const drafts=days.map(()=>'')
 const pending=days.map(()=>null)
 function regionFrom(text,i){
@@ -32,17 +34,16 @@ function messages(){
 function itinerary(){
  const calendar=days.map((_,i)=>`<button class="date" aria-pressed="${i===day}" onclick="change('day',${i})"><small>周${'一二三四五六日一'[i]}</small><strong>12/${i+14}</strong></button>`).join('')
  const selected=!!stops().length
- const suggestions=day===0?['民宿附近还有吃的吗','机场到住处多久','今晚天气怎么样']:day===7?['返程时间','天气怎么样']:selected?['少走一点','换一家餐厅','加个酒吧']:day===1?['雨林团前后吃什么','按天气推荐','晚餐和酒吧']:['按天气推荐','老城慢逛','咖啡和小店','晚餐和酒吧']
- return `<div class="scene" id="scene">${scene()}</div><div class="calendar">${calendar}</div>${weatherStrip()}${flightPanel(day)}
+ const suggestions=day===0?['民宿附近还有吃的吗','机场到住处多久','今晚天气怎么样']:day===7?['返程时间','天气怎么样']:selected?['少走一点','换一家餐厅','加个酒吧']:questionsFor(day)
+ return `<div class="scene" id="scene">${scene()}</div><div class="calendar">${calendar}</div>${flightPanel(day)}${journeyCard()}
  <section class="daily">
- <div class="day-strip"><h1>${selected?'调整路线':'今天想去哪儿？'}</h1>
+ <div class="day-strip"><h1>${selected?'调整路线':journeys[day]?'还想怎么逛？':'今天想去哪儿？'}</h1>
  </div>
- ${day===1?`<details class="tour"><summary>${art(12)}<span>雨林探索团 <time>10:30–16:30</time></span><b>已订</b></summary><p>上车时间和地点以订单为准。参考集合点为 DoubleTree by Hilton San Juan（${address(places[78])}）。带防滑鞋、泳衣、毛巾和干衣。</p></details>`:''}
  <div id="private-route"></div>
  ${messages()}
  ${proposed()?'<button class="review-again" onclick="reviewPlan()">查看路线建议 ↗</button>':''}
  <form id="planner" onsubmit="event.preventDefault();planLocal(this.elements.request.value)">
- <textarea name="request" rows="2" maxlength="500" aria-label="输入你的行程想法" placeholder="${day===7?'比如，我们今天几点起飞？':day===0?'比如，半夜到民宿，附近还有什么能吃？':selected?'比如，去掉第二站，再加一家酒吧':day===1?'比如，雨林回来想吃海鲜，步行就能到':'比如，想在老城喝咖啡，逛两家小店'}" oninput="drafts[day]=this.value">${esc(drafts[day])}</textarea>
+ <textarea name="request" rows="2" maxlength="500" aria-label="输入你的行程想法" placeholder="${day===7?'比如，我们今天几点起飞？':day===0?'比如，半夜到民宿，附近还有什么能吃？':selected?'比如，去掉第二站，再加一家酒吧':'比如，'+suggestions[0]+'？'}" oninput="drafts[day]=this.value">${esc(drafts[day])}</textarea>
  <div class="send-row"><button class="mode" type="button" disabled onclick="assistantMode.toggle()">本地规划</button>${voiceButton()}
  <button type="submit" aria-label="发送" ${pending[day]?'disabled':''}>${pending[day]?'…':'<svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>'}</button></div></form>
  <div class="suggest">${suggestions.map(s=>`<button onclick="planLocal(this.textContent)">${s}</button>`).join('')}</div>
@@ -53,9 +54,9 @@ function itinerary(){
 function mountTrip(){
  try{sessionStorage.setItem('pr-selected',JSON.stringify({day,date:new Date(Date.now()-4*3600000).toISOString().slice(0,10)}))}catch{}
  if(window.privateRoute)window.privateRoute(day)
+ mountJourney()
  mountVoice($('planner'))
  flightAccess.paint()
- displayWeather()
  const thread=$('messages')
  if(thread)thread.scrollTop=thread.scrollHeight
  const textarea=$('planner').elements.request
@@ -79,6 +80,7 @@ async function planLocal(input){
  if(pending[i])return
  const token=pending[i]={}
  const state=book[i]
+ const guide=optionFor(i)
  const region=regionFrom(text,i)
  choiceRegion[i]=region
  state.region=region
@@ -86,16 +88,17 @@ async function planLocal(input){
  $('planning-status').textContent='正在查天气和地点…'
  $('planner').querySelector('button[type=submit]').disabled=true
  try{
-  const weather=await getTripWeather(days[i].date,region)
+  const offline=!assistantMode.active()&&journeyAdvice(guide,text)
+  const weather=offline?null:await getTripWeather(days[i].date,region)
   if(token!==pending[i])return
   const onlyWeather=/天气如何|天气怎么样|天气预报|会下雨吗|气温多少|下不下雨|风大吗|^天气[？?]?$/.test(text)&&!/推荐|行程|规划|安排/.test(text)
   const prompt=text==='按天气推荐'&&region!=='juan'&&i!==1?regions[region]+text:text
   const inputData={text:prompt,day:i,weather,history:state.history,current:stops(i),places:indexed,saved}
-  const online=assistantMode.active()&&!onlyWeather
+  const online=!offline&&assistantMode.active()&&!onlyWeather
   if(online&&day===i&&page==='itinerary')$('planning-status').textContent='OpenAI 正在整理路线…'
   const result=online?await assistantMode.plan(inputData):null
   if(token!==pending[i])return
-  const {reply,routes}=result||(onlyWeather?{reply:weather.available?weather.label+'。'+weather.summary:'暂无预报，请查看当地气象局的最新消息。',routes:[]}:localPlan(inputData))
+  const {reply,routes}=result||(onlyWeather?{reply:weather.available?weather.label+'。'+weather.summary:'暂无预报，请查看当地气象局的最新消息。',routes:[]}:offline||journeyAdvice(guide,text)||localPlan(inputData))
   const comment=result?'OpenAI · '+reply:(online?'本轮使用本地资料。':'')+reply
   state.history=[...state.history,{role:'user',content:text},{role:'assistant',content:comment}].slice(-20)
   prepareProposal(i,routes,comment,text)

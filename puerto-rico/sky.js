@@ -9,6 +9,27 @@ function skyFor(w){
    condition==='多云'?(night?2:1):condition==='晴'?(night?6:0):5
  return `<span class="sky-picture">${paperSky(main)}${w.windy&&main!==5?paperSky(5):''}</span>`
 }
+let weatherRequest=0
+function cityWeather(){
+ const node=document.getElementById('city-sky')
+ const date=days[day].date
+ const serial=++weatherRequest
+ if(node.dataset.date!==date){
+   node.innerHTML='<span class="city-reading">圣胡安<small>天气</small></span>'
+   node.dataset.date=date
+ }
+ node.hidden=false
+ getTripWeather(date,'juan').then(w=>{
+   if(serial!==weatherRequest||days[day].date!==date)return
+   const temp=w.available?w.temperature+'°C':'天气'
+   node.innerHTML=(w.available?skyFor(w):'')+'<span class="city-reading"><b>'+temp+'</b><small>圣胡安</small></span>'
+   node.setAttribute('aria-label','12 月 '+(day+14)+' 日圣胡安，'+w.label+'，查看各地预报')
+ })
+}
+function openWeather(){
+ modal('<h2 id="detail-title">12/'+(14+day)+' · 各地天气</h2>'+weatherStrip())
+ displayWeather()
+}
 function weatherStrip(){
  const options=Object.entries(regions)
  return `<div class="skies" aria-label="四地天气">
@@ -20,6 +41,7 @@ function weatherStrip(){
 }
 const weatherPanels=new WeakMap()
 function showForecast(panel){
+ if(!panel||!dialog.open)return
  const region=choiceRegion[day]
  const target=panel.querySelector('#forecast')
  const w=weatherPanels.get(panel)?.[region]
@@ -27,8 +49,8 @@ function showForecast(panel){
  if(!w){target.textContent='正在查天气…';return}
  const name=regions[region]
  const data=w.available?`${name} · ${w.period}　降雨 ${w.probability}%　风速 ${w.speed} km/h`:name+' · '+w.label
- target.innerHTML=`<details><summary>${esc(data)}</summary>
-   <div>${esc(w.summary)} <a href="${esc(w.source)}" ${external}>${esc(w.updated||'当地预报')} ↗</a></div></details>`
+ target.innerHTML=`<b>${esc(data)}</b>
+   <div>${esc(w.summary.split('。').slice(1).join('。')||(!w.available?w.summary:''))} <a href="${esc(w.source)}" ${external}>${esc(w.updated||'当地预报')} ↗</a></div>`
 }
 function displayWeather(){
  const panel=document.querySelector('.skies')
@@ -56,5 +78,8 @@ function setRegion(value){
  showForecast(document.querySelector('.skies'))
 }
 document.addEventListener('visibilitychange',()=>{
- if(!document.hidden&&document.querySelector('.skies'))displayWeather()
+ if(!document.hidden){
+   cityWeather()
+   if(dialog.open&&document.querySelector('.skies'))displayWeather()
+ }
 })

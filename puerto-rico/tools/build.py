@@ -33,7 +33,7 @@ def build():
     page = re.sub(r'<link rel="stylesheet" href="([\w.-]+\.css)">|<script src="([\w.-]+\.js)"></script>', embed, template)
     # Give the parser the travel details and controls before the large images and street data.
     images = '\n'.join('<style>:root{' + key + ':' + sprites[key] + '}</style>'
-                       for key in ('--sprite-heads', '--sprite-sky', '--sprite-paper', '--sprite-objects'))
+                       for key in ('--sprite-heads', '--sprite-sky', '--sprite-journeys', '--sprite-paper', '--sprite-objects'))
     page = page.replace('<!-- illustrations -->', images)
     assert '<script src=' not in page and 'rel="stylesheet"' not in page
     assert page.index('data-file="app.js"') < page.index('data-file="streets.js"')

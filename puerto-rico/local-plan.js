@@ -96,8 +96,8 @@ function localPlan({text = '', day = 0, weather = {}, history = [], current = []
       answer('上午只留给退房和去 SJU。按两组中较早的 12:36 起飞时间留足值机、安检时间。') : clarify()
   }
   const nearby = [43,63,6,64,58,61,79,80,81]
-  const beforeAfter = [43,63,6,64,58]
-  const closed = [[43,21,66],[4,5,66],[],[],[],[],[21]][day] || []
+  const beforeAfter = [43,63,6,64,58,82,85,78,10,80]
+  const closed = [[43,21,66],[4,5,66],[30],[],[],[],[21]][day] || []
   const all = new Map(places.filter(p=>!p.archived && !closed.includes(p.id)).map(p=>[p.id,p]))
   const clean = ids => [...new Set(ids.map(Number))].filter(id=>all.has(id))
   const favorites = clean([...saved])
@@ -119,11 +119,11 @@ function localPlan({text = '', day = 0, weather = {}, history = [], current = []
   const catalog = {
     old:[55,2,19,53,20,52,54,0,3,75,76,68,73,74,67,15,72,14,16,1,56,48,57],
     loiza:[43,63,61,18,6,64,58], plaza:[69,17,65,7,46,59,60], miramar:[21,62,45,4,66],
-    c:[31,32,33,29,30,35,34], v:[27,26,22,23,28,25,24], forest:[50,51]
+    c:[31,32,33,83,84,29,30,35,34], v:[27,26,22,23,28,25,24], forest:[50,51]
   }
   const role = id => {
-    if ([2,43,55,63].includes(id)) return 'coffee'
-    if ([1,4,6,7,22,23,29,30,56,64,65,66].includes(id)) return 'dinner'
+    if ([2,43,55,63,84].includes(id)) return 'coffee'
+    if ([1,4,6,7,22,23,29,30,56,64,65,66,83].includes(id)) return 'dinner'
     return ({0:'meal',3:'shop',5:'bar',6:'museum'})[all.get(id)?.layer] || 'sight'
   }
   const same = (a,b) => role(a)===role(b)

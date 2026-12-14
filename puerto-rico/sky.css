@@ -17,7 +17,7 @@
 #forecast{color:#595957;font-size:13px;text-align:center;padding:8px 0;min-height:34px;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums}
 #forecast summary::after{content:'';display:inline-block;margin:0 0 3px 9px;border:solid currentColor;border-width:0 1px 1px 0;width:6px;height:6px;transform:rotate(45deg)}
 #forecast details[open] summary::after{transform:rotate(225deg);margin-bottom:0}
-#forecast details>div{margin:10px 0 4px;line-height:1.65}
+#forecast>div{margin:10px 0 4px;line-height:1.65}
 #forecast a{color:var(--blue);text-decoration:none}
 @media(max-width:610px){
  .sky-regions{gap:4px}

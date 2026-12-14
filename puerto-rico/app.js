@@ -46,8 +46,9 @@ const indexed=places.filter(p=>!p.archived)
 saved=favorites.filter(validPlace)
 document.querySelector('.close').innerHTML=icon('close')
 function scene(){
+ const label=optionFor()?.area||days[day].area
  const sayings=[['先吃点东西？','¡Buen provecho!'],[days[day].quote,'¡Vamos!'],['慢慢来。','海边见！']]
- return travelers.map(({name,alias,animal,portrait},i)=>`<button data-speaker="${alias}" title="${alias} · ${animal}" onclick="speak(${i})" class="speaker" aria-pressed="${speaker===i}">${speaker===i?`<span class="speech"><span>${days[day].area}</span><strong>${sayings[i][line]}</strong></span>`:''}<span class="art" role="img" aria-label="${alias} · ${animal}" style="background-position:${portrait*50}% 50%"></span><span class="friend-name">${name}</span></button>`).join('')
+ return travelers.map(({name,alias,animal,portrait},i)=>`<button data-speaker="${alias}" title="${alias} · ${animal}" onclick="speak(${i})" class="speaker" aria-pressed="${speaker===i}">${speaker===i?`<span class="speech"><span>${label}</span><strong>${sayings[i][line]}</strong></span>`:''}<span class="art" role="img" aria-label="${alias} · ${animal}" style="background-position:${portrait*50}% 50%"></span><span class="friend-name">${name}</span></button>`).join('')
 }
 function speak(i){line=speaker===i?1-line:0;speaker=i;$('scene').innerHTML=scene()}
 const heart=id=>`<button class="heart" aria-label="收藏 ${places[id].name}" data-save="${id}" aria-pressed="${saved.includes(id)}">${icon('heart')}</button>`
@@ -150,6 +151,8 @@ function guide(){
 }
 function render(){
  stopVoice()
+ releasePreview()
+ cityWeather()
  disposeMap();disposeMap=()=>{}
  $('nav').innerHTML=pages.map(([k,t,s])=>`<button class="nav-btn" data-page="${k}" aria-current="${page===k?'page':'false'}">${icon(s)}${t}</button>`).join('')
  const main=$('main')

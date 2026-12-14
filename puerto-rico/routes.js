@@ -1,5 +1,11 @@
 /* Ordered walks. Local OpenStreetMap graph, no routing requests, no user origin. */
 'use strict';
+function rideLeg(a,b) {
+  return [10,11,36,37,38,82].some(id=>a.id===id||b.id===id) ||
+    (a.island===2&&b.island===2&&[a.id,b.id].includes(32)) ||
+    (a.island===1&&b.island===1&&[a.id,b.id].includes(24)) ||
+    Math.hypot((a.lat-b.lat)*111000,(a.lng-b.lng)*105600)>4600
+}
 function routeURL(list) {
   if (!list.length || list.some(p => p.island !== list[0].island)) return '';
   const xy = ({lat,lng}) => lat + ',' + lng;
@@ -7,7 +13,7 @@ function routeURL(list) {
     return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(xy(list[0]));
   }
   const params = new URLSearchParams({
-    api:'1', travelmode:'walking', origin:xy(list[0]), destination:xy(list[list.length-1])
+    api:'1', travelmode:list.some((v,i)=>i&&rideLeg(list[i-1],v))?'driving':'walking', origin:xy(list[0]), destination:xy(list[list.length-1])
   });
   if (list.length > 2) params.set('waypoints', list.slice(1,-1).map(xy).join('|'));
   return 'https://www.google.com/maps/dir/?' + params;
@@ -82,7 +88,7 @@ const routeSketch = (() => {
       const a=list[i-1], b=list[i], start=anchors[i-1], end=anchors[i];
       if(a.island!==b.island) {split=true;continue;}
       const direct=meters(a,b);
-      if (!start || !end || start.nodes!==end.nodes || direct>4600) {
+      if (rideLeg(a,b) || !start || !end || start.nodes!==end.nodes || direct>4600) {
         schematic=true;
         paths.push({path:[a,b],dashed:true});
         continue;
@@ -103,7 +109,7 @@ const routeSketch = (() => {
     }
     const dist=total<1000 ? Math.round(total/10)*10+' 米' : (total/1000).toFixed(1)+' 公里';
     opts.status?.(list.length<2 ? '单个地点' : split ? '跨岛分段显示' : schematic ?
-      '虚线仅示意顺序' : '步行约 '+dist+' · '+Math.max(1,Math.round(total/75))+' 分钟');
+      '虚线为接驳或示意路线' : '步行约 '+dist+' · '+Math.max(1,Math.round(total/75))+' 分钟');
     return paths;
   }
 
