@@ -1,6 +1,7 @@
 'use strict'
 function flightPanel(day) {
-  if(day!==0&&day!==7)return ""
+  if(day!==1&&day!==7)return ""
+  const arrival=day===1
   const plane = `<svg class="flights-art" aria-hidden="true" viewBox="0 0 72 64">
     <g transform="rotate(-19 36 32)">
       <path fill="#1456ae" d="m31 29-9-21 9 1 19 20z"/>
@@ -34,31 +35,36 @@ function flightPanel(day) {
     </g>
   </svg>`
   const hop=(from,to,code)=>{
-    const href=`https://www.flightstats.com/v2/flight-tracker/${code.slice(0,2)}/${code.slice(2)}?year=2026&month=12&date=${day===0?14:21}`
+    const href=`https://www.flightstats.com/v2/flight-tracker/${code.slice(0,2)}/${code.slice(2)}?year=2026&month=12&date=${arrival?15:21}`
     return `<a href="${href}" target="_blank" rel="noopener noreferrer">${from} → ${to} ↗</a>`
   }
   const line=(people,time,cities)=>`<div class="pass-line"><span>${people}</span><b>${time}</b><strong>${cities}</strong></div>`
-  const travel=day===0?
-    line('三人同行','23:25 抵达','匹兹堡 → 巴尔的摩 → 圣胡安'):
+  const travel=arrival?
+    line('Delta · 06:10 起飞','13:54 抵达','匹兹堡 → 底特律 → 圣胡安'):
     line('Tony 和 Bobby','12:36 起飞','圣胡安 → 夏洛特 → 圣迭戈')+
     line('David','13:02 起飞','圣胡安 → 费城 → 匹兹堡')
-  const tracking=day===0?hop('匹兹堡','巴尔的摩','WN3639')+hop('巴尔的摩','圣胡安','WN2250'):
-   hop('圣胡安','夏洛特','AA3059')+hop('夏洛特','圣迭戈','AA1740')+
-   hop('圣胡安','费城','AA419')+hop('费城','匹兹堡','AA5017')
-  const midnight=day===0?`<div class="transfer"><span>${paperSky(8)}</span><div><strong>机场 → 民宿 · 约 10–20 分钟</strong>
-    <small>车程约 7 公里。取行李和等车另算，预计午夜后到。</small></div>
-    <button type="button" onclick="homeInfo()" aria-label="查看民宿位置">${icon('map')}</button></div>
-    <div class="supper"><b>午夜后吃什么？</b>
-    <p><button onclick="details(79)">Los Pinos Café</button> 约 700 米，标注 24 小时营业。想吃热食可先打电话问，赶时间就打包三明治。</p>
-    <p><button onclick="details(80)">SuperMax De Diego</button> 约 850 米，24 小时超市，能买即食餐和水。</p>
-    <button class="compare-night" onclick="showNightStops()">选一家放到地图上 ${icon('next')}</button></div>`:''
-  return `<section class="flights" aria-label="${day===0?'抵达圣胡安':'分组返程'}">
-  <div class="pass-main">${day===0?plane:bag}<div>${travel}</div></div>
-  ${midnight}
-  <details class="track"><summary>航段追踪与预订码</summary>
-    <div class="track-links">${tracking}</div>
-    ${day===0?'<div class="flight-refs" data-refs="inbound"></div>':'<div class="flight-refs" data-refs="outbound"></div><div class="flight-refs" data-refs="outboundDavid"></div>'}
+  const tracking=arrival?`
+    <div class="track-links delta-links">
+      ${hop('DL 3857　PIT 06:10','DTW 07:12','DL3857')}
+      <span>底特律转机 1 小时 18 分钟</span>
+      ${hop('DL 1913　DTW 08:30','SJU 13:54','DL1913')}
+    </div>
+    <small>各机场当地计划时间。圣胡安比底特律快 1 小时。</small>
+    <div class="transfer"><span>${paperSky(8)}</span><div>
+      <strong>机场 → 民宿 · 约 10–20 分钟</strong>
+      <small>车程约 7 公里，另留取行李和等车时间。</small></div>
+      <button type="button" onclick="homeInfo()" aria-label="查看民宿位置">${icon('map')}</button>
+    </div>
+    <div id="crew-access" data-home></div>`:`
+    <div class="track-links">${hop('圣胡安','夏洛特','AA3059')+hop('夏洛特','圣迭戈','AA1740')+
+      hop('圣胡安','费城','AA419')+hop('费城','匹兹堡','AA5017')}</div>
+    <div class="flight-refs" data-refs="outbound"></div><div class="flight-refs" data-refs="outboundDavid"></div>
     <div id="crew-access"></div>
-    <small>均为当地计划时间。动态通常在起飞前 3 天内可查。</small>
-  </details></section>`
+    <small>均为当地计划时间。动态通常在起飞前 3 天内可查。</small>`
+  return `<section class="flights" aria-label="${arrival?'抵达圣胡安':'分组返程'}">
+    <div class="pass-main">${arrival?plane:bag}<div>${travel}</div></div>
+    <details class="track"><summary>${arrival?'航段追踪与机场接驳':'航段追踪与预订码'}</summary>
+      ${tracking}
+    </details>
+  </section>`
 }

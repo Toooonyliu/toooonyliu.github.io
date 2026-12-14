@@ -21,14 +21,10 @@
 .pass-line b{font-size:16px;color:var(--blue)}
 .pass-line strong{grid-column:span 2;line-height:1.45;font-size:17px;letter-spacing:-.015em}
 .transfer{border-top:1px dashed var(--rule);padding:12px 0}
-.transfer strong,.supper b{font-size:14px}
+.transfer strong{font-size:14px}
 .transfer small,.track small{display:block;line-height:1.6;margin-top:4px;font-size:12px;color:var(--muted)}
 .transfer button{padding:6px;color:var(--blue)}
-.supper{border-top:1px dashed var(--rule);padding:13px 0 11px}
-.supper p{font-size:13px;color:#504d49;line-height:1.6;margin-top:5px}
-.supper button,.track-links a{font-size:13px;color:var(--blue);font-weight:550;text-align:left;text-decoration:none}
-.compare-night{display:inline-flex;gap:5px;align-items:center;margin-top:8px}
-.compare-night .icon{width:14px;height:14px}
+.track-links a{font-size:13px;color:var(--blue);font-weight:550;text-align:left;text-decoration:none}
 .track{padding:11px 0;border-top:1px solid var(--rule);font-size:12px;color:var(--muted)}
 .track summary{cursor:pointer;list-style:none}
 .track summary::-webkit-details-marker{display:none}
@@ -45,3 +41,7 @@
   .transfer strong{font-size:13px}
   .transfer button{padding-inline:2px}
 }
+.track-links.delta-links{display:grid;gap:4px;margin-bottom:10px}
+.delta-links span{font-size:12px}
+.delta-links a{padding:6px 0;font-variant-numeric:tabular-nums}
+.track .transfer{margin-top:10px;color:var(--ink)}

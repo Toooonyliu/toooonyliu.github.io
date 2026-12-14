@@ -1,190 +1,142 @@
 'use strict'
-// The overview is independent of the editable map. The same activity numbers
-// are used for the thumbnails, location callouts and full slide deck.
-let frameDraft=()=>{}
-function mountDraftMap(j){
- const el=$('draft-map')
- let map,removed=false
- const cards=activityStops[j.key]
- const points=j.ids.map(id=>places[id])
- const port=j.port&&places[j.port]
- const fromHotel=j.key==='mosquito'
- const start=fromHotel?places[86]:{lat:18.452,lng:-66.055}
- const transfer=port?[start,places[36],port]:[]
- const local=port?[...points,port]:points
- const trip=[...transfer,...points]
- const city=points.filter(inCity)
- const caption=document.createElement('span')
- caption.className='route-hint'
- const buttons=[...document.querySelectorAll('.map-options button')]
- let mode=0,focusId
- let pins,lines
- function fit(){
-   if(!map)return
-   if(mode===-1){
-     const p=places[focusId]
-     map.setView(p,p.id===10?13:17,{animate:false})
-   }else{
-     const frame=mode===1?(port?points:city):mode===2?transfer:trip
-     const bounds=L.latLngBounds(frame)
-     if(frame.some(p=>meterDistance(p,homeLocation())<1400))bounds.extend(homeLocation())
-     map.fitBounds(bounds,{paddingTopLeft:[71,55],paddingBottomRight:[57,56],maxZoom:16.5,animate:false})
-   }
- }
- frameDraft=(idx,id)=>{
-   mode=idx
-   focusId=id
-   const controls=$('transfer-links')
-   controls.hidden=mode!==2
-   buttons.forEach((b,k)=>b.setAttribute('aria-pressed',k===mode))
-   document.querySelectorAll('.activity-card').forEach(b=>b.classList.toggle('focused',mode===-1&&+b.dataset.stop===id))
-   if(map){fit();paint()}
- }
- function line(path,dashed,color='#174dca'){
-   // Slightly separate the schematic outbound and return legs to El Yunque.
-   if(dashed&&path.length===2&&path.some(p=>p.id===10)){
-     const [a,b]=path
-     path=Array.from({length:21},(_,i)=>{
-       const t=i/20,bend=t*(1-t)*.26
-       return [a.lat+(b.lat-a.lat)*t+(b.lng-a.lng)*bend,
-               a.lng+(b.lng-a.lng)*t-(b.lat-a.lat)*bend]
-     })
-   }
-   const style={interactive:false,lineCap:'round',lineJoin:'round',smoothFactor:.4}
-   L.polyline(path,{...style,color:'#fff',weight:6.7,opacity:.95}).addTo(lines)
-   L.polyline(path,{...style,color,weight:3.2,dashArray:dashed?'4 7':null}).addTo(lines)
- }
- function paint(){
-   lines.clearLayers()
-   const section=mode===2?'transfer':mode===1&&port?'island':'all'
-   let description=''
-   if(section!=='transfer'){
-     for(const {path,dashed} of routeSketch.plan(local,{status:s=>description=s})){
-       line(path,dashed)
-     }
-   }
-   if(port&&section!=='island'){
-     line(transfer.slice(0,2),true)
-     line(transfer.slice(1),true,'#087566')
-     description='车程 75–90 分钟 · 船程约 '+(j.port===38?'90':'60')+' 分钟'
-   }
-   caption.textContent=description.startsWith('虚线')?'虚线为示意路线':description
-   pins.rebuild(section)
- }
- let watch
+// Regional discovery is separate from the ordered route chosen by the traveler.
+function mountAreaMap(region,view,ids){
+ const el=$('draft-map'),spots=ids.map(id=>places[id])
+ const zones=view.zone<0?region.zones:[region.zones[view.zone]]
+ let disposed=false,map,watch
  releasePreview=()=>{
-   removed=true
+   disposed=true
    watch?.disconnect()
    map?.remove()
-   releasePreview=frameDraft=()=>{}
+   releasePreview=zoomVenue=()=>{}
+ }
+ function frame(){
+   const bounds=L.latLngBounds(spots)
+   if((view.zone<0&&!view.filter)||ids.length===1)for(const z of zones)bounds.extend(L.latLngBounds(z.shape))
+   if(view.focus!=null&&ids.includes(view.focus))map.setView(places[view.focus],view.focus===10?13:17,{animate:false})
+   else map.fitBounds(bounds,{paddingTopLeft:[39,48],paddingBottomRight:[37,39],maxZoom:17,animate:false})
  }
  withAtlas(el,()=>{
-   if(removed)return
-   map=L.map(el,{trackResize:typeof ResizeObserver==='undefined',attributionControl:false,zoomAnimation:false,fadeAnimation:false,scrollWheelZoom:false,zoomSnap:.25,minZoom:7,maxZoom:19})
-   fit()
-   streetAtlas(map,trip)
+   if(disposed)return
+   map=L.map(el,{trackResize:typeof ResizeObserver==='undefined',attributionControl:false,zoomAnimation:false,fadeAnimation:false,scrollWheelZoom:false,zoomSnap:.25,minZoom:8,maxZoom:19})
+   frame()
+   streetAtlas(map,spots)
+   region.zones.forEach((zone,i)=>{
+     const distant=view.zone>=0&&view.zone!==i
+     const block=L.polygon(zone.shape,{weight:1.8,color:palette[i],opacity:distant ? .22 : .84,fillOpacity:distant ? .04 : .24,lineJoin:'round',smoothFactor:.4}).addTo(map)
+     block.on('click',()=>browseZone(i))
+     block.bindTooltip(zone.name,{sticky:true,className:'zone-name'})
+   })
    houseLeaflet(map)
-   el.append(caption)
    L.control.attribution({prefix:false}).addAttribution('© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>').addTo(map)
-   lines=L.layerGroup().addTo(map)
-   pins=activityPins(map,cards,trip,j)
-   paint()
+   const reset=L.DomUtil.create('button','area-reset',el)
+   reset.type='button'
+   reset.setAttribute('aria-label','还原区域地图')
+   reset.innerHTML=icon('enlarge')
+   L.DomEvent.disableClickPropagation(reset)
+   reset.onclick=()=>{view.focus=null;frame();redraw()}
+   const redraw=paintVenues(map,region,view,spots)
+   zoomVenue=id=>{view.focus=id;frame();redraw()}
    if(typeof ResizeObserver!=='undefined'){
-     const size=map.getSize()
-     let width=size.x,height=size.y
+     let size=map.getSize()
      watch=new ResizeObserver(()=>{
-       if(removed||!el.isConnected||width===el.clientWidth&&height===el.clientHeight)return
-       width=el.clientWidth;height=el.clientHeight
+       if(disposed||!el.isConnected||size.x===el.clientWidth&&size.y===el.clientHeight)return
        map.invalidateSize({animate:false,pan:false})
-       fit()
+       size=map.getSize()
+       frame()
      })
      watch.observe(el)
    }
  })
 }
-
-// Keep a small dot at the actual coordinate when nearby labels are spread out.
-function activityPins(map,cards,trip,j){
- const layer=L.layerGroup().addTo(map)
+// Offset crowded markers just enough to leave each venue independently tappable.
+// Fine leaders join the offset icons to the geographic anchors, never to one another.
+function paintVenues(map,region,view,spots){
  const leaders=L.layerGroup().addTo(map)
- let pins=[]
- const names={
-   rainforest:['买鞋','集合','雨林','晚餐'],
-   culebra:['去程','海滩','午餐','返程'],
-   ocean:['早餐','古着','海滩'],
-   old:['咖啡','午餐','城堡','聚餐'],
-   vieques:['去程','海滩','午餐','返程'],
-   mosquito:['集合','上岛','夜划','返程'],
-   fajardo:['咖啡','午餐','集合','夜划'],
-   santurce:['壁画','美术馆','聚餐','串吧'],
-   lagoon:['集合','浮潜','银饰','晚餐']
- }[j.key]
- function rebuild(section){
-   layer.clearLayers()
-   pins=[]
-   const secondary=new Map(trip.filter(p=>p.id!=null).map(p=>[p.id,p]))
-   for(const [k,[id,,,short]] of cards.entries()){
-     const p=places[id]
-     secondary.delete(id)
-     if(section==='island'&&!p.island||section==='transfer'&&p.island&&id!==j.port)continue
-     const label=names[k]
-     const title=(k+1)+' · '+label+' · '+short
-     const w=label.length*13+37
-     const m=L.marker(p,{title,keyboard:true,autoPanOnFocus:false,icon:L.divIcon({
-       className:'pin activity-pin',iconSize:[w,32],
-       html:`<span>${k+1}</span>${label}`
-     })}).addTo(layer).on('click',()=>openActivity(k))
-     m.getElement().setAttribute('aria-label',title)
-     m.getElement().dataset.step=k
-     pins.push({k,p,m,w})
-   }
-   for(const p of secondary.values()){
-     if(section==='island'&&!p.island||section==='transfer'&&p.id!==j.port&&p.id!==36)continue
-     const dot=L.circleMarker(p,{color:'#fff',weight:2,fillColor:'#1b50bf',fillOpacity:1,radius:5})
-       .addTo(layer).on('click',()=>details(p.id))
-     dot.bindTooltip(esc(p.name))
-   }
-   layout()
+ const condensed=new Set(), groups=[]
+ const expandZoom=map.getZoom()+.75
+ if(!view.filter&&view.zone===-1){
+   region.zones.forEach((zone,index)=>{
+     if(zone.ids.length<5)return
+     // Leave two landmarks visible, with a separate button opening every pin in the block.
+     const featured=zone.ids.filter(id=>region.labels[id]).slice(0,2)
+     for(const id of zone.ids)if(featured.length<2&&!featured.includes(id))featured.push(id)
+     const extra=zone.ids.filter(id=>!featured.includes(id))
+     extra.forEach(id=>condensed.add(id))
+     const p=L.latLngBounds(extra.map(id=>places[id])).getCenter()
+     const title='展开'+zone.name+'的另外 '+extra.length+' 个地点'
+     const m=L.marker(p,{title,autoPanOnFocus:false,icon:L.divIcon({className:'pin venue-group',iconSize:[36,36],html:'+'+extra.length})})
+       .addTo(map).on('click',()=>browseZone(index))
+     const el=m.getElement()
+     el.style.backgroundColor=palette[index]
+     el.setAttribute('aria-label',title)
+     groups.push({p,el,group:true})
+   })
  }
+ const markers=spots.map(p=>{
+   const title=shortTitle(p)
+   const label=region.labels[p.id]||(spots.length<=5&&title.length<17?title:'')
+   const selected=stops().includes(p.id)
+   const m=L.marker(p,{autoPanOnFocus:false,title:p.name,icon:L.divIcon({
+     className:'pin venue-pin',iconSize:[36,36],
+     html:`${art(p.art)}${label?`<span class="pin-label">${esc(label)}</span>`:''}${selected?`<em>${icon('check')}</em>`:''}`
+   })}).addTo(map).on('click',()=>openVenue(p.id))
+   const el=m.getElement()
+   el.style.setProperty('--tint',pinColor(region,p.id))
+   el.setAttribute('aria-label',p.name)
+   el.dataset.place=p.id
+   return {p,el,label,tag:el.querySelector('.pin-label')}
+ }).sort((a,b)=>Number(!!b.label)-Number(!!a.label))
  function layout(){
    const {x:w,y:h}=map.getSize()
-   const reserved=[[0,0,49,83],[0,h-28,w,h]]
+   const reserved=[[0,0,47,80],[0,h-50,50,h],[w-106,h-16,w,h]]
    const home=map.latLngToContainerPoint(homeLocation())
-   if(home.x<19||home.y<22||home.x>w-19||home.y>h-22)reserved.push([w-110,0,w,48])
+   if(home.x<19||home.y<22||home.x>w-19||home.y>h-22)reserved.push([w-106,0,w,46])
+   else reserved.push([home.x-24,home.y-22,home.x+24,home.y+33])
    leaders.clearLayers()
-   const locations=pins.map(({p})=>map.latLngToContainerPoint(p))
-   for(const [i,{p,w:width,m}] of pins.entries()){
-     const at=locations[i]
-     const el=m.getElement()
+   const compact=groups.length>0&&map.getZoom()<expandZoom&&view.focus==null
+   const busy=!compact&&spots.length>14
+   const sorted=view.focus==null?markers:[...markers].sort((a,b)=>Number(b.p.id===view.focus)-Number(a.p.id===view.focus))
+   for(const {p,el,tag,group} of [...sorted,...groups]){
+     el.hidden=group ? !compact : compact&&condensed.has(p.id)
+     if(el.hidden)continue
+     const at=map.latLngToContainerPoint(p),focus=!group&&view.focus===p.id
+     el.classList.toggle('focused',focus)
      const off=at.x<0||at.y<0||at.x>w||at.y>h
      el.style.visibility=off?'hidden':''
      if(off)continue
-     let best=Infinity,x=at.x,y=at.y
-     for(let ring=0;ring<=6;ring++){
-       const count=ring?16:1
+     if(tag)tag.hidden=false
+     const half=tag?Math.ceil(tag.offsetWidth/2):0
+     let best=Infinity,x=at.x,y=at.y,show=false,box
+     for(let ring=0;ring<=11;ring++){
+       const count=ring?Math.max(16,ring*6):1
        for(let a=0;a<count;a++){
          const angle=a*2*Math.PI/count
-         const xx=Math.round(at.x+Math.cos(angle)*ring*22)
+         const xx=Math.round(at.x+Math.cos(angle)*ring*20)
          const yy=Math.round(at.y+Math.sin(angle)*ring*20)
-         const left=xx-width/2-4,right=xx+width/2+4,top=yy-20,bottom=yy+20
-         if(left<1||right>w-1||top<0||bottom>h)continue
-         const collisions=reserved.filter(([l,t,r,b])=>left<r&&right>l&&top<b&&bottom>t).length
-         const covers=locations.filter((pt,k)=>i!==k&&pt.x>left&&pt.x<right&&pt.y>top&&pt.y<bottom).length
-         const cost=collisions*200+ring+covers*1.15+Math.abs(xx-at.x)*.002
-         if(cost<best){best=cost;x=xx;y=yy}
+         for(const label of tag?[true,false]:[false]){
+           const width=label?Math.max(20,half+2):busy?19:20
+           const l=xx-width,r=xx+width,t=yy-20,b=yy+(label?39:20)
+           if(l<1||r>w-1||t<0||b>h)continue
+           const collide=reserved.some(([x1,y1,x2,y2])=>l<x2&&r>x1&&t<y2&&b>y1)
+           const cost=(collide?1000:0)+ring+(!label&&tag?2.2:0)
+           if(cost<best){best=cost;x=xx;y=yy;show=label;box=[l,t,r,b]}
+         }
        }
-       if(best<=ring+.9)break
+       if(best<=ring+1)break
      }
-     reserved.push([x-width/2-3,y-19,x+width/2+3,y+19])
-     el.style.marginLeft=(x-at.x-width/2)+'px'
-     el.style.marginTop=(y-at.y-16)+'px'
+     if(box)reserved.push(box)
+     if(tag)tag.hidden=!show
+     el.style.marginLeft=(x-at.x-18)+'px'
+     el.style.marginTop=(y-at.y-18)+'px'
      if(x===at.x&&y===at.y)continue
-     const line={interactive:false,color:'#1747ab',weight:1.35}
-     L.polyline([p,map.containerPointToLatLng([x,y])],line).addTo(leaders)
-     L.circleMarker(p,{...line,fillOpacity:1,color:'#fff',fillColor:'#1747ab',radius:3.5}).addTo(leaders)
+     const link={interactive:false,color:pinColor(region,p.id),weight:1.2,opacity:.86}
+     L.polyline([p,map.containerPointToLatLng([x,y])],link).addTo(leaders)
+     L.circleMarker(p,{...link,radius:2.8,fillOpacity:1,fillColor:link.color,color:'#fff'}).addTo(leaders)
    }
  }
  map.on('moveend resize',layout)
  map.once('unload',()=>map.off('moveend resize',layout))
- return {rebuild}
+ layout()
+ return layout
 }

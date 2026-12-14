@@ -44,13 +44,9 @@ function reviewPlan(){
   proposals.delete(day)
   persist()
   dialog.close()
+  openRoutes[i]=true
   refreshRoute()
   const target=$('route-switch')||$('mapBoard')
   if(target)target.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})
  }
-}
-function showNightStops(){
- const routes=[79,80,81].map(id=>({title:places[id].name,ids:[id]}))
- prepareProposal(day,routes,'落地后选一家就好。热食首选 Los Pinos，想买水和即食餐可选 SuperMax。','')
- reviewPlan()
 }

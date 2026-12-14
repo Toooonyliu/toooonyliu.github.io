@@ -8,8 +8,8 @@ const flightAccess=(()=>{
   if(token)try{history.replaceState(null,'',location.pathname+location.search)}catch{}
   const homeCipher='cchLJnnN3xerW17t3nrqODftg-dFfQtKNNtIdURuGpv7gk0-CkCUrfoC2UrsF56LecnjsKjcD-R_yrlBS-Esr2TLx6UF-TFPOHl2YxbU-f8onvqRA5nAs8JeA2BYMqJYk_iRcZyOgZh85pVTinjrBRARlXA-4WldVdFzdZiDtkOl1ofxh3q0WkYEEcXgm3ZR'
   let values=null,credential='',request=0,home=null
-  const fields={inbound:[['Tony','inbound'],['David','inboundDavid'],['Bobby','inboundBobby']],
-    outbound:[['Tony','outbound'],['Bobby','outboundBobby']],outboundDavid:[['David','outboundDavid']]}
+  // The replacement Delta itinerary has no confirmed booking references here.
+  const fields={outbound:[['Tony','outbound'],['Bobby','outboundBobby']],outboundDavid:[['David','outboundDavid']]}
   const access={initial:!!token,paint,controls,home:()=>home,unlocked:()=>!!values,
     privateText:text=>!!values&&(Object.values(values).some(s=>text.toUpperCase().includes(s))||text.toLowerCase().includes(home?.address.toLowerCase())),
     async session(){
@@ -65,7 +65,7 @@ const flightAccess=(()=>{
     for(const area of document.querySelectorAll('[data-refs]')){
       area.replaceChildren()
       if(!values)continue
-      for(const [name,id] of fields[area.dataset.refs]){
+      for(const [name,id] of fields[area.dataset.refs]||[]){
         const item=document.createElement('div')
         const code=document.createElement('code')
         const button=document.createElement('button')
@@ -76,7 +76,7 @@ const flightAccess=(()=>{
         area.append(item)
       }
     }
-    controls(box,false)
+    controls(box,box.hasAttribute('data-home'))
   }
   function controls(box,forHome){
     box.innerHTML=values?

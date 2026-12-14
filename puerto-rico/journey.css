@@ -9,62 +9,11 @@
 #forecast b{color:var(--ink)}
 .skies{margin:0}
 #forecast a{margin-top:9px;display:block}
-#journey{margin:23px auto 0;display:grid;grid-template-columns:56% minmax(0,1fr);column-gap:22px}
-.journey-heading,.map-bar,.day-options,.map-options,.map-options button,.map-directions,.card-time,.card-venue,.journey-foot,.day-links,.day-links a,.day-links button,.activity-toolbar,.activity-toolbar div,.activity-actions,.activity-extras button,.activity-address,.place-intro,.activity-return{display:flex;align-items:center}
-.day-options,.journey-heading,.journey-foot{grid-column:1/-1}
-.journey-heading,.journey-foot,.map-bar,.activity-toolbar,.place-intro{justify-content:space-between;gap:10px}
-.day-options{gap:5px;flex-wrap:wrap;margin:0 0 15px}
-.day-options button{border-radius:22px;padding:8px 14px;font-size:13px;background:#f5f5f3;color:#565553}
-.day-options [aria-pressed=true]{background:var(--ink);color:white}
-.journey-heading{margin-bottom:14px}
-.journey-heading h1{font-size:clamp(21px,3.4vw,27px);line-height:1.18;letter-spacing:-.045em}
-.journey-heading>span{font-size:13px;color:var(--muted);font-weight:500}
-.journey-heading .booked{color:var(--blue);font-weight:600}
-#preview-box{display:flex;flex-direction:column;min-width:0}
-#draft-map{position:relative;isolation:isolate;z-index:0;min-height:285px;flex:1 0 auto;background:#b5e5f1;border-radius:18px;border:1px solid #2233290c;scroll-margin-block-end:90px}
-#draft-map .leaflet-control-zoom{border:0;border-radius:22px;overflow:hidden;box-shadow:0 1px 5px #14201824}
-#draft-map .activity-pin{border:none;border-radius:25px;display:flex;align-items:center;background:#fff;font:600 12.5px/1 "Helvetica Neue","PingFang SC",sans-serif;padding:4px;gap:5px;box-shadow:0 1px 6px #102e6445;white-space:nowrap}
-#draft-map .activity-pin span,.activity-number{display:grid;place-items:center;color:#fff;background:#164dc8;border-radius:50%;font:700 13px/1 Helvetica,Arial,sans-serif;width:23px;height:23px;flex:none}
-#draft-map .activity-pin:is(:focus,:hover){background:var(--blue);color:white}
-#draft-map .activity-pin:is(:focus,:hover) span{background:white;color:var(--blue)}
-#draft-map .house-mark:not(.house-away){width:40px;height:40px}
-#draft-map .house-away{font-size:10px;gap:3px;padding:2px 8px 2px 4px;height:29px}
-#draft-map .house-away .sky-art{width:24px}
-#draft-map .leaflet-control-attribution{font-size:10px}
-.route-hint{position:absolute;z-index:450;inset:auto auto 7px 8px;font-size:11px;line-height:1.3;color:#40413f;background:#ffffffeb;border-radius:5px;padding:3px 6px;pointer-events:none;max-width:calc(100% - 115px)}
-.map-bar{min-height:43px;padding-top:3px;gap:5px}
-.map-options{gap:3px}
-.map-options button,.map-directions,.day-links a,.day-links button{font-size:13px;gap:5px;text-decoration:none;min-height:32px;text-align:left}
-.map-options button{padding:4px 10px;border-radius:18px;color:#585753}
-.map-options button[aria-pressed=true]{background:#eef4ff;color:var(--blue);font-weight:600}
-.map-directions,.day-links a,.day-links button{color:var(--blue);font-weight:500}
-.map-bar .icon,.day-links .icon{width:14px;height:14px}
-.day-links{gap:3px 12px;flex-wrap:wrap}
-.journey-foot{margin-top:16px;gap:16px;align-items:flex-start}
-.journey-foot .action{flex:none;min-height:38px}
-.journey-note{line-height:1.55;color:var(--muted);font-size:14px;margin-top:6px}
-#journey+.daily{margin-top:21px;border-top:1px solid var(--rule);padding-top:19px}
-#journey+.daily h1{font-size:clamp(18px,2.6vw,22px)}
-/* Each numbered preview opens the corresponding page of the swipeable deck. */
-.card-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 14px;align-content:start}
-.activity-card{display:flex;flex-direction:column;position:relative;text-align:left;min-width:0;border-radius:13px;scroll-snap-align:start}
 .activity-image{display:block;position:relative;isolation:isolate;width:100%;aspect-ratio:1.9;background:#f3f4ef;overflow:hidden;border-radius:14px}
 .activity-image i{display:block;position:absolute;top:50%;left:50%;width:101%;transform:translate(-50%,-50%);background-repeat:no-repeat}
+.shore-art{background-image:url(shore.webp);background-size:300% 300%;aspect-ratio:1.5}
 .activity-art{background-image:url(activities.webp);background-size:300% 300%;aspect-ratio:1.5}
 .region-art{background-image:url(journeys.webp);background-size:200% 300%;aspect-ratio:1.6}
-.activity-number{position:absolute;left:7px;top:7px;box-shadow:0 1px 4px #16306730;border:2px solid white;width:26px;height:26px}
-.card-time{width:100%;gap:7px;margin:9px 1px 0;line-height:1.4}
-.card-time time,.place-intro time{color:var(--blue);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
-.card-time strong{font-size:15px;letter-spacing:-.02em}
-.card-time .icon,.activity-extras .icon{width:15px;height:15px;margin-left:auto;color:#77746e}
-.card-venue{gap:4px;line-height:1.3;color:#615f5d;margin:4px 0 0;font-size:13px}
-.card-venue .icon{width:14px;height:14px}
-.activity-card.focused .activity-image{outline:2px solid var(--blue);outline-offset:2px}
-@media(hover:hover){
- .activity-image i{transition:transform .25s}
- .activity-card:hover .activity-image i{transform:translate(-50%,-50%) scale(1.06)}
- .activity-card:hover .card-time,.map-options button:hover,.activity-extras button:hover{color:var(--blue)}
-}
 dialog:has(.activity-dialog){max-height:93dvh}
 dialog:has(.activity-dialog) .sheet-top{position:sticky;top:0;z-index:2;background:white;pointer-events:none}
 dialog:has(.activity-dialog) .close{pointer-events:auto}
@@ -75,43 +24,103 @@ dialog:has(.activity-dialog) .close{pointer-events:auto}
 .activity-toolbar div{gap:3px;flex:none}
 .activity-toolbar span{font-size:13px;font-variant-numeric:tabular-nums}
 .activity-toolbar .icon,.activity-return .icon{width:17px;height:17px}
-.activity-return{font-size:14px;position:relative;z-index:1;color:var(--blue);margin:-43px 0 9px;min-height:37px}
-.activity-return+.art{margin-top:6px}
 .activity-deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;outline-offset:-2px;align-items:flex-start}
 .activity-deck::-webkit-scrollbar{display:none}
 .activity-slide{flex:none;min-width:0;width:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-wrap:anywhere}
 .activity-slide .activity-image{aspect-ratio:2.2}
 .place-intro{margin:16px 0 6px}
-.place-intro h3{font-size:21px;letter-spacing:-.045em;line-height:1.3;margin-bottom:7px}
-.place-intro time{font-size:17px;margin-right:10px}
-.activity-venue{font-size:15px;font-weight:550;text-align:left;display:flex;align-items:center;gap:6px}
-.activity-venue:hover{color:var(--blue)}
-.activity-venue .icon{width:15px;height:15px}
-.activity-extras .activity-image{width:48px;flex:none;aspect-ratio:1.5;border-radius:8px}
 .activity-address{gap:6px;text-align:left;font-size:13px;line-height:1.45;color:#4c4d4f;text-decoration:none;min-height:29px}
 .activity-address .icon{color:var(--blue);width:16px;height:16px}
 .activity-actions{gap:7px;flex-wrap:wrap;margin:13px 0 14px}
 .activity-actions .action{min-height:38px;padding:8px 12px}
 .sheet .activity-slide p{font-size:14px;margin:0 0 8px;line-height:1.7;color:#43413f}
-.activity-extras{margin-top:11px}
-.activity-extras button{border-top:1px solid var(--rule);width:100%;padding:9px 0;text-align:left;gap:12px}
-.sheet .activity-extras .art{width:42px;margin:0}
-.activity-extras span:not(.art){font-size:12px;color:var(--muted)}
-.activity-extras b{display:block;color:var(--ink);margin-top:4px;font-size:14px;font-weight:550}
+
+/* Area guide. Colors match the polygon, its legend and the venue pins. */
+#journey{display:grid;grid-template-columns:58% minmax(0,1fr);gap:0 22px;margin:19px auto 0}
+.journey-heading,.switch-region,.view-plan,.rain-update,.zone-tabs,.zone-tabs button,.spot-types,.card-venue,.plan-heading,.region-menu button,.day-links,.day-links a,.day-links button,.activity-toolbar,.activity-toolbar div,.place-intro,.activity-address,.activity-actions{display:flex;align-items:center}
+.journey-heading,.plan-heading,.activity-toolbar,.place-intro{justify-content:space-between;gap:9px}
+.rain-update,.journey-heading,.area-tip{grid-column:1/-1}
+.rain-update{justify-self:start;color:#844919;gap:6px;font-size:13px;line-height:1.3;padding:3px 9px 3px 5px;border-radius:22px;background:#fff5df;margin-bottom:13px}
+.rain-update .art{width:26px}
+.rain-update .icon{width:14px;height:14px}
+.switch-region{font-weight:700;letter-spacing:-.04em;gap:8px;font-size:clamp(20px,3vw,27px);min-height:38px;white-space:nowrap}
+.switch-region small{font-size:15px;letter-spacing:0;font-weight:400;color:#706c67}
+.switch-region span{display:inline-flex;align-items:center;margin-left:3px;color:var(--blue);letter-spacing:0;font-size:13px;font-weight:500}
+.switch-region .icon{transform:rotate(90deg);width:16px;height:16px}
+.view-plan{padding:5px 8px 5px 12px;min-height:37px;gap:7px;font-size:13px;border-radius:26px;border:1px solid #d5d4d2;flex:none}
+.view-plan .icon{width:16px;height:16px}
+.view-plan b{font-size:11px;min-width:20px;line-height:20px;border-radius:16px;background:var(--ink);color:#fff}
+.zone-tabs,.spot-types{gap:5px;overflow-x:auto;scrollbar-width:none;padding:9px 0 13px;white-space:nowrap}
+.zone-tabs::-webkit-scrollbar,.spot-types::-webkit-scrollbar,.card-strip::-webkit-scrollbar{display:none}
+.zone-tabs button,.spot-types button{padding:7px 11px;min-height:34px;background:#f5f5f3;color:#57544f;border-radius:22px;gap:6px;line-height:1.3;font-size:13px}
+.zone-tabs [aria-pressed=true],.spot-types [aria-pressed=true]{background:var(--ink);color:white}
+.zone-tabs button[style][aria-pressed=true]{background:var(--tint)}
+.zone-tabs i,.card-venue i{display:inline-block;flex:none;width:9px;height:9px;border-radius:3px;background:var(--tint)}
+.zone-tabs [aria-pressed=true] i{background:white}
+#draft-map{position:relative;isolation:isolate;z-index:0;height:clamp(384px,39vw,460px);background:#b5e5f1;border-radius:19px;grid-column:1;scroll-margin-block-end:90px}
+#draft-map .leaflet-control-zoom,.area-reset{border:none;border-radius:20px;overflow:hidden;box-shadow:0 1px 5px #14201827}
+#draft-map .leaflet-control-attribution{font-size:10px}
+.area-reset{position:absolute;background:white;left:10px;bottom:10px;z-index:650;width:34px;height:34px;display:grid;place-items:center}
+.area-reset .icon{width:17px;height:17px}
+#draft-map .venue-pin{border:2.4px solid var(--tint);box-shadow:0 2px 5px #14201832,0 0 0 1.6px white;color:#222}
+#draft-map .venue-pin .art{width:26px}
+#draft-map .venue-pin:hover,#draft-map .venue-pin:focus-visible,#draft-map .venue-pin.focused{outline:5px solid #ffffffbe;z-index:700!important}
+#draft-map .venue-pin em,.picked{position:absolute;top:-6px;right:-6px;display:grid;place-items:center;background:#164dc8;border:1.5px solid white;width:18px;height:18px;border-radius:50%;color:white}
+#draft-map .venue-pin .icon,.picked .icon{width:12px;height:12px;stroke-width:2.6px}
+.pin-label{font:600 11px/16px 'Helvetica Neue','PingFang SC',Arial,sans-serif;background:#fffffff5;border-radius:5px;padding:0 5px;position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);box-shadow:0 1px 3px #13213a23;white-space:nowrap}
+#draft-map .house-mark:not(.house-away){width:39px;height:39px}
+#draft-map .house-away{font-size:11px;height:31px;gap:4px;padding:2px 9px 2px 4px}
+#draft-map .house-away .sky-art{width:25px}
+.discover{grid-column:2;grid-row:span 2;display:flex;flex-direction:column;min-width:0;min-height:0}
+#journey .discover{grid-row:2/4}
+#journey:has(.rain-update) .discover{grid-row:3/5}
+.spot-types button{padding:7px 13px}
+.card-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;align-content:start;overflow-y:auto;scrollbar-width:thin;max-height:clamp(384px,39vw,460px);overscroll-behavior:contain;padding-right:4px}
+.activity-card{min-width:0;text-align:left;align-self:start;position:relative;border-radius:12px;scroll-snap-align:start}
+.activity-card strong{font-size:15px;line-height:1.2;letter-spacing:-.01em;display:block;width:100%;margin:8px auto 5px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.card-venue{gap:5px;line-height:1.4;font-size:12px;overflow-wrap:anywhere;color:#625f5b}
+.card-venue i{width:7px;height:7px;border-radius:50%}
+.picked{width:24px;height:24px;top:7px;right:7px}
+.activity-image.souvenir{display:grid;place-items:center;background:#f7f4ed}
+.activity-image.souvenir .art{position:static;margin:0;width:38%}
+.area-tip{margin-top:15px;font-size:14px;line-height:1.6;color:#57544f}
+.area-tip details{margin-top:5px}
+.area-tip summary{color:var(--blue);width:max-content;cursor:pointer;padding:4px 0}
+.day-links{gap:3px 13px;flex-wrap:wrap}
+.day-links a,.day-links button{font-size:13px;gap:4px;text-decoration:none;min-height:32px;color:var(--blue);font-weight:500}
+.day-links .icon{width:14px;height:14px}
+.region-menu button{gap:13px;width:100%;text-align:left;padding:11px 0;min-height:69px;border-top:1px solid var(--rule)}
+.region-menu .activity-image{width:86px;aspect-ratio:1.6;flex:none;border-radius:10px}
+.region-menu small{display:block;margin-top:4px;color:#67635f}
+.region-menu .icon{margin-left:auto;width:17px}
+.region-menu [aria-pressed=true],.region-menu button:hover{color:var(--blue)}
+#my-plan{margin:18px 0 22px;padding-top:14px;scroll-margin-top:16px;border-top:1px solid var(--rule)}
+.plan-heading h2{font-size:20px}
+.back-areas{color:var(--blue);font-size:13px;padding:8px}
+.empty-plan{color:#645e57;font-size:14px;margin:8px 0 12px}
+.place-intro small{font-size:13px;color:var(--muted)}
+.place-intro h3{font-size:21px;line-height:1.22;margin:4px 0;letter-spacing:-.035em}
+.sheet .activity-slide p{margin:11px 0}
+.activity-address{margin:11px 0 0}
+.activity-actions{flex-wrap:wrap}
+#main .daily{border-top:1px solid var(--rule);padding-top:19px}
+#main:has(#journey) .scene{--headroom:77px;padding-bottom:17px}
+#main:has(#journey) .speaker{width:min(21%,93px)}
+#main:has(#journey) .speech{bottom:calc(100% + 12px)}
+#main:has(#journey) .friend-name{margin-top:6px}
+@media(hover:hover){
+ .activity-card:hover strong,.view-plan:hover,.switch-region:hover{color:var(--blue)}
+ .activity-image i{transition:transform .25s}
+ .activity-card:hover .activity-image i{transform:translate(-50%,-50%) scale(1.06)}
+}
 @media(max-width:850px){
  #journey{display:block;max-width:760px}
- #draft-map{min-height:0;flex:none;height:clamp(218px,49vw,320px)}
- .card-strip{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 0 5px;outline-offset:-2px}
- .card-strip::-webkit-scrollbar{display:none}
- .card-strip .activity-card{flex:0 0 calc((100% - 36px)/4)}
- .activity-card:focus-visible{outline-offset:-1px}
- .activity-card.focused .activity-image{outline-offset:-2px}
- .card-time{gap:5px;margin-top:7px}
- .card-time strong{font-size:14px}
- .card-venue{font-size:12px}
-}
-@media(max-width:710px){
- .card-strip .activity-card{flex-basis:41%}
+ #draft-map{height:clamp(304px,65vw,386px)}
+ .card-strip{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;padding:3px 0 5px;gap:12px}
+ .card-strip .activity-card{flex:0 0 27%}
+ .activity-card strong{font-size:14px}
+ .spot-types,.zone-tabs{padding:9px 0 10px}
+ .spot-types{padding-top:12px}
 }
 @media(max-width:610px){
  #city-sky{gap:4px;min-height:38px}
@@ -119,44 +128,46 @@ dialog:has(.activity-dialog) .close{pointer-events:auto}
  .city-reading b{font-size:14px}
  .city-reading small{font-size:10px}
  .city-reading{font-size:12px}
- #journey{margin-top:14px}
- #main:has(#journey) .scene{--headroom:77px;padding-bottom:13px}
- #main:has(#journey) .speaker{width:min(22%,94px)}
- #main:has(#journey) .speech{bottom:calc(100% + 12px)}
- #main:has(#journey) .friend-name{margin-top:5px}
- .day-options{margin-bottom:12px}
- .day-options button{padding:8px 12px;font-size:12px}
- .journey-heading{margin-bottom:10px}
- .journey-heading>span{font-size:12px}
+ #main:has(#journey) .scene{--headroom:72px;padding-bottom:12px}
+ #main:has(#journey) .speaker{width:20%}
+ #main:has(#journey) .friend-name{margin-top:4px}
+ #journey{margin-top:12px}
+ .rain-update{margin-bottom:7px;font-size:12px}
+ .rain-update .art{width:23px}
+ .view-plan{font-size:12px;padding:4px 7px 4px 9px;min-height:33px;gap:5px}
+ .switch-region{gap:5px}
+ .switch-region small{font-size:13px}
+ .switch-region .icon{width:16px}
+ .zone-tabs,.spot-types{gap:4px}
+ .zone-tabs{padding:6px 0 10px}
+ .zone-tabs button,.spot-types button{font-size:12px;padding:6px 10px;min-height:32px}
+ .zone-tabs button{gap:5px}
  .card-strip{margin:0 calc(-1 * var(--gutter));padding-inline:var(--gutter);scroll-padding-inline:var(--gutter)}
- .card-strip .activity-card{flex-basis:46%}
- .card-time time{font-size:13px}
- .card-time .icon{width:14px;height:14px}
- .map-options button{padding-inline:9px}
- .map-options button,.map-directions,.day-links a,.day-links button{font-size:12px}
- .journey-note{font-size:13px;margin-top:0}
- .journey-foot{margin-top:10px;align-items:center;gap:13px}
- .journey-foot .action{font-size:12px;padding:8px 12px}
+ .card-strip .activity-card{flex-basis:44%}
+ .area-tip{font-size:13px;margin-top:11px}
  .activity-toolbar{height:37px;margin-top:-41px;margin-right:39px;gap:4px}
  .activity-toolbar #detail-title{font-size:14px}
  .activity-toolbar button{width:26px}
  .activity-toolbar div{gap:0}
  .activity-actions .action{padding:7px 10px;font-size:12px}
- .activity-number{top:6px;left:6px}
  .place-intro h3{font-size:19px}
+ .region-menu b{font-size:14px}
+ .region-menu small{font-size:12px}
+ .region-menu .activity-image{width:71px}
 }
-@media(max-width:360px){
- .activity-toolbar{margin-right:32px}
+@media(max-width:370px){
  #city-sky{gap:2px}
  #city-sky .sky-picture{height:24px;width:24px}
  .city-reading b{font-size:12px}
  .city-reading small{font-size:9px}
- .day-options button{padding-inline:10px}
- .card-strip .activity-card{flex-basis:45%}
- .card-venue{font-size:11px}
- .card-time strong{font-size:13px}
- .map-options button{padding-inline:6px}
+ .switch-region small{display:none}
+ .zone-tabs button,.spot-types button{padding-inline:8px;font-size:11px}
+ .zone-tabs i{width:7px;height:7px}
+ .activity-toolbar{margin-right:32px}
  .activity-toolbar #detail-title{font-size:13px}
  .activity-toolbar button{width:24px}
  .activity-actions .action{padding:7px 8px}
 }
+
+#draft-map .venue-group{font-size:14px;font-weight:650;color:white;border:2px solid white;box-shadow:0 2px 5px #14201836}
+#draft-map .venue-group:hover{outline:3px solid #ffffffa6}

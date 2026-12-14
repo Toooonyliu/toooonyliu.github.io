@@ -47,7 +47,7 @@ saved=favorites.filter(validPlace)
 document.querySelector('.close').innerHTML=icon('close')
 function scene(){
  const label=optionFor()?.area||days[day].area
- const sayings=[['先吃点东西？','¡Buen provecho!'],[days[day].quote,'¡Vamos!'],['慢慢来。','海边见！']]
+ const sayings=[['先吃点东西？','¡Buen provecho!'],[optionFor()&&guideViews[day].key!==dayIdeas[day]?'去哪儿逛？':days[day].quote,'¡Vamos!'],['慢慢来。','海边见！']]
  return travelers.map(({name,alias,animal,portrait},i)=>`<button data-speaker="${alias}" title="${alias} · ${animal}" onclick="speak(${i})" class="speaker" aria-pressed="${speaker===i}">${speaker===i?`<span class="speech"><span>${label}</span><strong>${sayings[i][line]}</strong></span>`:''}<span class="art" role="img" aria-label="${alias} · ${animal}" style="background-position:${portrait*50}% 50%"></span><span class="friend-name">${name}</span></button>`).join('')
 }
 function speak(i){line=speaker===i?1-line:0;speaker=i;$('scene').innerHTML=scene()}
@@ -79,7 +79,7 @@ function openPins(items){
  modal(`<h2 id="detail-title">附近的 ${items.length} 个地点</h2>${rows(items)}`)
 }
 $('privacy').onclick=()=>modal(`<h2 id="detail-title">出行贴士</h2>
-<h3>雨林 · 12 月 15 日</h3><p>10:30–16:30 已订。按订单提前集合，带防滑鞋、泳衣、毛巾、干衣和防水袋。溪水上涨时听从向导安排。</p>
+<h3>雨林团 · 改期待回复</h3><p>15 日 13:54 抵达圣胡安，赶不上原场次。新日期、时间和集合点还没确认，请等向导回复。</p>
 <h3>离岛 · 待选</h3><p>先查 <a ${external} href="https://www.viequesairlink.com/">SIG 航班</a> 或 <a ${external} href="https://www.puertoricoferry.com/">Ceiba 船票</a>。主岛租车不能直接带上渡轮，需在岛上订车。V 岛夜游先确认晚船和回城接送。</p>
 <h3>晚上</h3><p>多人聚餐先问大桌。La Placita 附近步行换店，喝酒后叫车回去。</p>
 <div class="sheet-actions"><a class="action" ${external} href="https://www.weather.gov/sju/">天气 ↗</a><a class="action" ${external} href="https://www.weather.gov/beach/sju">海况 ↗</a></div>`)

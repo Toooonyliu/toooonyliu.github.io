@@ -1,20 +1,21 @@
 'use strict'
 // Site-local planner, date-aware, uses the same data as the editorial guide.
 const days=Array.from({length:8},(_,i)=>({
-  date:'2026-12-'+(14+i), area:['Puerto Rico','El Yunque','Culebra','Viejo San Juan','Vieques','Santurce','Condado','Puerto Rico'][i],
-  quote:['¡Bienvenidos!','带好防滑鞋！','先看船班！','要不要喝咖啡？','要去看海吗？','晚上一起吃？','找找海牛！','一路顺风！'][i]
+  date:'2026-12-'+(14+i), area:['Puerto Rico','Ocean Park','Culebra','Viejo San Juan','Vieques','Santurce','Condado','Puerto Rico'][i],
+  quote:['¡Bienvenidos!','先去海边？','想去哪片海？','要不要喝咖啡？','要去看海吗？','晚上一起吃？','找找海牛！','一路顺风！'][i]
 }))
 function tripDay(){
   const requested=new URLSearchParams(location.search).get('day')
-  if(/^(1[4-9]|2[01])$/.test(requested))return Number(requested)-14
+  if(/^(1[4-9]|2[01])$/.test(requested))return Math.max(1,Number(requested)-14)
   const now=new Date(Date.now()-4*3600000).toISOString().slice(0,10)
   try{
     const last=JSON.parse(sessionStorage.getItem('pr-selected'))
-    if(last?.date===now&&Number.isInteger(last.day)&&days[last.day])return last.day
+    if(last?.date===now&&Number.isInteger(last.day)&&last.day>0&&days[last.day])return last.day
   }catch{}
   const i=days.findIndex(d=>d.date===now)
-  return i<0?1:i
+  return Math.max(1,i)
 }
+const openRoutes=days.map(()=>false)
 const regions={juan:'圣胡安',rain:'雨林',vieques:'V 岛',culebra:'C 岛'}
 const choiceRegion=days.map((_,i)=>regions[book[i].region]?book[i].region:'juan')
 const drafts=days.map(()=>'')
@@ -32,23 +33,23 @@ function messages(){
  return `<div id="messages" role="log" aria-label="当天对话">${state.history.map(m=>`<div class="bubble ${m.role}">${esc(m.content)}</div>`).join('')}</div>`
 }
 function itinerary(){
- const calendar=days.map((_,i)=>`<button class="date" aria-pressed="${i===day}" onclick="change('day',${i})"><small>周${'一二三四五六日一'[i]}</small><strong>12/${i+14}</strong></button>`).join('')
+ const calendar=days.map((_,i)=>i===0?'':`<button class="date" aria-pressed="${i===day}" onclick="change('day',${i})"><small>周${'一二三四五六日一'[i]}</small><strong>12/${i+14}</strong></button>`).join('')
  const selected=!!stops().length
- const suggestions=day===0?['民宿附近还有吃的吗','机场到住处多久','今晚天气怎么样']:day===7?['返程时间','天气怎么样']:selected?['少走一点','换一家餐厅','加个酒吧']:questionsFor(day)
+ const suggestions=day===7?['返程时间','天气怎么样']:selected?['少走一点','换一家餐厅','加个酒吧']:questionsFor(day)
  return `<div class="scene" id="scene">${scene()}</div><div class="calendar">${calendar}</div>${flightPanel(day)}${journeyCard()}
+ ${manualPanel()}
  <section class="daily">
- <div class="day-strip"><h1>${selected?'调整路线':journeys[day]?'还想怎么逛？':'今天想去哪儿？'}</h1>
+ <div class="day-strip"><h1>${selected?'调整路线':day===7?'返程问题':'想问点什么？'}</h1>
  </div>
  <div id="private-route"></div>
  ${messages()}
  ${proposed()?'<button class="review-again" onclick="reviewPlan()">查看路线建议 ↗</button>':''}
  <form id="planner" onsubmit="event.preventDefault();planLocal(this.elements.request.value)">
- <textarea name="request" rows="2" maxlength="500" aria-label="输入你的行程想法" placeholder="${day===7?'比如，我们今天几点起飞？':day===0?'比如，半夜到民宿，附近还有什么能吃？':selected?'比如，去掉第二站，再加一家酒吧':'比如，'+suggestions[0]+'？'}" oninput="drafts[day]=this.value">${esc(drafts[day])}</textarea>
+ <textarea name="request" rows="2" maxlength="500" aria-label="输入你的行程想法" placeholder="${day===7?'比如，我们今天几点起飞？':selected?'比如，去掉第二站，再加一家酒吧':'比如，'+suggestions[0]+'？'}" oninput="drafts[day]=this.value">${esc(drafts[day])}</textarea>
  <div class="send-row"><button class="mode" type="button" disabled onclick="assistantMode.toggle()">本地规划</button>${voiceButton()}
  <button type="submit" aria-label="发送" ${pending[day]?'disabled':''}>${pending[day]?'…':'<svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>'}</button></div></form>
  <div class="suggest">${suggestions.map(s=>`<button onclick="planLocal(this.textContent)">${s}</button>`).join('')}</div>
  <div id="planning-status" role="status">${pending[day]?'正在查天气和地点…':''}</div>
- ${editPanel()}
  </section>`
 }
 function mountTrip(){
@@ -92,7 +93,7 @@ async function planLocal(input){
   const weather=offline?null:await getTripWeather(days[i].date,region)
   if(token!==pending[i])return
   const onlyWeather=/天气如何|天气怎么样|天气预报|会下雨吗|气温多少|下不下雨|风大吗|^天气[？?]?$/.test(text)&&!/推荐|行程|规划|安排/.test(text)
-  const prompt=text==='按天气推荐'&&region!=='juan'&&i!==1?regions[region]+text:text
+  const prompt=text==='按天气推荐'&&region!=='juan'?regions[region]+text:text
   const inputData={text:prompt,day:i,weather,history:state.history,current:stops(i),places:indexed,saved}
   const online=!offline&&assistantMode.active()&&!onlyWeather
   if(online&&day===i&&page==='itinerary')$('planning-status').textContent='OpenAI 正在整理路线…'
@@ -101,7 +102,7 @@ async function planLocal(input){
   const {reply,routes}=result||(onlyWeather?{reply:weather.available?weather.label+'。'+weather.summary:'暂无预报，请查看当地气象局的最新消息。',routes:[]}:offline||journeyAdvice(guide,text)||localPlan(inputData))
   const comment=result?'OpenAI · '+reply:(online?'本轮使用本地资料。':'')+reply
   state.history=[...state.history,{role:'user',content:text},{role:'assistant',content:comment}].slice(-20)
-  prepareProposal(i,routes,comment,text)
+  prepareProposal(i,wantsRouteProposal(text)?routes:[],comment,text)
   drafts[i]='';persist()
   if(page==='itinerary'&&day===i){
     refreshRoute()
@@ -125,9 +126,18 @@ function routeBoard(list){
   ${deck(list)}</div>`:''
  return content
 }
+function manualPanel(){
+ const list=stops().map(id=>places[id])
+ return `<section id="my-plan" ${day!==7&&!openRoutes[day]?'hidden':''}>
+   <div class="plan-heading"><h2>我的路线 · ${list.length} 站</h2>
+   ${day!==7?'<button class="back-areas" onclick="closeMyPlan()">返回区域地图</button>':''}</div>
+   ${!list.length?'<p class="empty-plan">从地点卡片加入想去的地方，或自己标记地点。可以随时调整顺序。</p>':''}
+   ${editPanel()}${routeBoard(list)}
+  </section>`
+}
 function tripPage(){
  const list=stops().map(id=>places[id])
- $('main').innerHTML=itinerary()+routeBoard(list)
+ $('main').innerHTML=itinerary()
  mountTrip()
- if(list.length)draw(list,null,list,true)
+ if(list.length&&!$('my-plan').hidden)draw(list,null,list,true)
 }

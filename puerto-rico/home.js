@@ -48,7 +48,7 @@ function homeOverlay(container,adapter,adding=false){
    text.textContent=label()
    // Keep numbered stops clickable even when the house and restaurant share a block.
    const box=container.getBoundingClientRect()
-   const others=[...container.querySelectorAll('.pin')].map(p=>{
+   const others=[...container.querySelectorAll('.pin:not([hidden])')].map(p=>{
      const rect=p.getBoundingClientRect()
      return {x:rect.left-box.left+rect.width/2,y:rect.top-box.top+rect.height/2}
    })

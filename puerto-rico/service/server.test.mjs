@@ -18,25 +18,28 @@ test('Pending credentials, group access and constrained plans',async t=>{
    assert.equal(url,'https://api.openai.com/v1/responses')
    const body=JSON.parse(opts.body)
    assert.equal(body.store,false)
+   assert.match(body.instructions,/DL3857.*06:10.*07:12.*DL1913.*08:30.*13:54/)
+   assert.match(body.instructions,/雨林团.*改期.*未确认/)
+
    assert.equal(body.text.format.type,'json_schema')
    assert.equal(JSON.parse(body.input).pnr,undefined)
    assert.ok(!opts.body.includes(secret))
    count++
    return Response.json({output:[{content:[{type:'output_text',text:JSON.stringify({
-     reply:'留出打车时间。',routes:count===4?[{title:'宵夜',ids:[6,79,80]},{title:'超市',ids:[80]},{title:'海鲜',ids:[81]}]:[{title:'近处',ids:[63,6,6,666,-1]},{title:'跨岛',ids:[24,33]}]
+     reply:'留出打车时间。',routes:[{title:'近处',ids:[63,6,6,18,666,-1]},{title:'跨岛',ids:[24,33]}]
    })}]}]})
  }
  const root=await run(createPlanner({env,request}))
- const post=(day,token=secret,origin='https://toooonyliu.github.io')=>fetch(root+'/plan',{method:'POST',
+ const post=(day,token=secret,origin='https://toooonyliu.github.io',text='帮我规划一条路线')=>fetch(root+'/plan',{method:'POST',
    headers:{Authorization:'Bearer '+token,Origin:origin,'Content-Type':'application/json'},
-   body:JSON.stringify({text:'喝杯咖啡',day,pnr:'omit'})})
+   body:JSON.stringify({text,day,pnr:'omit'})})
  assert.equal((await post(1,'bad')).status,401)
  assert.equal((await post(1,secret,'https://example.com')).status,403)
  assert.equal((await post(8)).status,400)
  assert.equal(count,0)
- assert.deepEqual((await (await post(1)).json()).routes,[{title:'近处',ids:[63,6]}])
+ assert.deepEqual((await (await post(1)).json()).routes,[{title:'近处',ids:[63,6,18]}])
  assert.deepEqual((await (await post(7)).json()).routes,[{title:'近处',ids:[63]}])
  assert.deepEqual((await (await post(0)).json()).routes,[])
- assert.deepEqual((await (await post(0)).json()).routes,[{title:'宵夜',ids:[79]},{title:'超市',ids:[80]},{title:'海鲜',ids:[81]}])
+ assert.deepEqual((await (await post(1,secret,undefined,'今晚附近吃什么')).json()).routes,[])
  assert.equal(count,4)
 })

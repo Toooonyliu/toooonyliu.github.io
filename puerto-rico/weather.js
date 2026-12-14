@@ -81,13 +81,12 @@
           summary:details.join(' · ') + (advice ? '。' + advice : ''), rain, windy, source:link, updated};
       }
 
-      // The group first lands after 23:00. Use the night of arrival, not the preceding afternoon.
       if (ahead < 8) {
         const nws = (await load('https://api.weather.gov/gridpoints/SJU/' + grid + '/forecast'))?.data?.properties;
         const issued = Date.parse(nws?.updateTime);
         const age = Date.now() - issued;
         const p = nws?.periods?.find(p => p.startTime.slice(0,10) === date &&
-          (date==='2026-12-14' ? !p.isDaytime : p.isDaytime || ahead === 0) && Date.parse(p.endTime) > Date.now());
+          (p.isDaytime || ahead === 0) && Date.parse(p.endTime) > Date.now());
         const pop = p?.probabilityOfPrecipitation?.value;
         const speed = Math.max(...(p?.windSpeed?.match(/\d+/g) || [])) * 1.609344;
         if (age >= -300000 && age < 18 * 3600000 && [p?.temperature,pop,speed].every(Number.isFinite)) {

@@ -127,7 +127,7 @@ function editPanel(){
  ${routes.length?`<section id="route-switch" aria-label="备选路线">${routes.map((r,i)=>`<button aria-pressed="${i===active}" onclick="changeRoute(${i})"><b>${'ABCDE'[i]}</b>${esc(r.title)}<small>${r.ids.length} 站</small></button>`).join('')}</section>`:''}`
 }
 function confirmReset(){
- modal(`<h2 id="detail-title">清空 12/${day+14} 的计划？</h2><p>移除这一天的路线和对话。已订活动、收藏和其他日期都会保留。</p>
+ modal(`<h2 id="detail-title">清空 12/${day+14} 的计划？</h2><p>移除这一天的路线和对话。航班信息、收藏和其他日期都会保留。</p>
  <div class="sheet-actions"><button class="action" onclick="dialog.close()">取消</button>
  <button class="action primary" onclick="dialog.close();editRoute('clear')">清空当天</button></div>`)
 }
