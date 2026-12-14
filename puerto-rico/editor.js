@@ -8,7 +8,8 @@ function readStore(key,fallback){
 }
 let hintTimer
 function hint(label){
- const node=$('toast')
+ const node=document.getElementById('toast')
+ if(!node)return
  clearTimeout(hintTimer)
  node.hidden=false;node.textContent=label
  hintTimer=setTimeout(()=>{node.hidden=true},2800)
@@ -28,21 +29,24 @@ function makePin(row){
  return {id:places.length,custom:true,island,area,lat,lng,name:safe(name),address:safe(row.address),layer,
   art:[4,13,1,18,3,24,22][layer],tags:['自建地点'],note:safe(row.note)||'地图位置由你标记。'}
 }
-const storedPins=readStore(keys.pins,[])
+const pinData=readStore(keys.pins,[])
+const storedPins=Array.isArray(pinData)?pinData.filter(p=>makePin(p)):[]
+const storedBook=readStore(keys.plans,[])
+let favorites=readStore('prSaved',[])
+if(!Array.isArray(favorites))favorites=[]
 // A guide update can add POIs before the first custom pin. Keep each user's references intact.
-if(Array.isArray(storedPins)&&storedPins.length&&Number.isInteger(storedPins[0]?.id)&&storedPins[0].id<guideSize){
- const mapping=new Map(storedPins.map((p,i)=>[p.id,guideSize+i]))
+if(storedPins.some((p,i)=>Number.isInteger(p.id)&&p.id!==guideSize+i)){
+ const mapping=new Map(storedPins.map((p,i)=>[p.id,guideSize+i]).filter(([id])=>Number.isInteger(id)&&id>=79))
  const remap=id=>mapping.get(id)??id
- const data=readStore(keys.plans,[])
- if(Array.isArray(data))for(const entry of data){
+ if(Array.isArray(storedBook))for(const entry of storedBook){
    if(Array.isArray(entry?.routes))for(const r of entry.routes)if(Array.isArray(r?.ids))r.ids=r.ids.map(remap)
  }
- const favorites=readStore('prSaved',[])
- if(Array.isArray(favorites))saveStore('prSaved',favorites.map(remap))
- saveStore(keys.plans,data)
+ favorites=favorites.map(remap)
+ saveStore('prSaved',favorites)
+ saveStore(keys.plans,storedBook)
  saveStore(keys.pins,storedPins.map((p,i)=>({...p,id:i+guideSize})))
 }
-if(Array.isArray(storedPins))for(const p of storedPins){const point=makePin(p);if(point)places.push(point)}
+for(const p of storedPins)places.push(makePin(p))
 const validPlace=id=>Number.isInteger(id)&&!!places[id]&&!places[id].archived
 function sanitizeRoutes(routes){
  return (Array.isArray(routes)?routes:[]).slice(0,5).map((r,i)=>({
@@ -50,7 +54,6 @@ function sanitizeRoutes(routes){
    ids:[...new Set((Array.isArray(r?.ids)?r.ids:[]).filter(validPlace))].slice(0,8)
  })).filter(r=>r.ids.length)
 }
-const storedBook=readStore(keys.plans,[])
 const book=Array.from({length:8},(_,i)=>{
  const data=storedBook?.[i]||{}
  const routes=sanitizeRoutes(data.routes)
@@ -168,6 +171,10 @@ function customStop(other){
  <div id="pin-map" aria-label="点选位置"></div>
  <p id="pin-status">点一下地图标记位置，图钉可以拖动。</p>
  <div class="sheet-actions"><button class="action" type="button" id="cancel-create">返回</button><button class="action primary" id="pin-accept" disabled>保存并加入</button></div></form>`)
+ $('cancel-create').onclick=()=>pickStop(other)
+ withAtlas($('pin-map'),()=>mountPinMap(other))
+}
+function mountPinMap(other){
  const centers=[[18.4658,-66.1168,16],[18.452,-66.063,15],[18.23,-66.4,8],[18.122,-65.439,12],[18.31,-65.302,13]]
  const map=L.map('pin-map',{zoomAnimation:false,maxZoom:19,minZoom:7,attributionControl:false,maxBounds:[[17.68,-67.8],[18.8,-64.91]]})
  const prev=places[stops().at(-1)]

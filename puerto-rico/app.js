@@ -43,7 +43,7 @@ let area=0,layer=-1,street=false,focusId=null,disposeMap=()=>{}
 let mapDay=false
 let group=0,kind=-1,district=-1
 const indexed=places.filter(p=>!p.archived)
-try{saved=JSON.parse(localStorage.prSaved||'[]').filter(id=>places[id])}catch{}
+saved=favorites.filter(validPlace)
 document.querySelector('.close').innerHTML=icon('close')
 function scene(){
  const sayings=[['先吃点东西？','¡Buen provecho!'],[days[day].quote,'¡Vamos!'],['慢慢来。','海边见！']]
@@ -186,7 +186,28 @@ function render(){
   <div>${rows(list)}<button class="action" data-page="explore">圣胡安指南 ${icon('next')}</button></div></div>`
  draw(list,focus,list)
 }
+// The document streams the itinerary before Leaflet and the road graph.
+// A date change may replace the original map while data is still arriving.
+function withAtlas(el,mount){
+ const ready=()=>window.L&&typeof streetAtlas==='function'&&typeof walkData!=='undefined'
+ if(ready())return mount()
+ el.innerHTML='<div class="map-loading" role="status">正在载入街道…</div>'
+ const finish=()=>{
+   if(!el.isConnected||(el.id==='pin-map'&&!dialog.open))return
+   if(!ready()){
+     el.firstChild.textContent='地图加载失败，仍可通过地点链接导航。'
+     return
+   }
+   el.replaceChildren()
+   mount()
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',finish,{once:true})
+ else finish()
+}
 function draw(list,focus,frame,route=false){
+ withAtlas($('atlas'),()=>mountAtlas(list,focus,frame,route))
+}
+function mountAtlas(list,focus,frame,route){
  const status=text=>{if(live&&$('route-summary'))$('route-summary').textContent=text}
  const el=$('atlas')
  const b=L.latLngBounds(frame)

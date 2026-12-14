@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="leaflet.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>波多黎各 · Puerto Rico</title>
+<link rel="stylesheet" href="travel.css">
+<link rel="stylesheet" href="trip.css">
+<link rel="stylesheet" href="flights.css">
+<link rel="stylesheet" href="voice.css">
+<link rel="stylesheet" href="sky.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topline">
+    <button class="brand" type="button" data-page="itinerary" aria-label="波多黎各首页">
+      <strong>Puerto Rico</strong>
+      <small>波多黎各 &nbsp; 2026.12.14 — 12.21</small>
+    </button>
+    <button class="preview" id="privacy" data-book="open" type="button">出行贴士</button>
+  </div>
+</header>
+<main class="wrap" id="main">
+  <section class="quick-trip" aria-label="行程速览">
+    <h1>三人行程</h1>
+    <h2>12/14 · 抵达圣胡安</h2>
+    <p>匹兹堡 → 巴尔的摩 → 圣胡安。23:25 落地，取行李后到民宿约 10–20 分钟车程。</p>
+    <p>宵夜可选 <a href="https://www.google.com/maps/search/?api=1&amp;query=Los+Pinos+Cafe+2054+Calle+Loiza+San+Juan">Los Pinos Café ↗</a>，或到 <a href="https://www.google.com/maps/search/?api=1&amp;query=SuperMax+114+De+Diego+San+Juan">SuperMax De Diego ↗</a> 买水和即食餐。</p>
+    <h2>12/15 · 雨林探索团</h2>
+    <p>10:30–16:30，已订。集合安排以订单为准。</p>
+    <h2>12/21 · 分组返程</h2>
+    <p>Tony 和 Bobby 12:36 经夏洛特飞圣迭戈。<br>David 13:02 经费城飞匹兹堡。</p>
+    <noscript><p>启用 JavaScript 即可使用互动地图和每日行程。</p></noscript>
+    <a class="action" href="./index.html?view=trip">重新打开互动行程</a>
+  </section>
+</main>
+<nav class="bottom" aria-label="主导航"><div class="wrap" id="nav"></div></nav>
+<dialog id="detail" aria-labelledby="detail-title"><div class="sheet"><form method="dialog" class="sheet-top"><button class="close" aria-label="关闭详情"></button></form><div id="detail-content"></div></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+'use strict';
+
+const icons = {
+  edit:'<path d="m15 5 4 4M4 20l4.7-1.1L20 7.6a2.6 2.6 0 0 0-3.6-3.7L5.1 15.3 4 20Z"/>',
+  enlarge:'<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M3 3l6 6m12-6-6 6M3 21l6-6m12 6-6-6"/>',
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2m-8 3h2"/>',
+  compass:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/>',
+  map:'<path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+  ticket:'<path d="M4 6h16a1 1 0 0 1 1 1v3a2 2 0 0 0 0 4v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a2 2 0 0 0 0-4V7a1 1 0 0 1 1-1Z"/><path d="M14 8.5v1m0 2v1m0 2v1"/>',
+  wallet:'<path d="M20 8V6a2 2 0 0 0-2-2H6a3 3 0 0 0 0 6h14v9H6a3 3 0 0 1-3-3V7m17 5h-4a2 2 0 0 0 0 4h4"/>',
+  people:'<circle cx="9" cy="8" r="3"/><path d="M3 19v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m2-6a4 4 0 0 1 4 4v2M16 5a3 3 0 0 1 0 6"/>',
+  alert:'<path d="M10.3 4.5 3 18a1.5 1.5 0 0 0 1.3 2.2h15.4A1.5 1.5 0 0 0 21 18L13.7 4.5a2 2 0 0 0-3.4 0ZM12 9v4m0 3.5h.01"/>',
+  lock:'<rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',
+  copy:'<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>',
+  next:'<path d="m9 6 6 6-6 6"/>',
+  meal:'<path d="M4 3v6a3 3 0 0 0 6 0V3m-3 0v18m13 0V3c-4 2-5 6-5 10h5"/>',
+  bowl:'<path d="M3 12h18a9 7 0 0 1-18 0Zm5 8h8M7 8c-2-2 2-3 0-5m5 5c-2-2 2-3 0-5m5 5c-2-2 2-3 0-5"/>',
+  cup:'<path d="M4 8h13v5a6.5 6.5 0 0 1-13 0V8Zm13 1h2a2.5 2.5 0 0 1 0 5h-2M3 21h16M8 5V3m5 2V3"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/>',
+  moon:'<path d="M20.5 15a8.5 8.5 0 0 1-11.4-11A8.5 8.5 0 1 0 20.5 15Z"/>',
+  check:'<path d="m5 12 4 4 10-10"/>',
+  heart:'<path d="M20.8 8.7c0 4.5-8.8 10-8.8 10s-8.8-5.5-8.8-10a4.6 4.6 0 0 1 8.8-1.9 4.6 4.6 0 0 1 8.8 1.9Z"/>',
+  search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',
+  close:'<path d="m6 6 12 12M18 6 6 18"/>',
+  external:'<path d="M13 5h6v6m-9 3 9-9m0 9v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h4"/>'
+};
+
+const pages = [
+  ['itinerary','行程','calendar'], ['explore','指南','compass'],
+  ['map','地图','map'], ['collection','收藏','heart']
+];
+</script>
+<script src="places.js"></script>
+<script src="routes.js"></script>
+<script src="weather.js"></script>
+<script src="editor.js"></script>
+<script src="local-plan.js"></script>
+<script src="voice.js"></script>
+<script src="boarding.js"></script>
+<script src="assistant.js"></script>
+<script src="flights.js"></script>
+<script src="sky.js"></script>
+<script src="home.js"></script>
+<script src="suggestions.js"></script>
+<script src="trip.js"></script>
+<script src="google.js"></script>
+<script src="app.js"></script>
+<!-- illustrations -->
+<script src="leaflet.js"></script>
+<script src="streets.js"></script>
+<script src="atlas.js"></script>
+<script src="route-data.js"></script>
+</body></html>

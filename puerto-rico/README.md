@@ -4,7 +4,9 @@
 
 ## 运行与更新
 
-用 `python3 -m http.server 8000` 从本目录提供静态文件。无构建步骤。可直接链接到 `#explore` 和 `#map`。
+`index.html` 是自包含的发布文件。用 `python3 -m http.server 8000` 从本目录提供静态文件，可直接链接到 `#explore` 和 `#map`。
+
+修改 `tools/page.html`、脚本、样式或插画后，运行 `python3 tools/build.py` 并提交生成的 `index.html`。用 `python3 tools/build.py --check` 检查发布文件是否同步。浏览器先显示行程，再解析插画和地图。离线时保留内置街区地图和本地规划，在线预报和外部导航需要网络。
 
 - `app.js` 保存旅伴和交互逻辑。`heads.webp` 中依次是蛙、鹦鹉、海龟。旅伴资料中的 portrait 决定头像。
 - `places.js` 以固定数字 ID 关联行程与本地收藏。内置地点只在末尾添加。每条指南记录包含来源和查阅时的资料，Google 评分来自 Wanderlog 转引（2026 年 12 月 13 日查阅）。书店 Librería Laberinto 使用官网地址和近似坐标。票价、开放时间和预报请出发前复核。

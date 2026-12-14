@@ -255,3 +255,10 @@ input{padding:13px 16px;border-radius:25px;border:1px solid #ccc;width:100%;marg
  .sections button{font-size:13px}
  .moment{grid-template-columns:89px 1fr}
 }
+.quick-trip{max-width:620px;margin:32px auto;line-height:1.65;font-size:15px}
+.quick-trip h1{font-size:25px}
+.quick-trip h2{font-size:17px;margin:20px 0 6px}
+.quick-trip p{margin:4px 0;color:#504d4a}
+.quick-trip a{color:var(--blue);text-decoration:none}
+.quick-trip .action{margin:26px 0 0}
+.map-loading{display:grid;place-items:center;height:100%;font-size:14px;color:#365960}
