@@ -14,19 +14,24 @@
 .shore-art{background-image:url(shore.webp);background-size:300% 300%;aspect-ratio:1.5}
 .activity-art{background-image:url(activities.webp);background-size:300% 300%;aspect-ratio:1.5}
 .region-art{background-image:url(journeys.webp);background-size:200% 300%;aspect-ratio:1.6}
-dialog:has(.activity-dialog){max-height:93dvh}
+dialog:has(.activity-dialog){max-height:93dvh;overflow-x:hidden}
 dialog:has(.activity-dialog) .sheet-top{position:sticky;top:0;z-index:2;background:white;pointer-events:none}
 dialog:has(.activity-dialog) .close{pointer-events:auto}
 .activity-toolbar{position:sticky;top:0;background:white;z-index:3;height:43px;margin:-47px 43px 11px 0}
-.activity-toolbar #detail-title{font-size:16px;letter-spacing:-.035em;margin:0}
+.activity-toolbar #detail-title{font-size:16px;letter-spacing:-.035em;margin:0;outline:none}
 .activity-toolbar button{height:39px;width:34px;display:grid;place-items:center}
 .activity-toolbar button:first-child .icon,.activity-return .icon{transform:rotate(180deg)}
 .activity-toolbar div{gap:3px;flex:none}
 .activity-toolbar span{font-size:13px;font-variant-numeric:tabular-nums}
 .activity-toolbar .icon,.activity-return .icon{width:17px;height:17px}
-.activity-deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;outline-offset:-2px;align-items:flex-start}
+.activity-deck{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+.activity-deck:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:12px}
 .activity-deck::-webkit-scrollbar{display:none}
-.activity-slide{flex:none;min-width:0;width:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-wrap:anywhere}
+.activity-slide{flex:0 0 100%;min-width:0;width:100%;padding-inline:clamp(6px,2vw,10px);scroll-snap-align:start;scroll-snap-stop:always;overflow-wrap:anywhere}
+/* Keep neighbours visible during a swipe, but size the sheet to the current card. */
+.activity-slide[inert]{height:1px}
+.activity-slide .place-intro>div,.activity-slide .activity-address span{min-width:0}
+.activity-slide .tags>span,.activity-slide .day-links>*{max-width:100%}
 .activity-slide .activity-image{aspect-ratio:2.2}
 .place-intro{margin:16px 0 6px}
 .activity-address{gap:6px;text-align:left;font-size:13px;line-height:1.45;color:#4c4d4f;text-decoration:none;min-height:29px}
@@ -231,4 +236,56 @@ dialog:has(.activity-dialog) .close{pointer-events:auto}
 @media(max-width:355px){
  .zone-reason{font-size:11px}
  .deck-row span.activity-image{display:none}
+}
+
+/* The confirmed activity stays visible while the browsed area changes. */
+.rain-update{background:#eaf6ee;color:#226343}
+.tour-banner{grid-column:1/-1;display:grid;grid-template-columns:112px minmax(0,1fr) auto;align-items:center;gap:11px 14px;width:100%;border:1px solid var(--rule);border-radius:19px;padding:13px 15px 0;margin:0 0 16px;text-align:left}
+#journey:has(.tour-banner) .discover{grid-row:3/5}
+.tour-banner .activity-image{aspect-ratio:1.35;border-radius:12px}
+.tour-banner .activity-image i{width:127%}
+.tour-banner>.icon{color:#625e58;width:17px}
+.tour-summary,.tour-meta,.tour-spot{display:flex}
+.tour-summary{flex-direction:column;gap:4px;align-items:flex-start}
+.tour-meta{align-items:center;gap:7px;font-size:12px;color:#625e58}
+.tour-meta b{color:#176142;background:#eaf6ee;border-radius:5px;font-weight:600;padding:3px 6px}
+.tour-summary strong{font-size:19px;letter-spacing:-.035em}
+.tour-hours{font-size:18px;font-weight:650;color:var(--blue);font-variant-numeric:tabular-nums}
+.tour-spot{grid-column:1/-1;align-items:center;gap:5px;border-top:1px dashed var(--rule);padding:11px 0;font-size:14px;line-height:1.45}
+.tour-spot b{white-space:nowrap}
+.tour-spot .icon{width:16px;height:16px;color:var(--blue)}
+.tour-by,.taxi-address small{font-size:13px;color:#645f59;line-height:1.5}
+.tour-times{display:grid;grid-template-columns:repeat(3,1fr);margin:15px 0 20px;padding:14px 0;border-block:1px solid var(--rule)}
+.tour-times div{display:grid;gap:4px;text-align:center;align-items:center;font-size:12px;color:#55514b}
+.tour-times div+div{border-left:1px solid var(--rule)}
+.tour-times b{font-size:18px;letter-spacing:-.03em;color:var(--ink)}
+.tour-times div:first-child b,.tour-inline{color:var(--blue)}
+.tour-inline{text-align:left}
+.sheet .tour-sheet p,.tour-sheet ul{margin:6px 0 10px;line-height:1.65;color:#524f4c;font-size:14px}
+.tour-sheet ul{padding-left:18px}
+.tour-sheet li+li{margin-top:5px}
+.tour-sheet .day-links+h3{margin-top:16px}
+.tour-sheet .day-links{margin-top:7px}
+.taxi-address{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#f5f5f2;border-radius:13px;padding:11px 12px}
+.taxi-address b{display:block;font-size:14px;line-height:1.4;user-select:text;-webkit-user-select:text}
+.taxi-address button{display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:13px;min-height:35px;color:var(--blue)}
+.taxi-address .icon{width:16px;height:16px}
+@media(min-width:851px){
+ .tour-banner{grid-template-columns:124px 1fr minmax(260px,auto) auto;padding:15px 20px 15px 15px}
+ .tour-spot{grid-column:3;grid-row:1;padding:12px 20px;border-top:none;border-left:1px dashed var(--rule)}
+}
+@media(max-width:610px){
+ .tour-banner{grid-template-columns:95px minmax(0,1fr) auto;gap:10px 12px;padding:11px 12px 0;margin-bottom:12px}
+ .tour-summary strong,.tour-hours{font-size:16px}
+ .tour-banner .activity-image{aspect-ratio:1.22}
+ .tour-banner .activity-image i{width:135%}
+ .tour-spot{font-size:13px;padding:9px 0}
+}
+@media(max-width:360px){
+ .tour-banner{grid-template-columns:75px minmax(0,1fr) auto;gap:8px}
+ .tour-banner .activity-image{aspect-ratio:1}
+ .tour-banner .activity-image i{width:165%}
+ .tour-spot,.taxi-address b{font-size:12px}
+ .tour-summary strong{font-size:15px}
+ .tour-times b{font-size:16px}
 }

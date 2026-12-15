@@ -1,5 +1,5 @@
 'use strict'
-// Optional references. No boat, tour or restaurant is assigned a departure time.
+// Confirmed bookings are separate from the optional places and ferry links.
 const dayLinks={
  cTickets:['C 岛船票','https://www.puertoricoferry.com/en/buy-tickets/ceiba-culebra/'],
  vTickets:['V 岛船票','https://www.puertoricoferry.com/en/buy-tickets/ceiba-vieques/'],
@@ -21,7 +21,7 @@ const dayLinks={
 
 // Each zone is an approximate area to explore. The places are a set, not a route.
 // Vertices use [latitude, longitude]. The colored outlines are not official boundaries.
-const dayIdeas=[null,'ocean','culebra','old','vieques','santurce','lagoon',null]
+const dayIdeas=[null,'ocean','rain','old','vieques','santurce','lagoon',null]
 const palette=['#008877','#d45e20','#8053be']
 const regionsToExplore={
  ocean:{
@@ -101,7 +101,7 @@ const regionsToExplore={
    overview:'海鲜街、夜划点与渡轮港分处三镇',
    title:'主岛东岸',area:'Fajardo',art:'kayak',intro:'荧光泻湖、海鲜和渡轮',
    tip:'想留在主岛看荧光海，可以在 Fajardo 参加 Laguna Grande 的夜划。白天的选择有 Luquillo 海鲜和雨林周边。',
-   more:'从圣胡安开车到 Las Croabas 预留约 90 分钟，也可问向导能否接送。夜划穿过红树林，月光会影响亮度。雨林团仍在等改期回复。',
+   more:'从圣胡安开车到 Las Croabas 预留约 90 分钟，也可问向导能否接送。夜划穿过红树林，月光会影响亮度。',
    links:['kayak','service'],
    zones:[
     {name:'Luquillo',feature:'海滨小吃与海鲜',mode:'摊位间步行',
@@ -155,13 +155,13 @@ const regionsToExplore={
  },
  rain:{
    overview:'按林区和公路沿线观景点分区',
-   title:'云雀雨林',area:'El Yunque',art:'rain',intro:'改期待回复 · 尚未确定日期',
-   tip:'雨林团在等改期回复。瀑布和瞭望塔是区域参考，是否经过要看向导安排和水位。',
-   more:'拿到新的集合信息后再安排交通。市区 Walmart 的鞋部列有水鞋，包脚防滑款需另查尺码和库存。',
+   title:'云雀雨林',area:'El Yunque',art:'rain',intro:'12/16 已订 · 瀑布徒步与天然滑道',
+   tip:'这里标的是森林和周边景点。团内路线由向导按水位和天气决定，未确认会停靠 La Coca 瀑布或 Yokahú 塔。',
+   more:'向导要求穿包头防滑鞋，鞋子会沾湿和泥。市区 Walmart 有水鞋，款式、尺码和库存需先确认。',
    extra:[82],
    zones:[
-    {name:'森林腹地',feature:'热带雨林与溪流',mode:'接送待定',
-     why:'图钉仅标示森林腹地，实际活动范围随水位和步道开放情况变化。雨林团改期和集合点待确认。',
+    {name:'森林腹地',feature:'热带雨林与溪流',mode:'含团车接送',
+     why:'图钉仅标示森林腹地，实际活动范围随水位和步道开放情况变化。12 月 16 日的团在圣胡安市区集合。',
      ids:[10],shape:[[18.308,-65.794],[18.31,-65.781],[18.295,-65.777],[18.292,-65.791]]},
     {name:'瀑布和塔',feature:'公路沿线观景点',mode:'乘车分站',
      why:'La Coca 瀑布与 Yokahú 塔同在 PR-191 沿线。山路弯多，步行条件有限，跟团是否停靠尚未确定。',

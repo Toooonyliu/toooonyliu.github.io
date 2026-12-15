@@ -79,7 +79,7 @@ function openPins(items){
  modal(`<h2 id="detail-title">附近的 ${items.length} 个地点</h2>${rows(items)}`)
 }
 $('privacy').onclick=()=>modal(`<h2 id="detail-title">出行贴士</h2>
-<h3>雨林团 · 改期待回复</h3><p>15 日 13:54 抵达圣胡安，赶不上原场次。新日期、时间和集合点还没确认，请等向导回复。</p>
+<h3>12/16 · 雨林瀑布团已订</h3><p>10:15 前到 SuperMax Condado 入口集合，10:30–16:30，含接送。<button class="tour-inline" onclick="rainNotice()">集合导航与装备清单 ↗</button></p>
 <h3>离岛 · 待选</h3><p>先查 <a ${external} href="https://www.viequesairlink.com/">SIG 航班</a> 或 <a ${external} href="https://www.puertoricoferry.com/">Ceiba 船票</a>。主岛租车不能直接带上渡轮，需在岛上订车。V 岛夜游先确认晚船和回城接送。</p>
 <h3>晚上</h3><p>多人聚餐先问大桌。La Placita 附近步行换店，喝酒后叫车回去。</p>
 <div class="sheet-actions"><a class="action" ${external} href="https://www.weather.gov/sju/">天气 ↗</a><a class="action" ${external} href="https://www.weather.gov/beach/sju">海况 ↗</a></div>`)

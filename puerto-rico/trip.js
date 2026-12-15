@@ -1,8 +1,8 @@
 'use strict'
 // Site-local planner, date-aware, uses the same data as the editorial guide.
 const days=Array.from({length:8},(_,i)=>({
-  date:'2026-12-'+(14+i), area:['Puerto Rico','Ocean Park','Culebra','Viejo San Juan','Vieques','Santurce','Condado','Puerto Rico'][i],
-  quote:['¡Bienvenidos!','先去海边？','想去哪片海？','要不要喝咖啡？','要去看海吗？','晚上一起吃？','找找海牛！','一路顺风！'][i]
+  date:'2026-12-'+(14+i), area:['Puerto Rico','Ocean Park','El Yunque','Viejo San Juan','Vieques','Santurce','Condado','Puerto Rico'][i],
+  quote:['¡Bienvenidos!','先去海边？','带防滑鞋！','要不要喝咖啡？','要去看海吗？','晚上一起吃？','找找海牛！','一路顺风！'][i]
 }))
 function tripDay(){
   const requested=new URLSearchParams(location.search).get('day')
@@ -25,6 +25,7 @@ function regionFrom(text,i){
  if(/库莱布拉|库雷布拉|c\s*岛|culebra/i.test(text))return 'culebra'
  if(/雨林|yunque/i.test(text))return 'rain'
  if(/市区|圣胡安|主岛|老城|住处|loiza|ocean park|潟湖/i.test(text))return 'juan'
+ if(i===2&&optionFor(i)===regionsToExplore.rain&&/天气|气温|下雨|风大/.test(text))return 'rain'
  return choiceRegion[i]
 }
 function messages(){
@@ -89,7 +90,7 @@ async function planLocal(input){
  $('planning-status').textContent='正在查天气和地点…'
  $('planner').querySelector('button[type=submit]').disabled=true
  try{
-  const offline=!assistantMode.active()&&journeyAdvice(guide,text)
+  const offline=rainforestAnswer(text,i,state.history)||(!assistantMode.active()&&journeyAdvice(guide,text))
   const weather=offline?null:await getTripWeather(days[i].date,region)
   if(token!==pending[i])return
   const onlyWeather=/天气如何|天气怎么样|天气预报|会下雨吗|气温多少|下不下雨|风大吗|^天气[？?]?$/.test(text)&&!/推荐|行程|规划|安排/.test(text)

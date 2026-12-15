@@ -7,9 +7,9 @@ const source=['places.js','journey-data.js','reviews.js','deck.js','journey.js',
   readFileSync(new URL('../'+file,import.meta.url),'utf8')
 ).join('\n')
 const {regionsToExplore,dayIdeas,optionFor,areaIDs,shownIDs,guideFilters,places,
-       flightPanel,dayLinks,questionsFor,journeyAdvice,venueTag,palette,reviewNotes,deckFor,deckEdits,deckName}=runInNewContext(
-  source+'\n;({regionsToExplore,dayIdeas,optionFor,areaIDs,shownIDs,guideFilters,places,flightPanel,dayLinks,questionsFor,journeyAdvice,venueTag,palette,reviewNotes,deckFor,deckEdits,deckName})',
-  {readStore:(_key,fallback)=>fallback,paperSky:()=>'',icon:()=>'',day:2,wantsRouteProposal:()=>false}
+       flightPanel,dayLinks,tourBanner,questionsFor,journeyAdvice,venueTag,palette,reviewNotes,deckFor,deckEdits,deckName}=runInNewContext(
+  source+'\n;({regionsToExplore,dayIdeas,optionFor,areaIDs,shownIDs,guideFilters,places,flightPanel,dayLinks,tourBanner,questionsFor,journeyAdvice,venueTag,palette,reviewNotes,deckFor,deckEdits,deckName})',
+  {readStore:(_key,fallback)=>fallback,paperSky:()=>'',art:()=>'',icon:()=>'',day:2,wantsRouteProposal:()=>false}
 )
 
 test('Outdated arrival is hidden, Delta and the two returns are on the right dates',()=>{
@@ -21,8 +21,18 @@ test('Outdated arrival is hidden, Delta and the two returns are on the right dat
   assert.match(flightPanel(7),/12:36.*\n?.*13:02/s)
   assert.equal(optionFor(0),undefined)
   assert.equal(optionFor(7),undefined)
-  assert.deepEqual(Array.from(dayIdeas.slice(1,7)),['ocean','culebra','old','vieques','santurce','lagoon'])
-  assert.match(regionsToExplore.rain.intro,/改期待回复/)
+  assert.deepEqual(Array.from(dayIdeas.slice(1,7)),['ocean','rain','old','vieques','santurce','lagoon'])
+  assert.match(regionsToExplore.rain.intro,/12\/16 已订/)
+})
+
+test('The booked waterfall outing has a distinct meetup time and a prior-day reminder',()=>{
+  for(const i of [0,3,4,5,6,7])assert.equal(tourBanner(i),'')
+  assert.match(tourBanner(1),/12\/16 雨林团已订 · 10:15 前集合/)
+  const card=tourBanner(2)
+  for(const text of ['已预订','3 人 · 含接送','10:15 前','SuperMax Condado 入口','10:30–16:30'])
+    assert.ok(card.includes(text),text)
+  assert.deepEqual([...questionsFor(2)],['几点集合','打车定位','需要带什么'])
+  assert.equal(optionFor(2),regionsToExplore.rain)
 })
 
 function contains(shape,{lat,lng}){
@@ -59,13 +69,12 @@ for(const [key,r] of Object.entries(regionsToExplore)){
 }
 
 test('Culebra restaurants and beaches can be explored without a proposed order',()=>{
-  const c=optionFor(2)
-  assert.equal(c,regionsToExplore.culebra)
+  const c=regionsToExplore.culebra
   assert.ok(shownIDs(c,{zone:1,filter:1}).includes(83))
   assert.match(places[83].note,/椰蓉虾/)
   assert.ok(shownIDs(c,{zone:0,filter:2}).includes(32))
   assert.match(venueTag(places[30]),/周三休息/)
-  for(const q of questionsFor(2).slice(0,2)){
+  for(const q of ['推荐哪些区域','怎么去码头']){
     const result=journeyAdvice(c,q)
     assert.ok(result.reply)
     assert.equal(result.routes.length,0)

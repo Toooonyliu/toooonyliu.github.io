@@ -1197,19 +1197,24 @@ input{padding:13px 16px;border-radius:25px;border:1px solid #ccc;width:100%;marg
 .shore-art{background-image:var(--sprite-shore,none);background-size:300% 300%;aspect-ratio:1.5}
 .activity-art{background-image:var(--sprite-activities,none);background-size:300% 300%;aspect-ratio:1.5}
 .region-art{background-image:var(--sprite-journeys,none);background-size:200% 300%;aspect-ratio:1.6}
-dialog:has(.activity-dialog){max-height:93dvh}
+dialog:has(.activity-dialog){max-height:93dvh;overflow-x:hidden}
 dialog:has(.activity-dialog) .sheet-top{position:sticky;top:0;z-index:2;background:white;pointer-events:none}
 dialog:has(.activity-dialog) .close{pointer-events:auto}
 .activity-toolbar{position:sticky;top:0;background:white;z-index:3;height:43px;margin:-47px 43px 11px 0}
-.activity-toolbar #detail-title{font-size:16px;letter-spacing:-.035em;margin:0}
+.activity-toolbar #detail-title{font-size:16px;letter-spacing:-.035em;margin:0;outline:none}
 .activity-toolbar button{height:39px;width:34px;display:grid;place-items:center}
 .activity-toolbar button:first-child .icon,.activity-return .icon{transform:rotate(180deg)}
 .activity-toolbar div{gap:3px;flex:none}
 .activity-toolbar span{font-size:13px;font-variant-numeric:tabular-nums}
 .activity-toolbar .icon,.activity-return .icon{width:17px;height:17px}
-.activity-deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;outline-offset:-2px;align-items:flex-start}
+.activity-deck{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+.activity-deck:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:12px}
 .activity-deck::-webkit-scrollbar{display:none}
-.activity-slide{flex:none;min-width:0;width:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-wrap:anywhere}
+.activity-slide{flex:0 0 100%;min-width:0;width:100%;padding-inline:clamp(6px,2vw,10px);scroll-snap-align:start;scroll-snap-stop:always;overflow-wrap:anywhere}
+/* Keep neighbours visible during a swipe, but size the sheet to the current card. */
+.activity-slide[inert]{height:1px}
+.activity-slide .place-intro>div,.activity-slide .activity-address span{min-width:0}
+.activity-slide .tags>span,.activity-slide .day-links>*{max-width:100%}
 .activity-slide .activity-image{aspect-ratio:2.2}
 .place-intro{margin:16px 0 6px}
 .activity-address{gap:6px;text-align:left;font-size:13px;line-height:1.45;color:#4c4d4f;text-decoration:none;min-height:29px}
@@ -1415,6 +1420,58 @@ dialog:has(.activity-dialog) .close{pointer-events:auto}
  .zone-reason{font-size:11px}
  .deck-row span.activity-image{display:none}
 }
+
+/* The confirmed activity stays visible while the browsed area changes. */
+.rain-update{background:#eaf6ee;color:#226343}
+.tour-banner{grid-column:1/-1;display:grid;grid-template-columns:112px minmax(0,1fr) auto;align-items:center;gap:11px 14px;width:100%;border:1px solid var(--rule);border-radius:19px;padding:13px 15px 0;margin:0 0 16px;text-align:left}
+#journey:has(.tour-banner) .discover{grid-row:3/5}
+.tour-banner .activity-image{aspect-ratio:1.35;border-radius:12px}
+.tour-banner .activity-image i{width:127%}
+.tour-banner>.icon{color:#625e58;width:17px}
+.tour-summary,.tour-meta,.tour-spot{display:flex}
+.tour-summary{flex-direction:column;gap:4px;align-items:flex-start}
+.tour-meta{align-items:center;gap:7px;font-size:12px;color:#625e58}
+.tour-meta b{color:#176142;background:#eaf6ee;border-radius:5px;font-weight:600;padding:3px 6px}
+.tour-summary strong{font-size:19px;letter-spacing:-.035em}
+.tour-hours{font-size:18px;font-weight:650;color:var(--blue);font-variant-numeric:tabular-nums}
+.tour-spot{grid-column:1/-1;align-items:center;gap:5px;border-top:1px dashed var(--rule);padding:11px 0;font-size:14px;line-height:1.45}
+.tour-spot b{white-space:nowrap}
+.tour-spot .icon{width:16px;height:16px;color:var(--blue)}
+.tour-by,.taxi-address small{font-size:13px;color:#645f59;line-height:1.5}
+.tour-times{display:grid;grid-template-columns:repeat(3,1fr);margin:15px 0 20px;padding:14px 0;border-block:1px solid var(--rule)}
+.tour-times div{display:grid;gap:4px;text-align:center;align-items:center;font-size:12px;color:#55514b}
+.tour-times div+div{border-left:1px solid var(--rule)}
+.tour-times b{font-size:18px;letter-spacing:-.03em;color:var(--ink)}
+.tour-times div:first-child b,.tour-inline{color:var(--blue)}
+.tour-inline{text-align:left}
+.sheet .tour-sheet p,.tour-sheet ul{margin:6px 0 10px;line-height:1.65;color:#524f4c;font-size:14px}
+.tour-sheet ul{padding-left:18px}
+.tour-sheet li+li{margin-top:5px}
+.tour-sheet .day-links+h3{margin-top:16px}
+.tour-sheet .day-links{margin-top:7px}
+.taxi-address{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#f5f5f2;border-radius:13px;padding:11px 12px}
+.taxi-address b{display:block;font-size:14px;line-height:1.4;user-select:text;-webkit-user-select:text}
+.taxi-address button{display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:13px;min-height:35px;color:var(--blue)}
+.taxi-address .icon{width:16px;height:16px}
+@media(min-width:851px){
+ .tour-banner{grid-template-columns:124px 1fr minmax(260px,auto) auto;padding:15px 20px 15px 15px}
+ .tour-spot{grid-column:3;grid-row:1;padding:12px 20px;border-top:none;border-left:1px dashed var(--rule)}
+}
+@media(max-width:610px){
+ .tour-banner{grid-template-columns:95px minmax(0,1fr) auto;gap:10px 12px;padding:11px 12px 0;margin-bottom:12px}
+ .tour-summary strong,.tour-hours{font-size:16px}
+ .tour-banner .activity-image{aspect-ratio:1.22}
+ .tour-banner .activity-image i{width:135%}
+ .tour-spot{font-size:13px;padding:9px 0}
+}
+@media(max-width:360px){
+ .tour-banner{grid-template-columns:75px minmax(0,1fr) auto;gap:8px}
+ .tour-banner .activity-image{aspect-ratio:1}
+ .tour-banner .activity-image i{width:165%}
+ .tour-spot,.taxi-address b{font-size:12px}
+ .tour-summary strong{font-size:15px}
+ .tour-times b{font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -1433,7 +1490,9 @@ dialog:has(.activity-dialog) .close{pointer-events:auto}
     <h1>三人行程</h1>
     <h2>12/15 · 抵达圣胡安</h2>
     <p>Delta · 匹兹堡 06:10 → 底特律 07:12，转机 08:30 → 圣胡安 13:54。时间均为当地时间。</p>
-    <p>雨林团改期待回复。抵达后可在 Ocean Park 海边和 Calle Loíza 附近自由逛。</p>
+    <p>抵达后可在 Ocean Park 海边和 Calle Loíza 附近自由逛。</p>
+    <h2>12/16 · El Yunque 瀑布团已订</h2>
+    <p>10:15 前到 SuperMax Condado 入口集合。打车输入 1475 Av. Wilson, San Juan, 00907。10:30–16:30，圣胡安当地时间，含接送。</p>
     <h2>随心选区</h2>
     <p>可选 C 岛海滩与 Dewey 小镇、老圣胡安、V 岛南岸、主岛荧光泻湖、Santurce 或 Condado。乘船前先核对双程票与海况。</p>
     <h2>12/21 · 分组返程</h2>
@@ -1492,7 +1551,7 @@ const places = [
   {"name":"Santaella","address":"219 C. Canals, San Juan, 00907, Puerto Rico","lat":18.450087,"lng":-66.069868,"layer":0,"area":"La Placita","tags":["聚餐","烤章鱼","金枪鱼塔可"],"note":"餐厅面向室内花园，菜单以小盘菜见长。烤章鱼配烟熏红椒粉、小土豆和香肠，迷你金枪鱼塔可则配牛油果酱。","source":"https://www.josesantaella.com/menus/","island":0,"id":7,"guide":true,"art":29,"score":4.5,"count":1881,"review":"https://wanderlog.com/place/details/369823/santaella","placeId":"ChIJXU0w50lvA4wRK09bRkrSAqI"},
   {"id":8,"island":0,"layer":0,"art":8,"lat":18.454,"lng":-65.973,"name":"Kiosko El Boricua","area":"Piñones","note":"Piñones 海岸的炸物摊，特色是蟹肉炸饼和夹章鱼馅的 arepa。人均约 10–20 美元。","tags":["海边小吃","蟹肉炸饼"]},
   {"id":9,"island":0,"layer":0,"art":7,"lat":18.127,"lng":-66.073,"name":"El Rancho Original","area":"Guavate","note":"Guavate 山区「烤猪肉公路」上的餐厅。招牌是带脆皮的烤猪肉（lechón），常搭配鸽豆饭。","tags":["脆皮烤猪","鸽豆饭"]},
-  {"id":10,"island":0,"layer":1,"art":12,"lat":18.302,"lng":-65.785,"name":"El Yunque National Forest","area":"Río Grande","note":"云雀国家森林以热带雨林、山溪和瀑布闻名，溪谷通行受水位影响。图钉仅标示森林区域，雨林团改期和新集合点尚未确认。","source":"https://zh.airbnb.com/experiences/556794","tags":["雨林","改期待回复"],"address":"Sierra de Luquillo, Río Grande, Puerto Rico","approx":true},
+  {"id":10,"island":0,"layer":1,"art":12,"lat":18.302,"lng":-65.785,"name":"El Yunque National Forest","area":"Río Grande","note":"云雀国家森林以热带雨林、山溪和瀑布闻名。12 月 16 日的瀑布团含交通，实际路线随水位调整。此处仅为森林位置参考，集合点在圣胡安的 SuperMax Condado。","source":"https://zh.airbnb.com/experiences/556794","tags":["雨林徒步","瀑布","天然滑道"],"address":"Sierra de Luquillo, Río Grande, Puerto Rico","approx":true},
   {"id":11,"island":0,"layer":1,"art":15,"lat":18.3654071,"lng":-65.6251796,"name":"Laguna Grande","area":"Fajardo","note":"红树林水道通往荧光泻湖，浮游生物受水流扰动时会发出蓝光。图钉标示 Kayak Village 集合区，各团签到点以订单为准。","tags":["荧光海","红树林"],"address":"Kayak Village, PR-987, Las Croabas, Fajardo, PR 00738","source":"https://accesstourspr.com/product/fajardo-bio-bay-night-kayaking-tour"},
   {"id":12,"island":0,"layer":1,"art":15,"lat":17.975,"lng":-67.047,"name":"La Parguera","area":"Lajas","note":"主岛西南岸的渔村，以夜间乘船观赏生物荧光闻名。从圣胡安出发的往返团约需 9 小时，接送范围因团而异。","tags":["荧光海","夜间船游"]},
   {"id":13,"island":0,"layer":1,"art":13,"lat":18.466722,"lng":-66.086675,"name":"Escambrón","area":"San Juan","note":"圣胡安市区的海滩，风浪平缓时近岸礁石间能看到鱼群。游泳和浮潜受海滩旗示及离岸流警报限制。","tags":["近城海滩","浮潜"],"address":"Balneario El Escambrón, San Juan, PR 00901","approx":true},
@@ -1560,9 +1619,9 @@ const places = [
   {"name":"Museo del Mar","area":"Old San Juan","address":"360 C. de San Francisco, San Juan, 00901, Puerto Rico","lat":18.466328,"lng":-66.112819,"layer":6,"tags":["航海馆","船模","购票"],"note":"这座小型航海馆收藏老式航海仪器和精细船模。馆内还陈列着一批印有不同船名的救生圈。","source":"https://wanderlog.com/place/details/124154/museo-del-mar","placeId":"ChIJ2Xw_T8FuA4wRXG5tMaU4MN4","island":0,"id":75,"guide":true,"art":3,"score":4.8,"count":316,"review":"https://wanderlog.com/place/details/124154/museo-del-mar"},
   {"name":"Museo de San Juan","area":"Old San Juan","address":"150 Calle Norzagaray 3er piso, San Juan, 00901, Puerto Rico","lat":18.468023,"lng":-66.11749,"layer":6,"tags":["城市博物馆","老市场"],"note":"老市场改建的城市博物馆，展览讲述圣胡安的历史。周六内院还有农夫市集。","source":"https://sanjuanpuertorico.com/old-san-juan-things-to-do-places-to-visit/","placeId":"ChIJNcsKkMBuA4wRbo3gvM4rNkc","island":0,"id":76,"guide":true,"art":22,"score":4.6,"count":443,"review":"https://wanderlog.com/place/details/21444/museo-de-san-juan"},
   {"name":"Cementerio Santa María Magdalena de Pazzis","area":"Old San Juan","address":"FV9J+R4R, Cemetery St, San Juan, 00901, Puerto Rico","lat":18.469611,"lng":-66.119724,"layer":6,"tags":["滨海墓园","远眺"],"note":"滨海墓园坐落在城墙与大西洋之间。从 El Morro 草坪边缘能俯瞰成片的白色墓碑和红顶小堂。","source":"https://sanjuanpuertorico.com/santa-maria-magdalena-de-pazzis-cemetery/","placeId":"ChIJNQHkq79uA4wR9MMNmmlPxLY","island":0,"id":77,"guide":true,"art":23,"score":4.7,"count":259,"review":"https://wanderlog.com/place/details/537/cementerio-santa-maría-magdalena-de-pazzis"},
-  {"id":78,"name":"DoubleTree by Hilton San Juan","address":"105 Avenida José de Diego, San Juan, PR 00911","island":0,"lat":18.4512618,"lng":-66.0646577,"layer":4,"art":0,"area":"Santurce","note":"这家酒店位于 Santurce 的 José de Diego 大道，曾列为原雨林团的参考上车点。改期仍待回复，新集合点尚未确认。","source":"https://zh.airbnb.com/experiences/556794","tags":["酒店","旧集合参考"]},
+  {"id":78,"name":"DoubleTree by Hilton San Juan","address":"105 Avenida José de Diego, San Juan, PR 00911","island":0,"lat":18.4512618,"lng":-66.0646577,"layer":4,"art":0,"area":"Santurce","note":"José de Diego 大道上的酒店，与 SuperMax 隔街相望。雨林团的等候地点在超市入口，酒店是附近的地标。","source":"https://wanderlog.com/place/details/734816/doubletree-by-hilton-hotel-san-juan","tags":["酒店","集合点附近"]},
   {"name":"Los Pinos Café Calle Loíza","address":"2054 C. Loíza, San Juan, PR 00911","lat":18.4499472,"lng":-66.0520833,"phone":"+17876998554","area":"Calle Loíza","layer":0,"tags":["24 小时","大蕉泥","三明治"],"note":"洛伊萨街 2054 号的分店全天营业。菜单从便于外带的三明治到炸猪肉配蒜香大蕉泥都有，深夜热食供应可能变化。","source":"https://los-pinos-cafe-calle-loiza.placejoys.com/menu","source2":"https://www.openstreetmap.org/node/12840356001","hours":"每天 24 小时","id":79,"island":0,"guide":true,"art":27,"late":true},
-  {"name":"SuperMax De Diego","address":"114 Av. José de Diego, San Juan, PR 00911","lat":18.4514241,"lng":-66.0649228,"phone":"+17877231611","area":"De Diego","layer":3,"tags":["24 小时超市","即食餐","水"],"note":"De Diego 大道上的 24 小时超市，出售冷藏即食餐、水果和饮用水。深夜热食柜是否营业尚未确认。","source":"https://www.openstreetmap.org/node/5020685837","source2":"https://www.supermaxonline.com/servicios.html","hours":"每天 24 小时","id":80,"island":0,"guide":true,"art":32,"late":true},
+  {"name":"SuperMax Condado","address":"114 Av. José de Diego, San Juan, PR 00907","lat":18.451633,"lng":-66.064893,"phone":"+17877231611","area":"Condado","layer":3,"tags":["24 小时超市","雨林团集合点","即食餐"],"note":"DoubleTree 旁的 24 小时超市，出售冷藏即食餐、水果和饮用水。12 月 16 日雨林团在超市入口集合，打车定位为 1475 Av. Wilson。","source":"https://www.openstreetmap.org/node/5020685837","source2":"https://www.supermaxonline.com/servicios.html","hours":"每天 24 小时","id":80,"island":0,"guide":true,"art":32,"late":true},
   {"name":"Degetau Sea Food Restaurant","lat":18.44782,"lng":-66.052499,"area":"Calle Degetau","address":"224 C. Degetau, San Juan, 00911, Puerto Rico","layer":0,"tags":["海鲜","炸红鲷鱼","深夜营业"],"note":"这家街区海鲜馆供应炸红鲷鱼（chillo）。第三方资料列周一营业至次日 02:00，厨房可能提前停止接单。","source":"https://wanderlog.com/place/details/2084338/degetau-sea-food-restaurant","phone":"+19392040437","id":81,"island":0,"guide":true,"art":6,"late":true},
   {"name":"Walmart San Juan Supercenter","address":"701 Avenida Roberto H. Todd, San Juan, PR 00907","area":"Santurce","island":0,"lat":18.447722,"lng":-66.076049,"layer":3,"art":32,"tags":["水鞋","06:00 开门"],"phone":"+17876415600","source":"https://www.walmart.com/store/5803-san-juan-pr/shoe-store","note":"圣胡安 5803 号店每日 06:00 开始营业。鞋部目录列有男女水鞋，包脚防滑款的尺码与门店库存尚未确认。","id":82},
   {"name":"Mamacita’s Restaurant & Bar","address":"64 Cll Castelar, Culebra, PR 00775","area":"Dewey","island":2,"lat":18.302082,"lng":-65.300236,"layer":0,"art":6,"tags":["椰蓉虾","海鲜木薯泥","水边"],"phone":"+17877420090","source":"https://www.eatatmamacitas.com/menu","placeId":"ChIJVXK_f9jpBIwRDdO57wNh5Ps","note":"Dewey 彩桥边的餐厅，距码头步行约 5–10 分钟。特色菜有椰蓉虾、海鲜木薯泥和整尾炸红鲷鱼，官网列每日 13:00 开始营业。","id":83},
@@ -2103,6 +2162,56 @@ function wantsRouteProposal(text = '') {
   if (/(别|不必|不用|不要|不想|不需要).{0,6}(规划|安排|路线|行程|加|删|换|动|修改|更改)/.test(q)) return false
   return /规划|排(一条|个|条|一下|出|列)|生成路线|推荐.{0,4}(路线|行程|线路)|设计.{0,5}(路线|行程)|安排.{0,5}(路线|行程)|帮.{0,4}安排|串起来|连成|加(个|入|到|一|上|些|家|点|餐厅|酒吧|咖啡)|放到地图|去掉|拿掉|删除|删掉|去除|移除|换(一家|个|成|掉|一站)|只留|倒序|调整路线|精简|少走|缩短|轻松点|^(路线|路线建议|线路)$|plan(a|the)?(route|trip)|addto(my)?(route|map)/.test(q)
 }
+// The listed experience time and the meeting deadline are distinct.
+const rainforestSchedule='12 月 16 日的 El Yunque 雨林瀑布团已订，3 人，圣胡安当地时间 10:30–16:30。向导 Alejandro，含交通。'
+const rainforestMeeting='10:15 前到 SuperMax Condado 入口集合（114 Av. José de Diego，DoubleTree 旁）。打车定位 1475 Av. Wilson, San Juan 00907。按向导最新通知为准。'
+const rainforestGear='穿包头防滑鞋，不能穿洞洞鞋、拖鞋或凉鞋。泳衣穿在里面，小背包装毛巾、干衣、水和零食，不带行李箱。'
+const rainforestLunch='10:30 场通常在徒步后自费午餐，可带水和零食。'
+const islandAlternative='16 日 10:30–16:30 已订雨林团，离岛日游建议另选一天。'
+const tourWords=/雨林|云雀|瀑布团|el\s*yunque|rainforest|alejandro/i
+const islandWords=/[cv]\s*岛|维岛|库莱布拉|库雷布拉|别克斯|vieques|culebra|离岛|跳岛|岛游|渡轮|码头|船票/i
+function onTourDate(text,day){
+  const date=text.match(/(1[4-9]|2[01])[号日]|12[月/](1[4-9]|2[01])/)
+  if(/十六[日号]/.test(text))return true
+  if(date)return (date[1]||date[2])==='16'
+  if(day===1&&/明天|明早|明上午|tomorrow/i.test(text))return true
+  return day===2
+}
+// Exact booking questions can be answered before fetching weather or calling the optional service.
+function rainforestAnswer(text,day,history=[]){
+  const q=text.toLowerCase().replace(/\s/g,'')
+  const explicit=tourWords.test(q)
+  const tourDate=onTourDate(q,day)
+  const lastTour=history.slice(-2).some(h=>tourWords.test(h.content))
+  const info=reply=>({reply,routes:[]})
+  if(islandWords.test(q)){
+    if((tourDate||explicit)&&/同一?天|来得及|赶得上|能不能去[cv]岛|可以去[cv]岛|还能去|一起去|冲突|同时|顺便|都去/.test(q))return info(islandAlternative)
+    return null
+  }
+  if(/买.*鞋|哪.*卖|晚饭|晚餐|酒吧|早饭|早餐|天气|气温|会下雨|下雨吗|结束后.*吃/.test(q))return null
+  if(!explicit&&/航班|航线|机票|飞机|机场|飞往|登机|起飞|落地|转机|几点飞|去程|回国|回家|回匹兹堡|飞回|圣胡安|匹兹堡|达美|delta|sju|david|tony|bobby|浮潜|海牛|夜划|夜游|荧光|开门|开到|关门|打烊|营业|订位|老城|咖啡|餐厅|海滩|美术馆|博物馆|购物|lospinos|kasalta|walmart/.test(q))return null
+  const meetup=/集合|上车|接送|接人|来接|接我|上门|酒店接|民宿接|住处接|签到|在哪见|从哪出发|wheretomeet|pickup|doubletree/.test(q)
+  const booking=/改期|重约|重新约|向导|导游|主持|团名|订单|订了.*团|报了.*团|场次|reschedule/.test(q)
+  const timing=/几点|几时|什么时间|什么时候|多久|多长|时间|哪天|出发|返程|回程|回来|结束|开团|开始/.test(q)
+  const ride=/打车|uber|出租车|叫车|定位|地址|怎么去|怎么走|从哪走/.test(q)
+  const gear=/带什么|带啥|准备什么|穿什么|穿啥|装备|穿.*鞋|洞洞鞋|拖鞋|凉鞋|防滑鞋|毛巾|行李箱|泳衣|背包/.test(q)
+  const meal=/午饭|午餐|包餐|中饭|中午吃|包饭/.test(q)
+  const dayPlan=tourDate&&/安排|行程|计划|去哪|怎么玩|玩什么|干嘛|做什么|活动|明天呢|明天的团|今天路线|明天路线/.test(q)&&
+    !/海边|沙滩|商店|小店|吃|逛|晚上|傍晚|推荐|换|删|移除|去掉|加入/.test(q)
+  if(!explicit&&!dayPlan&&!(tourDate||lastTour||day===1&&(meetup||booking)))return null
+  if(!explicit&&!meetup&&!timing&&!booking&&!gear&&!dayPlan&&!meal&&!(ride&&/定位|uber|打车|出租车/.test(q)))return null
+  if(explicit&&/下雨|水位|天气恶劣|暴雨/.test(q))return info('雨林团目前已订，实际停靠点和是否下水要看当日天气与水位。若有强降雨，请先看 Alejandro 在 Airbnb 发的最新通知。')
+  if(/返程|回程|回来|几点回|回到|结束|返回/.test(q)&&!meetup)return info(rainforestSchedule+'16:30 是计划结束时间，回到民宿的时间取决于下车点和路况。')
+  if(meetup||ride||/出发|几点走|几点到|提前/.test(q)){
+    const pickup=/接|酒店|民宿|住处/.test(q)?'含集合点往返交通，不到酒店或民宿接人。':''
+    return info('12 月 16 日雨林团 10:30 开始，16:30 预计结束。'+rainforestMeeting+pickup+(gear?rainforestGear:''))
+  }
+  if(gear||meal)return info((gear?rainforestGear:'')+(meal?rainforestLunch:''))
+  if(/团名|叫什么|哪个团|哪一个团|什么团/.test(q))return info(rainforestSchedule+"Airbnb 上的名称是 Explore El Yunque's waterfalls with transportation。")
+  if(/取消|退款|退团/.test(q))return info(rainforestSchedule+'取消或退款请查看 Airbnb 订单条款，这里不会更改预订。')
+  if(!timing&&!booking&&wantsRouteProposal(q))return null
+  return info(rainforestSchedule+'10:15 前到 SuperMax Condado 入口集合。')
+}
 function localPlan({text = '', day = 0, weather = {}, history = [], current = [], places = [], saved = []}) {
   day = Number(day)
   const requested = day!==0 && wantsRouteProposal(text)
@@ -2118,15 +2227,9 @@ function localPlan({text = '', day = 0, weather = {}, history = [], current = []
   const landed = test(/去程|抵达|落地|到达|下飞机|飞往圣胡安|飞到圣胡安|才到|第一晚|接机|达美|delta|dl3857|dl1913|底特律|dtw/)
   const departing = test(/返程|回程航班|回程飞机|回国|回家|飞回|回匹兹堡|回圣地亚哥|离开圣胡安|aa3059|aa1740|aa419|aa5017|12[月/]21|21[号日]/)
   const arrivalDay = !departing && (landed || day===0 || day===1 || test(/15[号日]/))
-  const forest = test(/雨林|elyunque|rainforest/)
-  const reschedule = test(/改期|重约|重新约|换时间|换日期|向导.*(回复|回应)|reschedule/)
-  const meetup = test(/集合|上车/) && (day===1 || recent.slice(0,2).some(t=>/雨林|elyunque/.test(t))) && !test(/浮潜|夜游|海牛|荧光|[cv]岛|码头/)
-  const pendingTour = '雨林团改期还在等向导回复，新日期、时间和集合点都未确认。'
-  if (meetup || (forest && test(/改期|集合|几点|哪天|时间|出发|上车|确认|预[定订]|报名|回复|回应|带什么|还去|能去|能赶|赶得上|原来|取消|场次|订单|导游/)) ||
-      (reschedule && !test(/航班|机票|飞机|浮潜|夜游|船票/))) {
-    const advice = test(/穿|鞋|带什么/)?'成行后可以带包脚防滑鞋、泳衣和干衣，鞋款先问向导。':'15 日预计 13:54 才抵达圣胡安，赶不上原来的上午场。'
-    return answer(pendingTour + advice)
-  }
+  const booked=rainforestAnswer(text,day,history)
+  if(booked)return booked
+  const forest = tourWords.test(q)
   const late = test(/宵夜|夜宵|半夜|午夜|夜里|深夜|凌晨|晚到|很晚|这么晚|23[:：点时]|晚上十[一二]点|晚上1[12][:：点时]|24小时|通宵|夜间/)
   const venues = [
     {id:79,match:/lospinos|松树|第一[个家间种项]|第1|^1$|^第一$|前者/,title:'Los Pinos Café',detail:'Calle Loíza 上的 Los Pinos Café 距住处约 700 米，24 小时营业，能点三明治和波多黎各家常菜。'},
@@ -2182,7 +2285,7 @@ function localPlan({text = '', day = 0, weather = {}, history = [], current = []
   }
   if(test(/买.*鞋|涉水鞋|防滑鞋|溯溪鞋|水鞋/) && !test(/带什么/)) {
     const options=[82].filter(available).map(id=>({title:places.find(p=>p.id===id).name,ids:[id]}))
-    return suggest('Calle Loíza 的 Humberto Vidal 可能已停业。Walmart San Juan 的鞋部目录有水鞋。先确认雨林团改期和向导要求，再电话查包脚防滑鞋的尺码、库存。',options)
+    return suggest('Calle Loíza 的 Humberto Vidal 可能已停业。Walmart San Juan 的鞋部目录有水鞋。先向 Alejandro 确认鞋款要求，再电话查包脚防滑鞋的尺码、库存。',options)
   }
   if (airportRide && !departing && (arrivalDay || test(/从机场|从sju|落地|下飞机|取行李/))) return answer(afterBags)
   const numbers = test(/航班号|班次号|哪一?班|编号|航班代码|flightnumber|aa3059|aa1740|aa419|aa5017|dl3857|dl1913/)
@@ -2292,15 +2395,16 @@ function localPlan({text = '', day = 0, weather = {}, history = [], current = []
   }
   function done(reply) {
     if(requested && !routes.length) return clarify()
-    return suggest(reply,routes)
+    const islandPlan=routes.some(r=>r.ids.some(id=>all.get(id)?.island))
+    return suggest((islandPlan&&onTourDate(q,day)?islandAlternative:'')+reply,routes)
   }
   const travel = forest || test(/夜划|夜游|收藏|海牛|潟湖|泻湖|condado|[cv]岛|维岛|别克斯|vieques|culebra|荧光海|库莱布拉|离岛|岛游|跳岛|环岛|自驾|海边|海滩|沙滩|浮潜|看海|日落|雨林|elyunque|集合|出发时间|几点|带什么|上车|下雨|雨天|室内|躲雨/)
   if(!named.length && !planning && !food && !edit && !noBar && !bar && !dinner && !coffee && !shop && !museum && !travel && !area && !wet) return clarify()
   if (test(/换钱|汇率|签证|护照|股票|编程|写代码|写诗/)) return clarify()
-  if (forest && !edit) {
-    if (!requested) return answer(pendingTour+'想先看景点，可以了解 El Yunque 的瀑布与步道，出发前查道路和天气。')
-    add('雨林备选',[50,51])
-    return done(pendingTour+'以下仅供看地点，先确认公园开放与往返交通。')
+  if (forest && !edit && !food && !bar && !coffee && !islandWords.test(q) && !test(/天气|气温|会下雨/)) {
+    if (!requested) return answer(rainforestSchedule)
+    add('雨林集合点',[80])
+    return done(rainforestSchedule+rainforestMeeting)
   }
   // Follow-up edits preserve the chosen stops and replace only the requested part.
   const remove = test(/去掉|拿掉|删除|删掉|不要|不去|不想去|取消|去除|移除|减掉/)
@@ -2479,13 +2583,17 @@ function localPlan({text = '', day = 0, weather = {}, history = [], current = []
     const names=base.map(id=>all.get(id).name.split(' | ')[0])
     return answer('你已选了'+names.join('、')+'。可在地图上继续挑地点，顺序由你决定。')
   }
+  if(onTourDate(q,day)){
+    add('雨林集合点',[80])
+    return done(rainforestSchedule+rainforestMeeting)
+  }
   add('海边街区',[18,61,64])
-  if(day===1) return done('上午在途，预计 13:54 抵达圣胡安。下午可到 Ocean Park 休息或在 Calle Loíza 吃海鲜。'+pendingTour)
+  if(day===1) return done('上午在途，预计 13:54 抵达圣胡安。下午可到 Ocean Park 休息或在 Calle Loíza 吃海鲜。'+rainforestSchedule)
   add('老城街巷',[55,19,15])
   return done('想看彩色街巷和古堡可选老圣胡安，想轻松散步可选 Ocean Park。打开感兴趣的图钉，自己挑去处。')
 }
 
-if(typeof module!=='undefined' && module.exports)module.exports={localPlan,wantsRouteProposal}
+if(typeof module!=='undefined' && module.exports)module.exports={localPlan,wantsRouteProposal,rainforestAnswer,rainforestSchedule,rainforestMeeting,rainforestGear,rainforestLunch}
 </script>
 <script data-file="voice.js">
 // Only a tap on the microphone starts the browser's recognition service.
@@ -3187,7 +3295,7 @@ function reviewPlan(){
 </script>
 <script data-file="journey-data.js">
 'use strict'
-// Optional references. No boat, tour or restaurant is assigned a departure time.
+// Confirmed bookings are separate from the optional places and ferry links.
 const dayLinks={
  cTickets:['C 岛船票','https://www.puertoricoferry.com/en/buy-tickets/ceiba-culebra/'],
  vTickets:['V 岛船票','https://www.puertoricoferry.com/en/buy-tickets/ceiba-vieques/'],
@@ -3209,7 +3317,7 @@ const dayLinks={
 
 // Each zone is an approximate area to explore. The places are a set, not a route.
 // Vertices use [latitude, longitude]. The colored outlines are not official boundaries.
-const dayIdeas=[null,'ocean','culebra','old','vieques','santurce','lagoon',null]
+const dayIdeas=[null,'ocean','rain','old','vieques','santurce','lagoon',null]
 const palette=['#008877','#d45e20','#8053be']
 const regionsToExplore={
  ocean:{
@@ -3289,7 +3397,7 @@ const regionsToExplore={
    overview:'海鲜街、夜划点与渡轮港分处三镇',
    title:'主岛东岸',area:'Fajardo',art:'kayak',intro:'荧光泻湖、海鲜和渡轮',
    tip:'想留在主岛看荧光海，可以在 Fajardo 参加 Laguna Grande 的夜划。白天的选择有 Luquillo 海鲜和雨林周边。',
-   more:'从圣胡安开车到 Las Croabas 预留约 90 分钟，也可问向导能否接送。夜划穿过红树林，月光会影响亮度。雨林团仍在等改期回复。',
+   more:'从圣胡安开车到 Las Croabas 预留约 90 分钟，也可问向导能否接送。夜划穿过红树林，月光会影响亮度。',
    links:['kayak','service'],
    zones:[
     {name:'Luquillo',feature:'海滨小吃与海鲜',mode:'摊位间步行',
@@ -3343,13 +3451,13 @@ const regionsToExplore={
  },
  rain:{
    overview:'按林区和公路沿线观景点分区',
-   title:'云雀雨林',area:'El Yunque',art:'rain',intro:'改期待回复 · 尚未确定日期',
-   tip:'雨林团在等改期回复。瀑布和瞭望塔是区域参考，是否经过要看向导安排和水位。',
-   more:'拿到新的集合信息后再安排交通。市区 Walmart 的鞋部列有水鞋，包脚防滑款需另查尺码和库存。',
+   title:'云雀雨林',area:'El Yunque',art:'rain',intro:'12/16 已订 · 瀑布徒步与天然滑道',
+   tip:'这里标的是森林和周边景点。团内路线由向导按水位和天气决定，未确认会停靠 La Coca 瀑布或 Yokahú 塔。',
+   more:'向导要求穿包头防滑鞋，鞋子会沾湿和泥。市区 Walmart 有水鞋，款式、尺码和库存需先确认。',
    extra:[82],
    zones:[
-    {name:'森林腹地',feature:'热带雨林与溪流',mode:'接送待定',
-     why:'图钉仅标示森林腹地，实际活动范围随水位和步道开放情况变化。雨林团改期和集合点待确认。',
+    {name:'森林腹地',feature:'热带雨林与溪流',mode:'含团车接送',
+     why:'图钉仅标示森林腹地，实际活动范围随水位和步道开放情况变化。12 月 16 日的团在圣胡安市区集合。',
      ids:[10],shape:[[18.308,-65.794],[18.31,-65.781],[18.295,-65.777],[18.292,-65.791]]},
     {name:'瀑布和塔',feature:'公路沿线观景点',mode:'乘车分站',
      why:'La Coca 瀑布与 Yokahú 塔同在 PR-191 沿线。山路弯多，步行条件有限，跟团是否停靠尚未确定。',
@@ -3611,7 +3719,8 @@ function thumbnail(key){
 }
 
 // Browsing a region never writes to the editable routes.
-const regionPrefs=readStore('pr-areas-v1',{})
+// Older versions saved the Culebra default even when the user only changed another day.
+const regionPrefs=readStore('pr-areas-v2',null)??{...readStore('pr-areas-v1',{}),2:'rain'}
 const guideViews=dayIdeas.map((fallback,i)=>({
  key:fallback&&Object.hasOwn(regionsToExplore,regionPrefs?.[i])?regionPrefs[i]:fallback,
  dayIndex:i,zone:-1,filter:0,focus:null
@@ -3652,7 +3761,7 @@ function chooseRegion(key){
  clearAreaView(guideViews[day])
  dialog.close()
  Object.assign(guideViews[day],{key,zone:-1,filter:0,focus:null})
- saveStore('pr-areas-v1',guideViews.map(v=>v.key))
+ saveStore('pr-areas-v2',guideViews.map(v=>v.key))
  $('scene').innerHTML=scene()
  updateJourney()
 }
@@ -3682,13 +3791,62 @@ function updateJourney(preserve=false){
    $('planner').elements.request.placeholder='比如，'+qs[0]+'？'
  }
 }
-function rainNotice(){
- modal(`<h2 id="detail-title">雨林团 · 改期待回复</h2>
- <p>15 日下午才落地，赶不上原场次。新日期、时间和集合点都还没确认，暂时不用赶去集合。</p>
- <p>等向导回复后再确认鞋款、接送和水位。下方有 Walmart 鞋部的地址和电话，库存需另行确认。</p>
- ${planChips([[82,'Walmart']])}
- <div class="sheet-actions"><button class="action primary" onclick="chooseRegion('rain')">看看雨林区域 ${icon('next')}</button></div>`)
+// Only public map links and the public listing belong on this page.
+const tourTaxi='1475 Av. Wilson, San Juan, 00907'
+function tourBanner(i){
+ if(i===1)return `<button class="rain-update" onclick="rainNotice()">${art(12)}12/16 雨林团已订 · 10:15 前集合 ${icon('next')}</button>`
+ if(i!==2)return ''
+ return `<button class="tour-banner" aria-haspopup="dialog" onclick="rainNotice()">
+   ${thumbnail('rain')}
+   <span class="tour-summary">
+     <span class="tour-meta"><b>已预订</b>3 人 · 含接送</span>
+     <strong>El Yunque 瀑布团</strong>
+     <span class="tour-hours">10:30–16:30</span>
+   </span>
+   ${icon('next')}
+   <span class="tour-spot">${icon('map')}<b>10:15 前</b> SuperMax Condado 入口集合</span>
+ </button>`
 }
+function rainNotice(){
+ const spot=places[80]
+ modal(`<section class="tour-sheet">
+  <h2 id="detail-title">El Yunque 瀑布团</h2>
+  <div class="tour-by">12 月 16 日 周三 · Alejandro · 3 人 · 含接送</div>
+  <div class="tour-times"><div><b>10:15 前</b>到达集合点</div><div><b>10:30</b>活动开始</div><div><b>16:30</b>预计结束</div></div>
+  <h3>SuperMax Condado 入口</h3>
+  <p>超市在 114 Av. José de Diego，DoubleTree 酒店旁。请在超市入口等车，留意向导消息。</p>
+  <div class="taxi-address"><span><small>Uber / 出租车定位</small><b>${tourTaxi}</b></span>
+    <button type="button" onclick="copyTourTaxi(this)" aria-label="复制打车地址">${icon('copy')}复制</button>
+  </div>
+  <div class="day-links">
+   <button onclick="locate(${spot.id})">${icon('map')}站内定位</button>
+   <a href="https://www.google.com/maps/search/?api=1&amp;query=18.4516696%2C-66.0649015" ${external}>Google Maps ↗</a>
+   <a href="https://maps.apple.com/?ll=18.451633,-66.064893&amp;q=SuperMax%20Condado" ${external}>Apple 地图 ↗</a>
+  </div>
+  <h3>出发准备</h3>
+  <ul>
+    <li>泳衣穿在里面，穿包头防滑鞋。向导不接受洞洞鞋、凉鞋或拖鞋。</li>
+    <li>小背包装毛巾、干衣、水和零食，团车放不下行李箱。</li>
+    <li>这场通常在徒步后停靠餐馆，午餐自费。</li>
+  </ul>
+  <div class="day-links"><a href="${esc(places[10].source)}" ${external}>Airbnb 体验 ↗</a><a href="https://www.airbnb.com/trips" ${external}>我的订单 ↗</a>
+    <button onclick="details(82)">水鞋店地址 ${icon('next')}</button></div>
+ </section>`)
+}
+async function copyTourTaxi(button){
+ try{
+   await navigator.clipboard.writeText(tourTaxi)
+   button.textContent='已复制'
+ }catch{
+   const range=document.createRange()
+   range.selectNodeContents(button.parentElement.querySelector('b'))
+   const selection=window.getSelection()
+   selection.removeAllRanges()
+   selection.addRange(range)
+   button.textContent='长按复制'
+ }
+}
+
 function journeyCard(){
  const r=optionFor()
  if(!r)return ''
@@ -3699,7 +3857,7 @@ function journeyCard(){
  const routeCount=stops().length,hiddenCount=deckFor(r,v).hidden.size
  const extras=[...(r.extra||[]).map(id=>[id,shortTitle(places[id])]),...(r.links||[])]
  return `<section id="journey" aria-label="12 月 ${14+day} 日自由选点">
-   ${day===1?`<button class="rain-update" onclick="rainNotice()">${art(12)}雨林团 · 改期待回复 ${icon('next')}</button>`:''}
+   ${tourBanner(day)}
    <div class="journey-heading">
     <h1><button onclick="zonesMenu()" class="switch-region" aria-haspopup="dialog" aria-label="切换区域，当前${r.title}">${r.title}<small>${r.area}</small><span>换区${icon('next')}</span></button></h1>
     <button class="view-plan" onclick="showMyPlan()">${icon('map')}我的路线 <b>${routeCount}</b></button>
@@ -3788,7 +3946,7 @@ function openVenue(id){
  if(k<0)return details(id)
  modal(`<section class="activity-dialog">
    <div class="activity-toolbar">
-    <h2 id="detail-title">12/${day+14} · ${j.title}</h2>
+    <h2 id="detail-title" tabindex="-1">12/${day+14} · ${j.title}</h2>
     <div><button aria-label="上一个地点">${icon('next')}</button><span aria-live="polite"></span><button aria-label="下一个地点">${icon('next')}</button></div>
    </div>
    <div class="activity-deck" role="region" aria-label="地点详情" aria-roledescription="轮播" tabindex="0">
@@ -3822,12 +3980,14 @@ function openVenue(id){
  deck.addEventListener('scroll',sync,{passive:true})
  deck.scrollLeft=deck.clientWidth*k
  sync()
- deck.focus({preventScroll:true})
+ // Announce the sheet title without putting a focus ring over the artwork on mobile.
+ bar.querySelector('h2').focus({preventScroll:true})
 }
 
 function questionsFor(i){
- if(i===1)return ['几点到圣胡安','雨林改期了吗','附近吃什么']
+ if(i===1)return ['几点到圣胡安','明天几点集合','附近吃什么']
  const key=guideViews[i].key
+ if(i===2&&key==='rain')return ['几点集合','打车定位','需要带什么']
  return ['推荐哪些区域',key==='culebra'||key==='vieques'?'怎么去码头':'附近有什么吃的','天气怎么样']
 }
 function journeyAdvice(r,text){
@@ -4042,8 +4202,8 @@ function paintVenues(map,region,view,spots,bounds){
 'use strict'
 // Site-local planner, date-aware, uses the same data as the editorial guide.
 const days=Array.from({length:8},(_,i)=>({
-  date:'2026-12-'+(14+i), area:['Puerto Rico','Ocean Park','Culebra','Viejo San Juan','Vieques','Santurce','Condado','Puerto Rico'][i],
-  quote:['¡Bienvenidos!','先去海边？','想去哪片海？','要不要喝咖啡？','要去看海吗？','晚上一起吃？','找找海牛！','一路顺风！'][i]
+  date:'2026-12-'+(14+i), area:['Puerto Rico','Ocean Park','El Yunque','Viejo San Juan','Vieques','Santurce','Condado','Puerto Rico'][i],
+  quote:['¡Bienvenidos!','先去海边？','带防滑鞋！','要不要喝咖啡？','要去看海吗？','晚上一起吃？','找找海牛！','一路顺风！'][i]
 }))
 function tripDay(){
   const requested=new URLSearchParams(location.search).get('day')
@@ -4066,6 +4226,7 @@ function regionFrom(text,i){
  if(/库莱布拉|库雷布拉|c\s*岛|culebra/i.test(text))return 'culebra'
  if(/雨林|yunque/i.test(text))return 'rain'
  if(/市区|圣胡安|主岛|老城|住处|loiza|ocean park|潟湖/i.test(text))return 'juan'
+ if(i===2&&optionFor(i)===regionsToExplore.rain&&/天气|气温|下雨|风大/.test(text))return 'rain'
  return choiceRegion[i]
 }
 function messages(){
@@ -4130,7 +4291,7 @@ async function planLocal(input){
  $('planning-status').textContent='正在查天气和地点…'
  $('planner').querySelector('button[type=submit]').disabled=true
  try{
-  const offline=!assistantMode.active()&&journeyAdvice(guide,text)
+  const offline=rainforestAnswer(text,i,state.history)||(!assistantMode.active()&&journeyAdvice(guide,text))
   const weather=offline?null:await getTripWeather(days[i].date,region)
   if(token!==pending[i])return
   const onlyWeather=/天气如何|天气怎么样|天气预报|会下雨吗|气温多少|下不下雨|风大吗|^天气[？?]?$/.test(text)&&!/推荐|行程|规划|安排/.test(text)
@@ -4456,7 +4617,7 @@ function openPins(items){
  modal(`<h2 id="detail-title">附近的 ${items.length} 个地点</h2>${rows(items)}`)
 }
 $('privacy').onclick=()=>modal(`<h2 id="detail-title">出行贴士</h2>
-<h3>雨林团 · 改期待回复</h3><p>15 日 13:54 抵达圣胡安，赶不上原场次。新日期、时间和集合点还没确认，请等向导回复。</p>
+<h3>12/16 · 雨林瀑布团已订</h3><p>10:15 前到 SuperMax Condado 入口集合，10:30–16:30，含接送。<button class="tour-inline" onclick="rainNotice()">集合导航与装备清单 ↗</button></p>
 <h3>离岛 · 待选</h3><p>先查 <a ${external} href="https://www.viequesairlink.com/">SIG 航班</a> 或 <a ${external} href="https://www.puertoricoferry.com/">Ceiba 船票</a>。主岛租车不能直接带上渡轮，需在岛上订车。V 岛夜游先确认晚船和回城接送。</p>
 <h3>晚上</h3><p>多人聚餐先问大桌。La Placita 附近步行换店，喝酒后叫车回去。</p>
 <div class="sheet-actions"><a class="action" ${external} href="https://www.weather.gov/sju/">天气 ↗</a><a class="action" ${external} href="https://www.weather.gov/beach/sju">海况 ↗</a></div>`)

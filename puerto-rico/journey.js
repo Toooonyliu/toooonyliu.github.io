@@ -21,7 +21,8 @@ function thumbnail(key){
 }
 
 // Browsing a region never writes to the editable routes.
-const regionPrefs=readStore('pr-areas-v1',{})
+// Older versions saved the Culebra default even when the user only changed another day.
+const regionPrefs=readStore('pr-areas-v2',null)??{...readStore('pr-areas-v1',{}),2:'rain'}
 const guideViews=dayIdeas.map((fallback,i)=>({
  key:fallback&&Object.hasOwn(regionsToExplore,regionPrefs?.[i])?regionPrefs[i]:fallback,
  dayIndex:i,zone:-1,filter:0,focus:null
@@ -62,7 +63,7 @@ function chooseRegion(key){
  clearAreaView(guideViews[day])
  dialog.close()
  Object.assign(guideViews[day],{key,zone:-1,filter:0,focus:null})
- saveStore('pr-areas-v1',guideViews.map(v=>v.key))
+ saveStore('pr-areas-v2',guideViews.map(v=>v.key))
  $('scene').innerHTML=scene()
  updateJourney()
 }
@@ -92,13 +93,62 @@ function updateJourney(preserve=false){
    $('planner').elements.request.placeholder='比如，'+qs[0]+'？'
  }
 }
-function rainNotice(){
- modal(`<h2 id="detail-title">雨林团 · 改期待回复</h2>
- <p>15 日下午才落地，赶不上原场次。新日期、时间和集合点都还没确认，暂时不用赶去集合。</p>
- <p>等向导回复后再确认鞋款、接送和水位。下方有 Walmart 鞋部的地址和电话，库存需另行确认。</p>
- ${planChips([[82,'Walmart']])}
- <div class="sheet-actions"><button class="action primary" onclick="chooseRegion('rain')">看看雨林区域 ${icon('next')}</button></div>`)
+// Only public map links and the public listing belong on this page.
+const tourTaxi='1475 Av. Wilson, San Juan, 00907'
+function tourBanner(i){
+ if(i===1)return `<button class="rain-update" onclick="rainNotice()">${art(12)}12/16 雨林团已订 · 10:15 前集合 ${icon('next')}</button>`
+ if(i!==2)return ''
+ return `<button class="tour-banner" aria-haspopup="dialog" onclick="rainNotice()">
+   ${thumbnail('rain')}
+   <span class="tour-summary">
+     <span class="tour-meta"><b>已预订</b>3 人 · 含接送</span>
+     <strong>El Yunque 瀑布团</strong>
+     <span class="tour-hours">10:30–16:30</span>
+   </span>
+   ${icon('next')}
+   <span class="tour-spot">${icon('map')}<b>10:15 前</b> SuperMax Condado 入口集合</span>
+ </button>`
 }
+function rainNotice(){
+ const spot=places[80]
+ modal(`<section class="tour-sheet">
+  <h2 id="detail-title">El Yunque 瀑布团</h2>
+  <div class="tour-by">12 月 16 日 周三 · Alejandro · 3 人 · 含接送</div>
+  <div class="tour-times"><div><b>10:15 前</b>到达集合点</div><div><b>10:30</b>活动开始</div><div><b>16:30</b>预计结束</div></div>
+  <h3>SuperMax Condado 入口</h3>
+  <p>超市在 114 Av. José de Diego，DoubleTree 酒店旁。请在超市入口等车，留意向导消息。</p>
+  <div class="taxi-address"><span><small>Uber / 出租车定位</small><b>${tourTaxi}</b></span>
+    <button type="button" onclick="copyTourTaxi(this)" aria-label="复制打车地址">${icon('copy')}复制</button>
+  </div>
+  <div class="day-links">
+   <button onclick="locate(${spot.id})">${icon('map')}站内定位</button>
+   <a href="https://www.google.com/maps/search/?api=1&amp;query=18.4516696%2C-66.0649015" ${external}>Google Maps ↗</a>
+   <a href="https://maps.apple.com/?ll=18.451633,-66.064893&amp;q=SuperMax%20Condado" ${external}>Apple 地图 ↗</a>
+  </div>
+  <h3>出发准备</h3>
+  <ul>
+    <li>泳衣穿在里面，穿包头防滑鞋。向导不接受洞洞鞋、凉鞋或拖鞋。</li>
+    <li>小背包装毛巾、干衣、水和零食，团车放不下行李箱。</li>
+    <li>这场通常在徒步后停靠餐馆，午餐自费。</li>
+  </ul>
+  <div class="day-links"><a href="${esc(places[10].source)}" ${external}>Airbnb 体验 ↗</a><a href="https://www.airbnb.com/trips" ${external}>我的订单 ↗</a>
+    <button onclick="details(82)">水鞋店地址 ${icon('next')}</button></div>
+ </section>`)
+}
+async function copyTourTaxi(button){
+ try{
+   await navigator.clipboard.writeText(tourTaxi)
+   button.textContent='已复制'
+ }catch{
+   const range=document.createRange()
+   range.selectNodeContents(button.parentElement.querySelector('b'))
+   const selection=window.getSelection()
+   selection.removeAllRanges()
+   selection.addRange(range)
+   button.textContent='长按复制'
+ }
+}
+
 function journeyCard(){
  const r=optionFor()
  if(!r)return ''
@@ -109,7 +159,7 @@ function journeyCard(){
  const routeCount=stops().length,hiddenCount=deckFor(r,v).hidden.size
  const extras=[...(r.extra||[]).map(id=>[id,shortTitle(places[id])]),...(r.links||[])]
  return `<section id="journey" aria-label="12 月 ${14+day} 日自由选点">
-   ${day===1?`<button class="rain-update" onclick="rainNotice()">${art(12)}雨林团 · 改期待回复 ${icon('next')}</button>`:''}
+   ${tourBanner(day)}
    <div class="journey-heading">
     <h1><button onclick="zonesMenu()" class="switch-region" aria-haspopup="dialog" aria-label="切换区域，当前${r.title}">${r.title}<small>${r.area}</small><span>换区${icon('next')}</span></button></h1>
     <button class="view-plan" onclick="showMyPlan()">${icon('map')}我的路线 <b>${routeCount}</b></button>
@@ -198,7 +248,7 @@ function openVenue(id){
  if(k<0)return details(id)
  modal(`<section class="activity-dialog">
    <div class="activity-toolbar">
-    <h2 id="detail-title">12/${day+14} · ${j.title}</h2>
+    <h2 id="detail-title" tabindex="-1">12/${day+14} · ${j.title}</h2>
     <div><button aria-label="上一个地点">${icon('next')}</button><span aria-live="polite"></span><button aria-label="下一个地点">${icon('next')}</button></div>
    </div>
    <div class="activity-deck" role="region" aria-label="地点详情" aria-roledescription="轮播" tabindex="0">
@@ -232,12 +282,14 @@ function openVenue(id){
  deck.addEventListener('scroll',sync,{passive:true})
  deck.scrollLeft=deck.clientWidth*k
  sync()
- deck.focus({preventScroll:true})
+ // Announce the sheet title without putting a focus ring over the artwork on mobile.
+ bar.querySelector('h2').focus({preventScroll:true})
 }
 
 function questionsFor(i){
- if(i===1)return ['几点到圣胡安','雨林改期了吗','附近吃什么']
+ if(i===1)return ['几点到圣胡安','明天几点集合','附近吃什么']
  const key=guideViews[i].key
+ if(i===2&&key==='rain')return ['几点集合','打车定位','需要带什么']
  return ['推荐哪些区域',key==='culebra'||key==='vieques'?'怎么去码头':'附近有什么吃的','天气怎么样']
 }
 function journeyAdvice(r,text){

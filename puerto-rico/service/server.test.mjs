@@ -19,7 +19,10 @@ test('Pending credentials, group access and constrained plans',async t=>{
    const body=JSON.parse(opts.body)
    assert.equal(body.store,false)
    assert.match(body.instructions,/DL3857.*06:10.*07:12.*DL1913.*08:30.*13:54/)
-   assert.match(body.instructions,/雨林团.*改期.*未确认/)
+   assert.match(body.instructions,/16 日.*El Yunque.*已订.*10:30–16:30.*Alejandro/)
+   assert.match(body.instructions,/10:15.*SuperMax Condado.*1475 Av. Wilson.*集合点是 80/)
+   assert.match(body.instructions,/16 日白天保留给雨林.*C 岛.*改天备选/)
+   assert.doesNotMatch(body.instructions,/雨林团.*待改期|改期待向导/)
 
    assert.equal(body.text.format.type,'json_schema')
    assert.equal(JSON.parse(body.input).pnr,undefined)

@@ -7,6 +7,56 @@ function wantsRouteProposal(text = '') {
   if (/(别|不必|不用|不要|不想|不需要).{0,6}(规划|安排|路线|行程|加|删|换|动|修改|更改)/.test(q)) return false
   return /规划|排(一条|个|条|一下|出|列)|生成路线|推荐.{0,4}(路线|行程|线路)|设计.{0,5}(路线|行程)|安排.{0,5}(路线|行程)|帮.{0,4}安排|串起来|连成|加(个|入|到|一|上|些|家|点|餐厅|酒吧|咖啡)|放到地图|去掉|拿掉|删除|删掉|去除|移除|换(一家|个|成|掉|一站)|只留|倒序|调整路线|精简|少走|缩短|轻松点|^(路线|路线建议|线路)$|plan(a|the)?(route|trip)|addto(my)?(route|map)/.test(q)
 }
+// The listed experience time and the meeting deadline are distinct.
+const rainforestSchedule='12 月 16 日的 El Yunque 雨林瀑布团已订，3 人，圣胡安当地时间 10:30–16:30。向导 Alejandro，含交通。'
+const rainforestMeeting='10:15 前到 SuperMax Condado 入口集合（114 Av. José de Diego，DoubleTree 旁）。打车定位 1475 Av. Wilson, San Juan 00907。按向导最新通知为准。'
+const rainforestGear='穿包头防滑鞋，不能穿洞洞鞋、拖鞋或凉鞋。泳衣穿在里面，小背包装毛巾、干衣、水和零食，不带行李箱。'
+const rainforestLunch='10:30 场通常在徒步后自费午餐，可带水和零食。'
+const islandAlternative='16 日 10:30–16:30 已订雨林团，离岛日游建议另选一天。'
+const tourWords=/雨林|云雀|瀑布团|el\s*yunque|rainforest|alejandro/i
+const islandWords=/[cv]\s*岛|维岛|库莱布拉|库雷布拉|别克斯|vieques|culebra|离岛|跳岛|岛游|渡轮|码头|船票/i
+function onTourDate(text,day){
+  const date=text.match(/(1[4-9]|2[01])[号日]|12[月/](1[4-9]|2[01])/)
+  if(/十六[日号]/.test(text))return true
+  if(date)return (date[1]||date[2])==='16'
+  if(day===1&&/明天|明早|明上午|tomorrow/i.test(text))return true
+  return day===2
+}
+// Exact booking questions can be answered before fetching weather or calling the optional service.
+function rainforestAnswer(text,day,history=[]){
+  const q=text.toLowerCase().replace(/\s/g,'')
+  const explicit=tourWords.test(q)
+  const tourDate=onTourDate(q,day)
+  const lastTour=history.slice(-2).some(h=>tourWords.test(h.content))
+  const info=reply=>({reply,routes:[]})
+  if(islandWords.test(q)){
+    if((tourDate||explicit)&&/同一?天|来得及|赶得上|能不能去[cv]岛|可以去[cv]岛|还能去|一起去|冲突|同时|顺便|都去/.test(q))return info(islandAlternative)
+    return null
+  }
+  if(/买.*鞋|哪.*卖|晚饭|晚餐|酒吧|早饭|早餐|天气|气温|会下雨|下雨吗|结束后.*吃/.test(q))return null
+  if(!explicit&&/航班|航线|机票|飞机|机场|飞往|登机|起飞|落地|转机|几点飞|去程|回国|回家|回匹兹堡|飞回|圣胡安|匹兹堡|达美|delta|sju|david|tony|bobby|浮潜|海牛|夜划|夜游|荧光|开门|开到|关门|打烊|营业|订位|老城|咖啡|餐厅|海滩|美术馆|博物馆|购物|lospinos|kasalta|walmart/.test(q))return null
+  const meetup=/集合|上车|接送|接人|来接|接我|上门|酒店接|民宿接|住处接|签到|在哪见|从哪出发|wheretomeet|pickup|doubletree/.test(q)
+  const booking=/改期|重约|重新约|向导|导游|主持|团名|订单|订了.*团|报了.*团|场次|reschedule/.test(q)
+  const timing=/几点|几时|什么时间|什么时候|多久|多长|时间|哪天|出发|返程|回程|回来|结束|开团|开始/.test(q)
+  const ride=/打车|uber|出租车|叫车|定位|地址|怎么去|怎么走|从哪走/.test(q)
+  const gear=/带什么|带啥|准备什么|穿什么|穿啥|装备|穿.*鞋|洞洞鞋|拖鞋|凉鞋|防滑鞋|毛巾|行李箱|泳衣|背包/.test(q)
+  const meal=/午饭|午餐|包餐|中饭|中午吃|包饭/.test(q)
+  const dayPlan=tourDate&&/安排|行程|计划|去哪|怎么玩|玩什么|干嘛|做什么|活动|明天呢|明天的团|今天路线|明天路线/.test(q)&&
+    !/海边|沙滩|商店|小店|吃|逛|晚上|傍晚|推荐|换|删|移除|去掉|加入/.test(q)
+  if(!explicit&&!dayPlan&&!(tourDate||lastTour||day===1&&(meetup||booking)))return null
+  if(!explicit&&!meetup&&!timing&&!booking&&!gear&&!dayPlan&&!meal&&!(ride&&/定位|uber|打车|出租车/.test(q)))return null
+  if(explicit&&/下雨|水位|天气恶劣|暴雨/.test(q))return info('雨林团目前已订，实际停靠点和是否下水要看当日天气与水位。若有强降雨，请先看 Alejandro 在 Airbnb 发的最新通知。')
+  if(/返程|回程|回来|几点回|回到|结束|返回/.test(q)&&!meetup)return info(rainforestSchedule+'16:30 是计划结束时间，回到民宿的时间取决于下车点和路况。')
+  if(meetup||ride||/出发|几点走|几点到|提前/.test(q)){
+    const pickup=/接|酒店|民宿|住处/.test(q)?'含集合点往返交通，不到酒店或民宿接人。':''
+    return info('12 月 16 日雨林团 10:30 开始，16:30 预计结束。'+rainforestMeeting+pickup+(gear?rainforestGear:''))
+  }
+  if(gear||meal)return info((gear?rainforestGear:'')+(meal?rainforestLunch:''))
+  if(/团名|叫什么|哪个团|哪一个团|什么团/.test(q))return info(rainforestSchedule+"Airbnb 上的名称是 Explore El Yunque's waterfalls with transportation。")
+  if(/取消|退款|退团/.test(q))return info(rainforestSchedule+'取消或退款请查看 Airbnb 订单条款，这里不会更改预订。')
+  if(!timing&&!booking&&wantsRouteProposal(q))return null
+  return info(rainforestSchedule+'10:15 前到 SuperMax Condado 入口集合。')
+}
 function localPlan({text = '', day = 0, weather = {}, history = [], current = [], places = [], saved = []}) {
   day = Number(day)
   const requested = day!==0 && wantsRouteProposal(text)
@@ -22,15 +72,9 @@ function localPlan({text = '', day = 0, weather = {}, history = [], current = []
   const landed = test(/去程|抵达|落地|到达|下飞机|飞往圣胡安|飞到圣胡安|才到|第一晚|接机|达美|delta|dl3857|dl1913|底特律|dtw/)
   const departing = test(/返程|回程航班|回程飞机|回国|回家|飞回|回匹兹堡|回圣地亚哥|离开圣胡安|aa3059|aa1740|aa419|aa5017|12[月/]21|21[号日]/)
   const arrivalDay = !departing && (landed || day===0 || day===1 || test(/15[号日]/))
-  const forest = test(/雨林|elyunque|rainforest/)
-  const reschedule = test(/改期|重约|重新约|换时间|换日期|向导.*(回复|回应)|reschedule/)
-  const meetup = test(/集合|上车/) && (day===1 || recent.slice(0,2).some(t=>/雨林|elyunque/.test(t))) && !test(/浮潜|夜游|海牛|荧光|[cv]岛|码头/)
-  const pendingTour = '雨林团改期还在等向导回复，新日期、时间和集合点都未确认。'
-  if (meetup || (forest && test(/改期|集合|几点|哪天|时间|出发|上车|确认|预[定订]|报名|回复|回应|带什么|还去|能去|能赶|赶得上|原来|取消|场次|订单|导游/)) ||
-      (reschedule && !test(/航班|机票|飞机|浮潜|夜游|船票/))) {
-    const advice = test(/穿|鞋|带什么/)?'成行后可以带包脚防滑鞋、泳衣和干衣，鞋款先问向导。':'15 日预计 13:54 才抵达圣胡安，赶不上原来的上午场。'
-    return answer(pendingTour + advice)
-  }
+  const booked=rainforestAnswer(text,day,history)
+  if(booked)return booked
+  const forest = tourWords.test(q)
   const late = test(/宵夜|夜宵|半夜|午夜|夜里|深夜|凌晨|晚到|很晚|这么晚|23[:：点时]|晚上十[一二]点|晚上1[12][:：点时]|24小时|通宵|夜间/)
   const venues = [
     {id:79,match:/lospinos|松树|第一[个家间种项]|第1|^1$|^第一$|前者/,title:'Los Pinos Café',detail:'Calle Loíza 上的 Los Pinos Café 距住处约 700 米，24 小时营业，能点三明治和波多黎各家常菜。'},
@@ -86,7 +130,7 @@ function localPlan({text = '', day = 0, weather = {}, history = [], current = []
   }
   if(test(/买.*鞋|涉水鞋|防滑鞋|溯溪鞋|水鞋/) && !test(/带什么/)) {
     const options=[82].filter(available).map(id=>({title:places.find(p=>p.id===id).name,ids:[id]}))
-    return suggest('Calle Loíza 的 Humberto Vidal 可能已停业。Walmart San Juan 的鞋部目录有水鞋。先确认雨林团改期和向导要求，再电话查包脚防滑鞋的尺码、库存。',options)
+    return suggest('Calle Loíza 的 Humberto Vidal 可能已停业。Walmart San Juan 的鞋部目录有水鞋。先向 Alejandro 确认鞋款要求，再电话查包脚防滑鞋的尺码、库存。',options)
   }
   if (airportRide && !departing && (arrivalDay || test(/从机场|从sju|落地|下飞机|取行李/))) return answer(afterBags)
   const numbers = test(/航班号|班次号|哪一?班|编号|航班代码|flightnumber|aa3059|aa1740|aa419|aa5017|dl3857|dl1913/)
@@ -196,15 +240,16 @@ function localPlan({text = '', day = 0, weather = {}, history = [], current = []
   }
   function done(reply) {
     if(requested && !routes.length) return clarify()
-    return suggest(reply,routes)
+    const islandPlan=routes.some(r=>r.ids.some(id=>all.get(id)?.island))
+    return suggest((islandPlan&&onTourDate(q,day)?islandAlternative:'')+reply,routes)
   }
   const travel = forest || test(/夜划|夜游|收藏|海牛|潟湖|泻湖|condado|[cv]岛|维岛|别克斯|vieques|culebra|荧光海|库莱布拉|离岛|岛游|跳岛|环岛|自驾|海边|海滩|沙滩|浮潜|看海|日落|雨林|elyunque|集合|出发时间|几点|带什么|上车|下雨|雨天|室内|躲雨/)
   if(!named.length && !planning && !food && !edit && !noBar && !bar && !dinner && !coffee && !shop && !museum && !travel && !area && !wet) return clarify()
   if (test(/换钱|汇率|签证|护照|股票|编程|写代码|写诗/)) return clarify()
-  if (forest && !edit) {
-    if (!requested) return answer(pendingTour+'想先看景点，可以了解 El Yunque 的瀑布与步道，出发前查道路和天气。')
-    add('雨林备选',[50,51])
-    return done(pendingTour+'以下仅供看地点，先确认公园开放与往返交通。')
+  if (forest && !edit && !food && !bar && !coffee && !islandWords.test(q) && !test(/天气|气温|会下雨/)) {
+    if (!requested) return answer(rainforestSchedule)
+    add('雨林集合点',[80])
+    return done(rainforestSchedule+rainforestMeeting)
   }
   // Follow-up edits preserve the chosen stops and replace only the requested part.
   const remove = test(/去掉|拿掉|删除|删掉|不要|不去|不想去|取消|去除|移除|减掉/)
@@ -383,10 +428,14 @@ function localPlan({text = '', day = 0, weather = {}, history = [], current = []
     const names=base.map(id=>all.get(id).name.split(' | ')[0])
     return answer('你已选了'+names.join('、')+'。可在地图上继续挑地点，顺序由你决定。')
   }
+  if(onTourDate(q,day)){
+    add('雨林集合点',[80])
+    return done(rainforestSchedule+rainforestMeeting)
+  }
   add('海边街区',[18,61,64])
-  if(day===1) return done('上午在途，预计 13:54 抵达圣胡安。下午可到 Ocean Park 休息或在 Calle Loíza 吃海鲜。'+pendingTour)
+  if(day===1) return done('上午在途，预计 13:54 抵达圣胡安。下午可到 Ocean Park 休息或在 Calle Loíza 吃海鲜。'+rainforestSchedule)
   add('老城街巷',[55,19,15])
   return done('想看彩色街巷和古堡可选老圣胡安，想轻松散步可选 Ocean Park。打开感兴趣的图钉，自己挑去处。')
 }
 
-if(typeof module!=='undefined' && module.exports)module.exports={localPlan,wantsRouteProposal}
+if(typeof module!=='undefined' && module.exports)module.exports={localPlan,wantsRouteProposal,rainforestAnswer,rainforestSchedule,rainforestMeeting,rainforestGear,rainforestLunch}
