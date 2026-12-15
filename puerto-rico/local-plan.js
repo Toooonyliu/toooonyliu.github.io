@@ -85,8 +85,8 @@ function localPlan({text = '', day = 0, weather = {}, history = [], current = []
     return suggest(intro+reply,list.map(v=>({title:v.title,ids:[v.id]})))
   }
   if(test(/买.*鞋|涉水鞋|防滑鞋|溯溪鞋|水鞋/) && !test(/带什么/)) {
-    const options=[82,85].filter(available).map(id=>({title:places.find(p=>p.id===id).name,ids:[id]}))
-    return suggest('Calle Loíza 的 Humberto Vidal 离住处近，也可问 Walmart San Juan。先确认雨林团改期和向导要求，再电话查包脚防滑鞋的尺码、库存。',options)
+    const options=[82].filter(available).map(id=>({title:places.find(p=>p.id===id).name,ids:[id]}))
+    return suggest('Calle Loíza 的 Humberto Vidal 可能已停业。Walmart San Juan 的鞋部目录有水鞋。先确认雨林团改期和向导要求，再电话查包脚防滑鞋的尺码、库存。',options)
   }
   if (airportRide && !departing && (arrivalDay || test(/从机场|从sju|落地|下飞机|取行李/))) return answer(afterBags)
   const numbers = test(/航班号|班次号|哪一?班|编号|航班代码|flightnumber|aa3059|aa1740|aa419|aa5017|dl3857|dl1913/)

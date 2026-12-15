@@ -1263,7 +1263,7 @@ dialog:has(.activity-dialog) .close{pointer-events:auto}
 .activity-card strong{font-size:15px;line-height:1.2;letter-spacing:-.01em;display:block;width:100%;margin:8px auto 5px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
 .card-venue{gap:5px;line-height:1.4;font-size:12px;overflow-wrap:anywhere;color:#625f5b}
 .card-venue i{width:7px;height:7px;border-radius:50%}
-.picked{width:24px;height:24px;top:7px;right:7px}
+.picked{width:24px;height:24px;top:7px;right:auto;left:7px}
 .activity-image.souvenir{display:grid;place-items:center;background:#f7f4ed}
 .activity-image.souvenir .art{position:static;margin:0;width:38%}
 .area-tip{margin-top:15px;font-size:14px;line-height:1.6;color:#57544f}
@@ -1300,7 +1300,7 @@ dialog:has(.activity-dialog) .close{pointer-events:auto}
  #journey{display:block;max-width:760px}
  #draft-map{height:clamp(304px,65vw,386px)}
  .card-strip{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;padding:3px 0 5px;gap:12px}
- .card-strip .activity-card{flex:0 0 27%}
+ .card-strip .card-slot{flex:0 0 27%}
  .activity-card strong{font-size:14px}
  .spot-types,.zone-tabs{padding:9px 0 10px}
  .spot-types{padding-top:12px}
@@ -1326,7 +1326,7 @@ dialog:has(.activity-dialog) .close{pointer-events:auto}
  .zone-tabs button,.spot-types button{font-size:12px;padding:6px 10px;min-height:32px}
  .zone-tabs button{gap:5px}
  .card-strip{margin:0 calc(-1 * var(--gutter));padding-inline:var(--gutter);scroll-padding-inline:var(--gutter)}
- .card-strip .activity-card{flex-basis:44%}
+ .card-strip .card-slot{flex-basis:44%}
  .area-tip{font-size:13px;margin-top:11px}
  .activity-toolbar{height:37px;margin-top:-41px;margin-right:39px;gap:4px}
  .activity-toolbar #detail-title{font-size:14px}
@@ -1354,6 +1354,67 @@ dialog:has(.activity-dialog) .close{pointer-events:auto}
 
 #draft-map .venue-group{font-size:14px;font-weight:650;color:white;border:2px solid white;box-shadow:0 2px 5px #14201836}
 #draft-map .venue-group:hover{outline:3px solid #ffffffa6}
+
+/* The map and the cards share the same set of visible places. */
+.zone-pane,.spot-types,.card-slot{min-width:0}
+.zone-pane{grid-column:1}
+.zone-pane .zone-tabs{padding-bottom:4px}
+.zone-reason,.zone-reason b,.zone-row b,.discover-bar,.edit-cards,.deck-row,.deck-confirm,.review-blurb a,.review-blurb a span,.review-lookup{display:flex;align-items:center}
+.zone-reason{width:100%;text-align:left;font-size:13px;justify-content:space-between;gap:5px;color:#635e57;padding:3px 0 10px;line-height:1.5}
+.zone-reason b{font-weight:500;white-space:nowrap;color:var(--blue)}
+.zone-reason .icon,.review-blurb .icon,.review-lookup .icon{height:14px;width:14px}
+.zone-row{width:100%;display:block;border-top:1px solid var(--rule);text-align:left;padding:15px 0 14px}
+.zone-row b{font-size:16px;gap:7px}
+.zone-row i{width:11px;height:11px;background:var(--tint);border-radius:4px}
+.zone-row em{margin-left:auto;font-style:normal;font-size:12px;font-weight:500;color:#58534e}
+.zone-row .icon{width:15px;height:15px}
+.zone-row span,.zone-row small{display:block;line-height:1.55;margin-top:6px}
+.zone-row span{font-size:14px;color:#4e4a45}
+.zone-row small{font-size:13px;color:#2055a6}
+.sheet .walk-method{font-size:12px;margin:3px 0 6px;color:#68635c}
+.discover-bar{gap:6px;justify-content:space-between}
+.edit-cards{gap:4px;color:var(--blue);font-size:13px;min-height:40px;flex:none}
+.edit-cards .icon{width:15px;height:15px}
+.edit-cards b{font-size:11px;border-radius:20px;background:#edf3ff;min-width:18px;padding:3px}
+.card-slot{position:relative;scroll-snap-align:start;align-self:start}
+.card-slot .activity-card{display:block;width:100%;scroll-snap-align:none}
+.hide-card{position:absolute;right:0;top:0;width:38px;height:38px;display:grid;place-items:center}
+.hide-card .icon{background:#fffffff5;border-radius:50%;height:25px;width:25px;padding:5px;box-shadow:0 1px 5px #17141030;stroke-width:2px}
+.hide-card:hover .icon{color:#ac3622;background:white}
+.empty-deck{grid-column:1/-1;background:#f7f7f5;padding:23px 8px;border-radius:14px;width:100%;font-size:14px;flex:none}
+.empty-deck b{color:var(--blue);display:block;font-weight:500;margin-top:6px}
+.day-links button.hide-detail{color:#6e625d}
+#toast button{color:#b6d3ff;font-weight:600;margin-left:14px;padding:4px 2px}
+.deck-items{max-height:min(56dvh,510px);overflow:auto;overscroll-behavior:contain}
+.deck-items h3{margin:20px 0 8px;font-size:14px;color:#67615a}
+.deck-row{padding:8px 0;gap:2px;border-top:1px solid var(--rule)}
+.deck-row span.activity-image{width:52px;flex:none;border-radius:8px;aspect-ratio:1.4;margin-right:7px}
+.deck-row span:not(.activity-image,.art){font-size:14px;line-height:1.3;margin-right:auto;overflow-wrap:anywhere}
+.deck-row button{flex:none;display:grid;place-items:center;width:35px;height:39px;font-size:13px}
+.deck-row button:disabled{opacity:.2}
+.deck-row .icon{height:18px;width:18px;transform:rotate(90deg)}
+.deck-row [data-shift="-1"] .icon{transform:rotate(-90deg)}
+.deck-row [data-toggle]{color:var(--blue);width:40px}
+.deck-confirm{border-top:1px solid var(--rule);padding-top:13px;justify-content:space-between}
+.deck-confirm [data-reset]{font-size:14px;color:var(--blue);padding:10px 0}
+.deck-confirm [data-done]{padding-inline:26px}
+.review-blurb{padding:12px 14px;background:#f6f5f1;border-radius:13px;font-size:14px;line-height:1.6;margin:10px 0 12px}
+.review-blurb a{text-decoration:none;justify-content:space-between;gap:10px;color:#464039;font-size:12px}
+.review-blurb a span,.review-lookup{gap:3px;color:var(--blue)}
+.review-blurb div{margin:5px 0}
+.review-blurb small{font-size:12px;display:block;color:#6c635b}
+.review-lookup{font-size:13px;text-decoration:none;margin:10px 0 14px}
+@media(max-width:610px){
+ .zone-reason,.edit-cards{font-size:12px}
+ .zone-reason{padding-bottom:8px}
+ .spot-types button{padding-inline:9px}
+ .review-blurb{padding:10px 12px;font-size:13px}
+ .deck-row span.activity-image{width:42px}
+}
+@media(max-width:355px){
+ .zone-reason{font-size:11px}
+ .deck-row span.activity-image{display:none}
+}
 </style>
 </head>
 <body>
@@ -1419,95 +1480,96 @@ const pages = [
 ];
 </script>
 <script data-file="places.js">
-// Stable identifiers also key browser favorites. Scores reflect Google via Wanderlog, Dec 13, 2026.
+// Stable identifiers also key browser favorites. Scores reflect Google via Wanderlog, Dec 2026.
 const places = [
-  {"name":"Café Manolín Old San Juan","area":"Old San Juan","address":"251 C. de San Justo, San Juan, 00901, Puerto Rico","lat":18.464935,"lng":-66.115189,"layer":0,"tags":["家常菜","Mofongo"],"note":"午餐点蒜香大蕉泥配鸡肉，或试试带骨猪排。","source":"https://cafemanolinoldsanjuan.com/","placeId":"ChIJNfN7IsduA4wReJi2FAVLAv0","island":0,"id":0,"guide":true,"art":4,"score":4.6,"count":4309,"review":"https://wanderlog.com/place/details/430578/café-manolín-old-san-juan"},
-  {"name":"Princesa - Cocina Cultura","area":"Old San Juan","address":"2 Paseo De La Princesa, Calle Shurmberg, San Juan, 00901, Puerto Rico","lat":18.463633,"lng":-66.116749,"layer":0,"tags":["庭院晚餐","脆皮五花肉"],"note":"沿城墙走到树下庭院，点脆炸五花肉和椰香菠萝鸡尾酒。","source":"https://www.princesapr.com/","placeId":"ChIJZX1SdsduA4wRLLxibo1u_WQ","island":0,"id":1,"guide":true,"art":7,"score":4.6,"count":2823,"review":"https://wanderlog.com/place/details/737290/princesa-cocina-cultura"},
-  {"name":"Chocobar Cortés","area":"Old San Juan","address":"210 C. de San Francisco, San Juan, 00901, Puerto Rico","lat":18.465632,"lng":-66.115556,"layer":0,"tags":["早午餐","巧克力烤芝士"],"note":"巧克力夹进烤芝士三明治，配一杯热可可。","source":"https://wanderlog.com/place/details/538/chocobar-cortés","placeId":"ChIJ-3rDMcduA4wRgPxPq5_A1e0","island":0,"id":2,"guide":true,"art":25,"score":4.7,"count":8571,"review":"https://wanderlog.com/place/details/538/chocobar-cortés"},
-  {"name":"Deaverdura","area":"Old San Juan","address":"200 Sol St, San Juan, 00901, Puerto Rico","lat":18.466798,"lng":-66.116542,"layer":0,"tags":["家常菜","烤猪肩"],"note":"三人分一份拼盘，尝烤猪肩、炸大蕉和红豆饭。","source":"https://wanderlog.com/place/details/845992/deaverdura","placeId":"ChIJdQ7QtsBuA4wRvBCbzVtGQGQ","island":0,"id":3,"guide":true,"art":7,"score":4.3,"count":3139,"review":"https://wanderlog.com/place/details/845992/deaverdura"},
-  {"name":"Casita Miramar","address":"605 Av. Miramar, San Juan, 00907, Puerto Rico","lat":18.455823,"lng":-66.085108,"layer":0,"area":"Miramar","tags":["本地菜","红酒炖山羊","朗姆排骨"],"note":"在老旅馆里吃晚餐，点一份蜂蜜朗姆烟熏排骨分着吃。周二休。","source":"https://www.casita-miramar.com/ourmenu","island":0,"id":4,"guide":true,"art":7,"score":4.5,"count":3708,"review":"https://wanderlog.com/place/details/430650/casita-miramar","placeId":"ChIJ_wl9dy9vA4wReA-OeIhk7uc"},
-  {"name":"La Casita Blanca","address":"351 C. Tapia, San Juan, 00912, Puerto Rico","lat":18.44338,"lng":-66.053687,"layer":0,"area":"Villa Palmeras","tags":["家常菜","鳕鱼煎饼","大蕉汤"],"note":"老宅里先尝鳕鱼煎饼和大蕉汤，主菜看当天黑板。周二休。","source":"https://www.casita-blanca.com/","island":0,"id":5,"guide":true,"art":6,"score":4.5,"count":4146,"review":"https://wanderlog.com/place/details/56305/la-casita-blanca","placeId":"ChIJkYDYclNvA4wRbJpiYMKzERQ"},
-  {"name":"Bebo's Café","address":"1600 C. Loíza, San Juan, 00911, Puerto Rico","lat":18.451725,"lng":-66.062721,"layer":0,"area":"Calle Loíza","tags":["家常菜","蒜香大蕉泥","炸木薯球"],"note":"试试配手撕牛肉的 mofongo，再分一份夹芝士的炸木薯球。","source":"https://wanderlog.com/place/details/804115/bebos-caf%C3%A9","island":0,"id":6,"guide":true,"art":4,"score":4.5,"count":9320,"review":"https://wanderlog.com/place/details/804115/bebos-café","placeId":"ChIJ2zw2FE9vA4wRttWZtvBaYdI"},
-  {"name":"Santaella","address":"219 C. Canals, San Juan, 00907, Puerto Rico","lat":18.450087,"lng":-66.069868,"layer":0,"area":"La Placita","tags":["聚餐","烤章鱼","金枪鱼塔可"],"note":"点烟熏红椒烤章鱼和迷你金枪鱼塔可，饭后走去广场。","source":"https://www.josesantaella.com/menus/","island":0,"id":7,"guide":true,"art":29,"score":4.5,"count":1881,"review":"https://wanderlog.com/place/details/369823/santaella","placeId":"ChIJXU0w50lvA4wRK09bRkrSAqI"},
-  {"id":8,"island":0,"layer":0,"art":8,"lat":18.454,"lng":-65.973,"name":"Kiosko El Boricua","area":"Piñones","note":"买几样蟹肉炸饼和章鱼 arepa，趁热分。约 $10–20，海岸散步后再来。","tags":["海边小吃"]},
-  {"id":9,"island":0,"layer":0,"art":7,"lat":18.127,"lng":-66.073,"name":"El Rancho Original","area":"Guavate","note":"烤猪肉公路上的一站，切一盘带脆皮的 lechón 配鸽豆饭。先约好山区往返车。","tags":["家常菜"]},
-  {"id":10,"island":0,"layer":1,"art":12,"lat":18.302,"lng":-65.785,"name":"El Yunque National Forest","area":"Río Grande","note":"改期尚未确认，日期和集合点等向导回复。这里标的是云雀国家森林的大致范围，溪流和瀑布能否前往由当天水位决定。","source":"https://zh.airbnb.com/experiences/556794","tags":["雨林","改期待回复"],"address":"Sierra de Luquillo, Río Grande, Puerto Rico","approx":true},
-  {"id":11,"island":0,"layer":1,"art":15,"lat":18.3654071,"lng":-65.6251796,"name":"Laguna Grande","area":"Fajardo","note":"图钉为 Kayak Village 集合区。看荧光要跟向导划进红树林，实际签到点以订单为准。","tags":["荧光海"],"address":"Kayak Village, PR-987, Las Croabas, Fajardo, PR 00738","source":"https://accesstourspr.com/product/fajardo-bio-bay-night-kayaking-tour"},
-  {"id":12,"island":0,"layer":1,"art":15,"lat":17.975,"lng":-67.047,"name":"La Parguera","area":"Lajas","note":"西南岸的荧光海船游，往返约 9 小时，先问是否含接送。","tags":["荧光海"]},
-  {"id":13,"island":0,"layer":1,"art":13,"lat":18.466722,"lng":-66.086675,"name":"Escambrón","area":"San Juan","note":"圣胡安市区的海滩，天气平稳时能在近岸看鱼。按旗示和离岸流警报判断能否下水，初次浮潜可约向导。","tags":["近城海滩","浮潜"],"address":"Balneario El Escambrón, San Juan, PR 00901","approx":true},
-  {"id":14,"island":0,"layer":2,"art":0,"lat":18.4678,"lng":-66.1166,"name":"Calle Sol","area":"Old San Juan","note":"沿 Calle Sol 和 Calle Luna 逛彩色街巷。","tags":["老城"]},
-  {"name":"Castillo San Felipe del Morro","area":"Old San Juan","address":"501 Calle Norzagaray, San Juan, 00901, Puerto Rico","lat":18.470628,"lng":-66.12392,"layer":6,"tags":["海角古堡","联票","$10"],"note":"看灯塔和海湾。成人票 24 小时内也能进 San Cristóbal。","source":"https://www.nps.gov/saju/planyourvisit/fees.htm","placeId":"ChIJuWLC2b1uA4wRI18mdUpCAGo","island":0,"id":15,"guide":true,"art":14,"score":4.8,"count":17056,"review":"https://wanderlog.com/place/details/137/castillo-san-felipe-del-morro"},
-  {"id":16,"island":0,"layer":2,"art":1,"lat":18.463481,"lng":-66.11644,"name":"Paseo de la Princesa","area":"Old San Juan","note":"沿城墙走到喷泉，侧光下拍石墙和海湾。顺路转进 Caleta de las Monjas。","address":"FV7M+9CV, Paseo de la Princesa, San Juan, 00901, Puerto Rico","placeId":"ChIJs9vyO8tvA4wRMEGD123Fq8A","tags":["日落"]},
-  {"id":17,"island":0,"layer":2,"art":0,"lat":18.451207,"lng":-66.080146,"name":"Calle Cerra","area":"Santurce","note":"从 Manuel Fernández Juncos 大道路口出发，沿 Calle Cerra 看壁画。白天逛完再叫车去下一站。","tags":["壁画"],"address":"Calle Cerra & Av. Manuel Fernández Juncos, Santurce, San Juan, PR 00907","source":"https://www.openstreetmap.org/way/22229488"},
-  {"id":18,"island":0,"layer":2,"art":1,"lat":18.454874,"lng":-66.058164,"name":"Ocean Park Beach","area":"San Juan","note":"清晨去海边走走。风浪大时留在岸上，留意离岸流警示。","tags":["海景"],"address":"Ocean Park, San Juan, PR 00911","approx":true},
-  {"name":"Librería Laberinto","area":"Old San Juan","address":"251 Calle de la Cruz, San Juan, 00901, Puerto Rico","lat":18.464763,"lng":-66.115987,"layer":3,"tags":["独立书店","本地文学"],"note":"翻翻岛上作家的诗集、小说和波多黎各历史书。","source":"https://librerialaberintopr.com/","island":0,"id":19,"guide":true,"art":16,"score":null,"count":null,"review":"https://librerialaberintopr.com/","placeId":null,"approx":true},
-  {"name":"Puerto Rican Art & Crafts","area":"Old San Juan","address":"204 C. de la Fortaleza, San Juan, 00901, Puerto Rico","lat":18.464947,"lng":-66.115655,"layer":3,"tags":["本地手作","彩绘面具"],"note":"看当地艺术家的彩色面具、木雕和手工首饰。","source":"https://wanderlog.com/place/details/56317/puerto-rican-art--crafts","placeId":"ChIJXcJJPMduA4wRXmv7RYTg_kk","island":0,"id":20,"guide":true,"art":17,"score":4.8,"count":453,"review":"https://wanderlog.com/place/details/56317/puerto-rican-art--crafts"},
-  {"name":"MADMi · Museo de Arte y Diseño de Miramar","area":"Miramar","address":"607 C. Cuevillas, San Juan, 00907, Puerto Rico","lat":18.454781,"lng":-66.083076,"layer":6,"tags":["设计馆","现代主义","$6"],"note":"看家具、器物和工业设计。周二至六 10:00–17:00 开放。","source":"https://www.madmi.org/visita","placeId":"ChIJ1fOU6S9vA4wRJEWoDL6Crro","island":0,"id":21,"guide":true,"art":22,"score":4.8,"count":221,"review":"https://wanderlog.com/place/details/143372/madmi-museo-de-arte-y-diseño-de-miramar"},
-  {"id":22,"island":1,"layer":0,"art":10,"lat":18.095405,"lng":-65.473418,"name":"Duffy’s Esperanza","area":"Esperanza","note":"在 Esperanza 海滨步道旁吃汉堡，看海和码头。店家不接受订位，赶船时先问等餐时间。","tags":["汉堡","海滨步道"],"address":"140 Calle Flamboyán, Esperanza, Vieques, PR 00765","source":"https://www.duffysesperanza.com/"},
-  {"id":23,"island":1,"layer":0,"art":6,"lat":18.095424,"lng":-65.473926,"name":"Bananas","area":"Esperanza","note":"图钉仅指海滨步道一带。店面位置和营业状态待核实，午餐优先考虑附近的 Duffy’s。","tags":["晚餐"],"address":"Malecón de Esperanza, Calle Flamboyán, Vieques, PR 00765","approx":true},
-  {"id":24,"island":1,"layer":1,"art":15,"lat":18.1019,"lng":-65.4457,"name":"Mosquito Bay","area":"Vieques","note":"V 岛看生物荧光的海湾。夜里划桨时水里会出现蓝光，亮度受月光影响。需跟持牌向导，不可下水游泳。当天往返要先确定晚船和接送。","tags":["荧光海","夜划"],"address":"Puerto Mosquito, Vieques, PR 00765","approx":true},
-  {"id":25,"island":1,"layer":1,"art":13,"lat":18.112613,"lng":-65.388332,"name":"Playa La Chiva","area":"Vieques","note":"保护区内沿路分布多个海滩入口，适合自驾寻找安静海湾。先看道路和海况，带好饮水与防晒用品。","tags":["保护区","浮潜"],"address":"Vieques National Wildlife Refuge, Vieques, PR 00765","approx":true},
-  {"id":26,"island":1,"layer":2,"art":1,"lat":18.09743,"lng":-65.46144,"name":"Sun Bay","area":"Vieques","note":"V 岛南岸宽阔的弧形沙滩，椰树下适合乘凉，沙地平缓，适合慢慢走。遇到野马请保持距离。","tags":["白沙","椰林"],"address":"Balneario Sun Bay, PR-997, Vieques, PR 00765","approx":true},
-  {"id":27,"island":1,"layer":2,"art":0,"lat":18.0953,"lng":-65.4737,"name":"Malecón de Esperanza","area":"Vieques","note":"沿着彩色餐馆和海边步道散步，能看到近岸小岛、停泊的小船和旧码头。餐厅集中，适合临时决定在哪儿吃。","tags":["海滨步道","小镇"],"address":"Calle Flamboyán, Esperanza, Vieques, PR 00765","approx":true},
-  {"id":28,"island":1,"layer":2,"art":1,"lat":18.1087,"lng":-65.4131,"name":"Playa Caracas","area":"Vieques","note":"也叫 Red Beach。白沙和低矮灌木围出一个小海湾，适合看海、带野餐。位于自然保护区，先确认道路开放情况。","tags":["白沙","保护区"],"address":"Vieques National Wildlife Refuge, Vieques, PR 00765","approx":true},
-  {"id":29,"island":2,"layer":0,"art":6,"lat":18.30224,"lng":-65.29935,"name":"Dinghy Dock Restaurant","area":"Dewey","note":"Dewey 港湾边的餐厅，坐在水边看小艇，海鲜看当天供应。先向店家确认厨房营业时间。","tags":["水边餐厅","海鲜"],"address":"Dewey, Culebra, PR 00775","approx":true},
-  {"id":30,"island":2,"layer":0,"art":8,"lat":18.30331,"lng":-65.30026,"name":"Zaco’s Tacos","area":"Dewey","note":"Dewey 小镇的墨西哥风味餐馆，适合分几种塔可。官网列周三休息，12 月 16 日可改选 Mamacita’s 或先确认 Dinghy Dock 的营业时间。","tags":["塔可","周三休息"],"address":"Dewey, Culebra, PR 00775","approx":true},
-  {"id":31,"island":2,"layer":1,"art":13,"lat":18.31832,"lng":-65.31808,"name":"Playa Tamarindo","area":"Culebra","note":"比 Flamenco 更偏向浮潜的一片礁石海岸。水面平静时可看海草床和鱼群，偶尔能遇见海龟。保持距离，不追逐、不触碰。","tags":["浮潜","海草床"],"address":"Playa Tamarindo, Culebra, PR 00775","approx":true},
-  {"id":32,"island":2,"layer":2,"art":1,"lat":18.3301,"lng":-65.32085,"name":"Playa Flamenco","area":"Culebra","note":"C 岛最有代表性的海滩之一。白沙沿着浅蓝色海湾弯成月牙，西侧适合散步。图钉在 A 区一带，想下水先看海滩旗示。","tags":["白沙海滩","浅蓝海湾"],"address":"Playa Flamenco, PR-251, Culebra, PR 00775","approx":true},
-  {"id":33,"island":2,"layer":2,"art":0,"lat":18.302198,"lng":-65.299843,"name":"Dewey","area":"Culebra","note":"C 岛渡轮到达的小镇，彩桥两边有咖啡馆和水边餐厅。想在等船时随便逛逛，可以沿着港湾的小街走。","tags":["彩桥","港口小镇"],"address":"Puente de Culebra, Calle Castelar, Culebra, PR 00775","source":"https://www.openstreetmap.org/way/1135962106"},
-  {"id":34,"island":2,"layer":2,"art":1,"lat":18.323,"lng":-65.255,"name":"Playa Zoni","area":"Culebra","note":"C 岛东北岸，晴天可远眺附近小岛。比西岸海滩清静，遮阴和设施有限，先约好返程车。","tags":["安静海岸","远眺小岛"],"address":"Playa Zoni, Culebra, PR 00775","approx":true},
-  {"id":35,"island":2,"layer":1,"art":13,"lat":18.303187,"lng":-65.310431,"name":"Playa Melones","area":"Culebra","note":"离 Dewey 约一公里，西向海岸适合看日落和礁石。近岸碎石多，带防滑鞋，赶船时注意回程时间。","tags":["礁石海岸","日落"],"address":"Playa Melones, Culebra, PR 00775","approx":true},
-  {"id":36,"island":0,"layer":4,"art":3,"lat":18.2299683,"lng":-65.6183551,"name":"Ceiba Ferry Terminal","area":"Ceiba","note":"从 Ocean Park 打车预留 75–90 分钟。开船前至少 1 小时到码头，先订好双程船票和回城车。","tags":["渡轮"],"address":"Marina Dr, Roosevelt Roads, Ceiba, PR 00735","source":"https://www.puertoricoferry.com/en/routes-schedules/ceiba-vieques/"},
-  {"id":37,"island":1,"layer":4,"art":3,"lat":18.1523725,"lng":-65.4428525,"name":"Vieques Ferry Terminal","area":"Isabel II","note":"北岸码头。到南岸需车，提前约回程，至少提前一小时抵港。","tags":["渡轮"],"address":"Calle Morropo, Isabel II, Vieques, PR 00765","source":"https://www.puertoricoferry.com/en/buy-tickets/ceiba-vieques/"},
-  {"id":38,"island":2,"layer":4,"art":3,"lat":18.3010075,"lng":-65.302315,"name":"Culebra Ferry Terminal","area":"Dewey","note":"C 岛客运码头就在 Dewey。去 Flamenco 可在码头问共享小巴，其他沙滩先约好回程接送。查当日船务公告，至少提前一小时回港。","tags":["渡轮","岛上接驳"],"address":"Calle Pedro Márquez, Culebra, PR 00775","source":"https://www.puertoricoferry.com/en/buy-tickets/ceiba-culebra/"},
-  {"id":39,"island":1,"layer":4,"art":2,"lat":18.135292,"lng":-65.491621,"name":"VQS Airport","area":"Vieques","note":"V 岛北岸的机场。飞抵后去南岸 Esperanza 需要另约车或在岛上租车。","tags":["机场","北岸"],"address":"Antonio Rivera Rodríguez Airport, Vieques, PR 00765","approx":true},
-  {"id":40,"island":2,"layer":4,"art":2,"lat":18.311995,"lng":-65.302139,"name":"CPX Airport","area":"Culebra","note":"去海滩前先取车，确认营业时间、还车和接驳安排。","tags":["机场"]},
-  {"id":41,"island":0,"layer":2,"art":1,"lat":18.362,"lng":-67.271,"name":"Faro de Punta Higüero","area":"Rincón","note":"西岸灯塔看冲浪与落日。往返耗时长，单留一天并提前包车。","tags":["日落"]},
-  {"id":42,"island":0,"layer":2,"art":0,"lat":18.012,"lng":-66.614,"name":"Parque de Bombas","area":"Ponce","note":"庞塞广场边的红黑消防站，南下时可以顺路停留。","tags":["建筑"]},
-  {"name":"Café Regina","address":"1705 Calle Loiza Esquina, C. Taft, San Juan, 00911, Puerto Rico","lat":18.451791,"lng":-66.060933,"layer":0,"area":"Calle Loíza","tags":["咖啡","腰果奶拿铁","早午餐"],"note":"招牌冰拿铁用自制腰果奶、双份浓缩、枫糖和肉桂。周一休。","source":"https://cafereginapr.com/","island":0,"id":43,"guide":true,"art":30,"score":4.6,"count":554,"review":"https://wanderlog.com/place/details/470018/café-regina","placeId":"ChIJ1SzoWTpvA4wR7WKEYmlZLzY"},
-  {"id":44,"island":0,"layer":0,"art":6,"lat":18.38,"lng":-65.732,"name":"La Parrilla","area":"Luquillo","note":"雨林回来想吃海鲜，可以在 Luquillo 小吃街停一站。先和司机说好绕路。","tags":["晚餐"]},
-  {"id":45,"island":0,"layer":1,"art":13,"lat":18.460429,"lng":-66.082771,"name":"Parque de la Laguna del Condado","area":"Condado","note":"Paradise Snorkel PR 的浮潜集合区，最终位置以向导为准。需能持续游泳，远观海牛和海龟，不追逐触摸。","source":"https://www.airbnb.com/experiences/7134326","tags":["海牛观察"],"address":"Avenida Ashford, Condado, San Juan, PR 00907"},
-  {"id":46,"island":0,"layer":5,"art":9,"lat":18.450456,"lng":-66.070546,"name":"La Placita de Santurce","area":"Santurce","note":"周末晚上约同学碰面，步行换店。","address":"300 C. dos Hermanos, San Juan, 00909, Puerto Rico","placeId":"ChIJZafB0olvA4wRbI8jAAa_pyA","tags":["夜生活"]},
-  {"id":47,"island":0,"layer":3,"art":9,"lat":18.450634,"lng":-66.070424,"name":"El Coco de Luis","area":"La Placita","note":"营业状态待确认。","archived":true,"tags":["售卖亭"]},
-  {"name":"La Factoría","area":"Old San Juan","address":"51 C. de San José, San Juan, 00901, Puerto Rico","lat":18.467206,"lng":-66.117537,"layer":5,"tags":["鸡尾酒","Guanábana Punch"],"note":"试试刺果番荔枝朗姆潘趣，想跳舞就往里走。","source":"https://wanderlog.com/place/details/114589/la-factoría","placeId":"ChIJc9aTvp5oA4wRiQJndEa2cVg","island":0,"id":48,"guide":true,"art":9,"score":4.6,"count":4740,"review":"https://wanderlog.com/place/details/114589/la-factoría"},
-  {"id":49,"island":0,"layer":4,"art":2,"lat":18.456834,"lng":-66.098802,"name":"Isla Grande Airport SIG","area":"San Juan","note":"查 C 岛 CPX 往返，确认实际起飞机场。SIG 和国际机场 SJU 是两处。","tags":["机场"]},
-  {"id":50,"island":0,"layer":1,"art":12,"lat":18.318803,"lng":-65.771331,"name":"La Coca Falls","area":"El Yunque","note":"从公路旁观景区就能看到瀑布沿黑色石壁落下。湿滑时不攀爬，是否停留按向导和现场开放情况决定。","tags":["瀑布","雨林"],"address":"PR-191, El Yunque National Forest, Río Grande, PR","approx":true},
-  {"id":51,"island":0,"layer":2,"art":12,"lat":18.312409,"lng":-65.770243,"name":"Yokahú Tower","area":"El Yunque","note":"晴天登高看树冠和远处海岸，云低时能近看山林。先确认瞭望塔开放情况，跟团路线由向导决定。","tags":["观景塔","树冠"],"address":"PR-191, El Yunque National Forest, Río Grande, PR","approx":true},
-  {"name":"Mi Pequeño San Juan","area":"Old San Juan","address":"152 C. de la Fortaleza, San Juan, 00901, Puerto Rico","lat":18.464704,"lng":-66.116627,"layer":3,"tags":["纪念品","迷你彩门"],"note":"把老城门面做成彩色陶瓷小门，还能问店家能否题字。","source":"https://wanderlog.com/place/details/821844/mi-pequeño-san-juan","placeId":"ChIJoWZ1acduA4wRQk2qXD6Jq8I","island":0,"id":52,"guide":true,"art":0,"score":4.8,"count":43,"review":"https://wanderlog.com/place/details/821844/mi-pequeño-san-juan"},
-  {"name":"The Poet's Passage","area":"Old San Juan","address":"203 C. de la Cruz, San Juan, 00901, Puerto Rico","lat":18.465164,"lng":-66.116158,"layer":3,"tags":["艺文小店","诗集与画作"],"note":"逛诗人 Lady Lee Andrews 的小店，挑诗集和画作。","source":"https://www.poetspassage.com/","placeId":"ChIJFxLoOMduA4wRA9MxPcyijKU","island":0,"id":53,"guide":true,"art":20,"score":4.8,"count":510,"review":"https://wanderlog.com/place/details/534/the-poets-passage"},
-  {"name":"Spicy Caribbee","area":"Old San Juan","address":"154 Calle del Cristo, San Juan, 00901, Puerto Rico","lat":18.465464,"lng":-66.118219,"layer":3,"tags":["香料铺","加勒比辣酱"],"note":"看辣酱、调味粉和热带果酱，遇到试吃先尝再买。","source":"https://www.spicycaribbee.com/","placeId":"ChIJHU-jprhuA4wRtd7pwb7J9wQ","island":0,"id":54,"guide":true,"art":18,"score":4.6,"count":99,"review":"https://wanderlog.com/place/details/3939969/spicy-caribbee"},
-  {"name":"Café Cuatro Sombras","area":"Old San Juan","address":"259 C. del Recinto Sur, San Juan, 00901, Puerto Rico","lat":18.464325,"lng":-66.114336,"layer":0,"tags":["咖啡","番石榴酥卷"],"note":"点一杯短拿铁 cortadito，配番石榴奶酪酥卷。","source":"https://cuatrosombras.com/","placeId":"ChIJ_Zna5sZuA4wR3UTMa4ystWU","island":0,"id":55,"guide":true,"art":30,"score":4.5,"count":2650,"review":"https://wanderlog.com/place/details/114613/café-cuatro-sombras"},
-  {"name":"Marmalade","area":"Old San Juan","address":"317 C. de la Fortaleza, San Juan, 00901, Puerto Rico","lat":18.465609,"lng":-66.113317,"layer":0,"tags":["精致晚餐","松露白豆汤"],"note":"品鉴菜单里的招牌是松露白豆浓汤，适合提前订位。","source":"https://www.marmaladepr.com/","placeId":"ChIJYXyNtcZuA4wRNttsW6Mi8gQ","island":0,"id":56,"guide":true,"art":28,"score":4.8,"count":2130,"review":"https://wanderlog.com/place/details/808496/marmalade"},
-  {"name":"El Batey Bar","area":"Old San Juan","address":"101 Calle del Cristo, San Juan, 00901, Puerto Rico","lat":18.46631,"lng":-66.118213,"layer":5,"tags":["老酒吧","Medalla 啤酒"],"note":"涂鸦墙、旧唱片和名片吊灯，点瓶冰镇本地啤酒。","source":"https://wanderlog.com/place/details/770075/el-batey-bar","placeId":"ChIJC20ScTFvA4wRgONxH2uoaEw","island":0,"id":57,"guide":true,"art":19,"score":4.7,"count":572,"review":"https://wanderlog.com/place/details/770075/el-batey-bar"},
-  {"name":"El Bar Bero","address":"1507 C. Loíza, San Juan, 00911, Puerto Rico","lat":18.452051,"lng":-66.062991,"layer":5,"area":"Calle Loíza","tags":["鸡尾酒","烟熏古典","理发店"],"note":"坐在复古理发椅旁，问问调酒师有没有 Barrilito 烟熏古典。","source":"https://wanderlog.com/place/details/470035/el-bar-bero","island":0,"id":58,"guide":true,"art":24,"score":4.8,"count":213,"review":"https://wanderlog.com/place/details/470035/el-bar-bero","placeId":"ChIJAfgAP09vA4wRHOyXXkRpj1Q"},
-  {"name":"JungleBird","address":"254 C. Canals, San Juan, 00907, Puerto Rico","lat":18.450008,"lng":-66.070213,"layer":5,"area":"La Placita","tags":["鸡尾酒","朗姆","发酵菠萝"],"note":"问问有没有 Tepache Colada，发酵菠萝搭朗姆酒和椰浆。","source":"https://wanderlog.com/place/details/409408/junglebird","island":0,"id":59,"guide":true,"art":9,"score":4.6,"count":526,"review":"https://wanderlog.com/place/details/409408/junglebird","placeId":"ChIJUVMJHjZvA4wRIUQb1ZqoIMM"},
-  {"name":"La Penúltima","address":"1359 Av. Juan Ponce de León, San Juan, 00907, Puerto Rico","lat":18.44864,"lng":-66.071485,"layer":5,"area":"Santurce","tags":["鸡尾酒","芝麻马天尼","咖啡古典"],"note":"喜欢坚果香就试芝麻马天尼，想喝波本可选咖啡古典。","source":"https://www.barpenultima.com/menu","island":0,"id":60,"guide":true,"art":24,"score":4.6,"count":626,"review":"https://wanderlog.com/place/details/409407/la-penúltima","placeId":"ChIJOdT95jVvA4wRjkdVb7BeV00"},
-  {"name":"Electroshock","address":"1811 C. Loíza, San Juan, 00911, Puerto Rico","lat":18.451514,"lng":-66.058574,"layer":3,"area":"Calle Loíza","tags":["古着","黑胶","本地设计"],"note":"翻八九十年代的旧 T 恤、黑胶唱片，再挑当地设计师做的配饰。","source":"https://wanderlog.com/place/details/409416/electroshock","island":0,"id":61,"guide":true,"art":19,"score":4.6,"count":154,"review":"https://wanderlog.com/place/details/409416/electroshock","placeId":"ChIJH5Vx3k9vA4wRFG6lvlK5MAE"},
-  {"name":"LUCA","address":"750 Av. Manuel Fernández Juncos, San Juan, 00907, Puerto Rico","lat":18.452589,"lng":-66.084441,"layer":3,"area":"Miramar","tags":["首饰","纯银","设计店"],"note":"看极简银饰和细链，耳环、戒指、吊坠都值得慢慢挑。","source":"https://www.universoluca.com/","island":0,"id":62,"guide":true,"art":18,"score":4.9,"count":35,"review":"https://wanderlog.com/place/details/1117258/luca","placeId":"ChIJaelRFMduA4wR6_eXJQTwUjY"},
-  {"name":"Kasalta","address":"1966 Av. McLeary, San Juan, 00911, Puerto Rico","lat":18.45214,"lng":-66.054857,"layer":0,"area":"Ocean Park","tags":["面包店","番石榴酥","古巴三明治"],"note":"来份番石榴芝士酥配咖啡，想吃咸口就点古巴三明治。","source":"https://wanderlog.com/place/details/26450/kasalta","island":0,"id":63,"guide":true,"art":27,"score":4.3,"count":4775,"review":"https://wanderlog.com/place/details/26450/kasalta","placeId":"ChIJkQd9gFBvA4wRA0dJC6XSatw"},
-  {"name":"La Cueva del Mar | Calle Loíza","address":"1904 Calle Loíza, San Juan, PR 00911","lat":18.451195,"lng":-66.057547,"layer":0,"area":"Calle Loíza","tags":["海鲜","炸鱼塔可","蟹肉馅饼"],"note":"先点鱼肉塔可和蟹肉炸馅饼，试试蘸牛油果辣酱。","source":"https://wanderlog.com/place/details/470576/la-cueva-del-mar--calle-lo%C3%ADza","island":0,"id":64,"guide":true,"art":8,"score":4.5,"count":3597,"review":"https://wanderlog.com/place/details/470576/la-cueva-del-mar--calle-loíza","placeId":"ChIJm0YwI1BvA4wRrHOojO9rGhg"},
-  {"name":"Vianda","address":"1413 PR-25, San Juan, 00907, Puerto Rico","lat":18.447909,"lng":-66.070495,"layer":0,"area":"Santurce","tags":["时令菜","黑蒜大蕉泥","椰香虾饼"],"note":"十二月菜单可试椰香虾馅 arepa，搭黑蒜、腌洋葱和大蕉泥。","source":"https://www.viandapr.com/menu","island":0,"id":65,"guide":true,"art":4,"score":4.8,"count":686,"review":"https://wanderlog.com/place/details/26457/vianda","placeId":"ChIJibSd8TVvA4wRSnVVJCgwE4M"},
-  {"name":"Cocina al Fondo","address":"658 C. San Juan, San Juan, 00907, Puerto Rico","lat":18.451179,"lng":-66.077389,"layer":0,"area":"Santurce","tags":["创意菜","炸芋饼","咸鳕鱼"],"note":"炸芋饼上铺咸鳕鱼沙拉，配哈瓦那辣椒蛋黄酱。周一、二休。","source":"https://www.cocinaalfondo.com/menu-eng","island":0,"id":66,"guide":true,"art":28,"score":4.7,"count":756,"review":"https://wanderlog.com/place/details/409406/cocina-al-fondo","placeId":"ChIJRyAqOj1vA4wR7MK3ms5hOY4"},
-  {"name":"Castillo San Cristóbal","area":"Old San Juan","address":"501 Calle Norzagaray, San Juan, 00901, Puerto Rico","lat":18.467365,"lng":-66.111008,"layer":6,"tags":["城堡","联票","$10"],"note":"走拱廊和地道，登高看老城。与 El Morro 共用 24 小时票。","source":"https://www.nps.gov/saju/planyourvisit/fees.htm","placeId":"ChIJDblZxcNuA4wRbSV3VbkJ5dM","island":0,"id":67,"guide":true,"art":14,"score":4.8,"count":8494,"review":"https://wanderlog.com/place/details/522/castillo-san-cristóbal"},
-  {"name":"Museo de las Américas","area":"Old San Juan","address":"C. Beneficencia, San Juan, 00901, Puerto Rico","lat":18.467725,"lng":-66.120186,"layer":6,"tags":["民俗馆","木雕","$8"],"note":"在旧军营看泰诺文化和木雕圣像。周二至周五 12–13 时休馆。","source":"https://www.museolasamericas.org/horario-costos-localizacion/","placeId":"ChIJdR3iJL9uA4wRkwh6Yd-6pFA","island":0,"id":68,"guide":true,"art":17,"score":4.6,"count":862,"review":"https://wanderlog.com/place/details/545/museo-de-las-americas"},
-  {"name":"Museo de Arte de Puerto Rico","area":"Santurce","address":"299 Avenida José de Diego, San Juan, 00909, Puerto Rico","lat":18.448276,"lng":-66.066284,"layer":6,"tags":["美术馆","雕塑园","$20"],"note":"从波多黎各绘画逛到雕塑园。周四 17:00–20:00 通常免费，先查馆讯。","source":"https://mapr.org/en/planifica-tu-visita/","placeId":"ChIJGYZKTeNoA4wR6HGDU33r-LU","island":0,"id":69,"guide":true,"art":20,"score":4.7,"count":2457,"review":"https://wanderlog.com/place/details/535/museo-de-arte-de-puerto-rico"},
-  {"name":"Museo Casa Blanca","area":"Old San Juan","address":"1 C. de San Sebastián, San Juan, 00901, Puerto Rico","lat":18.466402,"lng":-66.120072,"layer":6,"tags":["历史宅邸","花园"],"note":"沿 San Sebastián 街走到西端，找小门进庭院。先查室内展厅开放情况。","source":"https://sanjuanpuertorico.com/casa-blanca-museum-old-viejo-san-juan/","placeId":"ChIJ27Ja0rhuA4wRKFXso8d5xmI","island":0,"id":70,"guide":true,"art":0,"score":4.6,"count":718,"review":"https://wanderlog.com/place/details/21431/casa-blanca"},
-  {"name":"La Fortaleza","area":"Old San Juan","address":"63 C. de la Fortaleza, San Juan, 00901, Puerto Rico","lat":18.464106,"lng":-66.11923,"layer":6,"tags":["总督府","免费导览","需预约"],"note":"工作日有英语或西语导览。先申请，收到确认后带有照片的有效证件。","source":"https://www.fortaleza.pr.gov/palacio-de-santa-catalina#recorridos","placeId":"ChIJWTzwjLhuA4wRfAiunz4LVcc","island":0,"id":71,"guide":true,"art":0,"score":4.5,"count":310,"review":"https://wanderlog.com/place/details/21428/la-fortaleza"},
-  {"name":"Puerta de San Juan","area":"Old San Juan","address":"FV8J+354, Caleta de San Juan, San Juan, 00901, Puerto Rico","lat":18.465134,"lng":-66.119533,"layer":6,"tags":["红色城门","海滨步道"],"note":"穿过红门接上城墙外的海滨步道，回城顺坡上行到大教堂。","source":"https://sanjuanpuertorico.com/paseo-del-morro-old-san-juan/","placeId":"ChIJhxdl6rhuA4wRSksPbJ7afN4","island":0,"id":72,"guide":true,"art":14,"score":4.8,"count":3342,"review":"https://wanderlog.com/place/details/21429/puerta-de-san-juan"},
-  {"name":"Catedral Basílica Menor de San Juan Bautista","area":"Old San Juan","address":"151 Calle del Cristo, San Juan, 00901, Puerto Rico","lat":18.465918,"lng":-66.117961,"layer":6,"tags":["大教堂","历史建筑"],"note":"看拱顶与庞塞·德莱昂的陵墓。遇弥撒先在外面参观。","source":"https://sanjuanpuertorico.com/catedral-basilica-menor-de-san-juan-bautista/","placeId":"ChIJk7zeV8duA4wRMAYEkUjE_M0","island":0,"id":73,"guide":true,"art":21,"score":4.8,"count":2846,"review":"https://wanderlog.com/place/details/544/catedral-basilica-menor-de-san-juan-bautista"},
-  {"name":"Iglesia San José","area":"Old San Juan","address":"FV9J+4G2, Calle del Cristo, San Juan, 00901, Puerto Rico","lat":18.46757,"lng":-66.118483,"layer":6,"tags":["哥特教堂","壁画"],"note":"修复时发现早期壁画和壁龛。参观时避开礼拜。","source":"https://sanjuanpuertorico.com/iglesia-de-san-jose-san-juan-puerto-rico/","placeId":"ChIJp7VMVABvA4wRU1EdGEhQ9rw","island":0,"id":74,"guide":true,"art":21,"score":4.9,"count":21,"review":"https://wanderlog.com/place/details/17167469/iglesia-san-josé"},
-  {"name":"Museo del Mar","area":"Old San Juan","address":"360 C. de San Francisco, San Juan, 00901, Puerto Rico","lat":18.466328,"lng":-66.112819,"layer":6,"tags":["航海馆","船模","购票"],"note":"小馆里有老式航海仪、精细船模和来自不同船只的救生圈。","source":"https://wanderlog.com/place/details/124154/museo-del-mar","placeId":"ChIJ2Xw_T8FuA4wRXG5tMaU4MN4","island":0,"id":75,"guide":true,"art":3,"score":4.8,"count":316,"review":"https://wanderlog.com/place/details/124154/museo-del-mar"},
-  {"name":"Museo de San Juan","area":"Old San Juan","address":"150 Calle Norzagaray 3er piso, San Juan, 00901, Puerto Rico","lat":18.468023,"lng":-66.11749,"layer":6,"tags":["城市博物馆","老市场"],"note":"老市场改成的市史馆，周六可顺路看内院的农夫市集。","source":"https://sanjuanpuertorico.com/old-san-juan-things-to-do-places-to-visit/","placeId":"ChIJNcsKkMBuA4wRbo3gvM4rNkc","island":0,"id":76,"guide":true,"art":22,"score":4.6,"count":443,"review":"https://wanderlog.com/place/details/21444/museo-de-san-juan"},
-  {"name":"Cementerio Santa María Magdalena de Pazzis","area":"Old San Juan","address":"FV9J+R4R, Cemetery St, San Juan, 00901, Puerto Rico","lat":18.469611,"lng":-66.119724,"layer":6,"tags":["滨海墓园","远眺"],"note":"在 El Morro 草坪边俯瞰白色墓碑和红顶小堂，保持安静。","source":"https://sanjuanpuertorico.com/santa-maria-magdalena-de-pazzis-cemetery/","placeId":"ChIJNQHkq79uA4wR9MMNmmlPxLY","island":0,"id":77,"guide":true,"art":23,"score":4.7,"count":259,"review":"https://wanderlog.com/place/details/537/cementerio-santa-maría-magdalena-de-pazzis"},
-  {"id":78,"name":"DoubleTree by Hilton San Juan","address":"105 Avenida José de Diego, San Juan, PR 00911","island":0,"lat":18.4512618,"lng":-66.0646577,"layer":4,"art":0,"area":"Santurce","note":"原场次参考上车点。雨林团仍在等改期回复，新集合点尚未确定，请以新订单和向导通知为准。","source":"https://zh.airbnb.com/experiences/556794","tags":["酒店","旧集合参考"]},
-  {"name":"Los Pinos Café Calle Loíza","address":"2054 C. Loíza, San Juan, PR 00911","lat":18.4499472,"lng":-66.0520833,"phone":"+17876998554","area":"Calle Loíza","layer":0,"tags":["24 小时","大蕉泥","三明治"],"note":"选 2054 号这家。想吃热的先问有没有炸猪肉配蒜香大蕉泥，赶时间可以打包三明治。","source":"https://los-pinos-cafe-calle-loiza.placejoys.com/menu","source2":"https://www.openstreetmap.org/node/12840356001","hours":"每天 24 小时","id":79,"island":0,"guide":true,"art":27,"late":true},
-  {"name":"SuperMax De Diego","address":"114 Av. José de Diego, San Juan, PR 00911","lat":18.4514241,"lng":-66.0649228,"phone":"+17877231611","area":"De Diego","layer":3,"tags":["24 小时超市","即食餐","水"],"note":"超市标注全天营业，适合买冷藏即食餐、水和明早的水果。深夜热食柜未确认。","source":"https://www.openstreetmap.org/node/5020685837","source2":"https://www.supermaxonline.com/servicios.html","hours":"每天 24 小时","id":80,"island":0,"guide":true,"art":32,"late":true},
-  {"name":"Degetau Sea Food Restaurant","lat":18.44782,"lng":-66.052499,"area":"Calle Degetau","address":"224 C. Degetau, San Juan, 00911, Puerto Rico","layer":0,"tags":["海鲜","周一营业至次日 02:00","先问厨房"],"note":"第三方资料显示周一营业到周二凌晨 2 点。厨房可能提前收单，先打电话问是否还能点热食。","source":"https://wanderlog.com/place/details/2084338/degetau-sea-food-restaurant","phone":"+19392040437","id":81,"island":0,"guide":true,"art":6,"late":true},
-  {"name":"Walmart San Juan Supercenter","address":"701 Avenida Roberto H. Todd, San Juan, PR 00907","area":"Santurce","island":0,"lat":18.447722,"lng":-66.076049,"layer":3,"art":32,"tags":["水鞋","06:00 开门"],"phone":"+17876415600","source":"https://www.walmart.com/store/5803-san-juan-pr/shoe-store","note":"San Juan 5803 号店，06:00 开门。鞋部列有男女水鞋，先电话确认三人的尺码和库存。选包脚、防滑款，按向导要求购买。","id":82},
-  {"name":"Mamacita’s Restaurant & Bar","address":"64 Cll Castelar, Culebra, PR 00775","area":"Dewey","island":2,"lat":18.302082,"lng":-65.300236,"layer":0,"art":6,"tags":["椰蓉虾","海鲜木薯泥","水边"],"phone":"+17877420090","source":"https://www.eatatmamacitas.com/menu","placeId":"ChIJVXK_f9jpBIwRDdO57wNh5Ps","note":"Dewey 彩桥旁的水边餐厅，离码头步行约 5–10 分钟。可以分椰蓉虾、海鲜木薯泥和整尾炸红鲷鱼。官网列每日 13:00 开门。","id":83},
-  {"name":"Culebra Coffee","address":"2 Cll Pedro Marquez, Culebra, PR 00775","area":"Dewey","island":2,"lat":18.301804,"lng":-65.302175,"layer":0,"art":4,"tags":["咖啡","三明治"],"placeId":"ChIJr3zvZUvpBIwREJyEgaUxzZI","source":"https://wanderlog.com/place/details/2903721/culebra-coffee","note":"离码头步行约两分钟。适合买拿铁、三明治或等船时歇脚，当天开门时间以店家为准。","id":84},
-  {"name":"Humberto Vidal","address":"1953 Calle Loíza, San Juan, PR 00911","area":"Calle Loíza","island":0,"lat":18.4511466,"lng":-66.0557494,"layer":3,"art":32,"tags":["鞋店","水鞋"],"phone":"+17872684668","source":"https://humbertovidal.com/products/mens-soleao-water-shoe-with-velcro","note":"离民宿近。官网有防滑水鞋，门店时间和鞋码需电话确认。","id":85},
-  {"id":86,"name":"San Juan Marriott Resort & Stellaris Casino","address":"1309 Ashford Avenue, San Juan, PR 00907","island":0,"lat":18.456027,"lng":-66.070342,"layer":4,"art":0,"area":"Condado","tags":["V 岛夜游","上车点"],"note":"I VENTURES 的圣胡安接送方案列周五 10:45 在酒店正门外上车。提前到门外等候，具体时间以订单为准。","source":"https://www.iventurescaribbean.com/vieques-biobay-ferry-day-trip-san-juan"}
+  {"name":"Café Manolín Old San Juan","area":"Old San Juan","address":"251 C. de San Justo, San Juan, 00901, Puerto Rico","lat":18.464935,"lng":-66.115189,"layer":0,"tags":["家常菜","Mofongo"],"note":"老城的家常菜馆，长吧台旁还保留着一排复古餐椅。招牌有鸡肉配蒜香大蕉泥（mofongo）和带骨猪排。","source":"https://cafemanolinoldsanjuan.com/","placeId":"ChIJNfN7IsduA4wReJi2FAVLAv0","island":0,"id":0,"guide":true,"art":4,"score":4.6,"count":4309,"review":"https://wanderlog.com/place/details/430578/café-manolín-old-san-juan"},
+  {"name":"Princesa - Cocina Cultura","area":"Old San Juan","address":"2 Paseo De La Princesa, Calle Shurmberg, San Juan, 00901, Puerto Rico","lat":18.463633,"lng":-66.116749,"layer":0,"tags":["庭院晚餐","脆皮五花肉"],"note":"老城墙旁的餐厅，庭院餐桌设在树荫下。菜单上有脆炸五花肉、三奶蛋糕和朗姆鸡尾酒。","source":"https://www.princesapr.com/","placeId":"ChIJZX1SdsduA4wRLLxibo1u_WQ","island":0,"id":1,"guide":true,"art":7,"score":4.6,"count":2823,"review":"https://wanderlog.com/place/details/737290/princesa-cocina-cultura"},
+  {"name":"Chocobar Cortés","area":"Old San Juan","address":"210 C. de San Francisco, San Juan, 00901, Puerto Rico","lat":18.465632,"lng":-66.115556,"layer":0,"tags":["早午餐","巧克力烤芝士"],"note":"这家早午餐店把巧克力也用进咸食里。招牌烤三明治夹着融化的芝士和巧克力，饮品有热可可和巧克力奶昔。","source":"https://wanderlog.com/place/details/538/chocobar-cortés","placeId":"ChIJ-3rDMcduA4wRgPxPq5_A1e0","island":0,"id":2,"guide":true,"art":25,"score":4.7,"count":8571,"review":"https://wanderlog.com/place/details/538/chocobar-cortés"},
+  {"name":"Deaverdura","area":"Old San Juan","address":"200 Sol St, San Juan, 00901, Puerto Rico","lat":18.466798,"lng":-66.116542,"layer":0,"tags":["家常菜","烤猪肩"],"note":"主打波多黎各家常菜。综合拼盘把慢烤猪肩、炸大蕉和红豆饭盛在一盘，另配香菜青柠酱。","source":"https://wanderlog.com/place/details/845992/deaverdura","placeId":"ChIJdQ7QtsBuA4wRvBCbzVtGQGQ","island":0,"id":3,"guide":true,"art":7,"score":4.3,"count":3139,"review":"https://wanderlog.com/place/details/845992/deaverdura"},
+  {"name":"Casita Miramar","address":"605 Av. Miramar, San Juan, 00907, Puerto Rico","lat":18.455823,"lng":-66.085108,"layer":0,"area":"Miramar","tags":["本地菜","红酒炖山羊","朗姆排骨"],"note":"老旅馆里的波多黎各餐厅。红酒慢炖山羊肉和烟熏猪肋排是两道特色菜，肋排刷了蜂蜜和 Barrilito 朗姆酒调成的酱汁。周二休息。","source":"https://www.casita-miramar.com/ourmenu","island":0,"id":4,"guide":true,"art":7,"score":4.5,"count":3708,"review":"https://wanderlog.com/place/details/430650/casita-miramar","placeId":"ChIJ_wl9dy9vA4wReA-OeIhk7uc"},
+  {"name":"La Casita Blanca","address":"351 C. Tapia, San Juan, 00912, Puerto Rico","lat":18.44338,"lng":-66.053687,"layer":0,"area":"Villa Palmeras","tags":["家常菜","鳕鱼煎饼","大蕉汤"],"note":"老宅里的家常菜馆，开餐时会送上薄脆的鳕鱼煎饼和大蕉汤。主菜写在当天的黑板上，周二休息。","source":"https://www.casita-blanca.com/","island":0,"id":5,"guide":true,"art":6,"score":4.5,"count":4146,"review":"https://wanderlog.com/place/details/56305/la-casita-blanca","placeId":"ChIJkYDYclNvA4wRbJpiYMKzERQ"},
+  {"name":"Bebo's Café","address":"1600 C. Loíza, San Juan, 00911, Puerto Rico","lat":18.451725,"lng":-66.062721,"layer":0,"area":"Calle Loíza","tags":["家常菜","蒜香大蕉泥","炸木薯球"],"note":"洛伊萨街的家常菜馆。大蕉泥配慢炖手撕牛肉（ropa vieja），炸木薯球里裹着融化的芝士。","source":"https://wanderlog.com/place/details/804115/bebos-caf%C3%A9","island":0,"id":6,"guide":true,"art":4,"score":4.5,"count":9320,"review":"https://wanderlog.com/place/details/804115/bebos-café","placeId":"ChIJ2zw2FE9vA4wRttWZtvBaYdI"},
+  {"name":"Santaella","address":"219 C. Canals, San Juan, 00907, Puerto Rico","lat":18.450087,"lng":-66.069868,"layer":0,"area":"La Placita","tags":["聚餐","烤章鱼","金枪鱼塔可"],"note":"餐厅面向室内花园，菜单以小盘菜见长。烤章鱼配烟熏红椒粉、小土豆和香肠，迷你金枪鱼塔可则配牛油果酱。","source":"https://www.josesantaella.com/menus/","island":0,"id":7,"guide":true,"art":29,"score":4.5,"count":1881,"review":"https://wanderlog.com/place/details/369823/santaella","placeId":"ChIJXU0w50lvA4wRK09bRkrSAqI"},
+  {"id":8,"island":0,"layer":0,"art":8,"lat":18.454,"lng":-65.973,"name":"Kiosko El Boricua","area":"Piñones","note":"Piñones 海岸的炸物摊，特色是蟹肉炸饼和夹章鱼馅的 arepa。人均约 10–20 美元。","tags":["海边小吃","蟹肉炸饼"]},
+  {"id":9,"island":0,"layer":0,"art":7,"lat":18.127,"lng":-66.073,"name":"El Rancho Original","area":"Guavate","note":"Guavate 山区「烤猪肉公路」上的餐厅。招牌是带脆皮的烤猪肉（lechón），常搭配鸽豆饭。","tags":["脆皮烤猪","鸽豆饭"]},
+  {"id":10,"island":0,"layer":1,"art":12,"lat":18.302,"lng":-65.785,"name":"El Yunque National Forest","area":"Río Grande","note":"云雀国家森林以热带雨林、山溪和瀑布闻名，溪谷通行受水位影响。图钉仅标示森林区域，雨林团改期和新集合点尚未确认。","source":"https://zh.airbnb.com/experiences/556794","tags":["雨林","改期待回复"],"address":"Sierra de Luquillo, Río Grande, Puerto Rico","approx":true},
+  {"id":11,"island":0,"layer":1,"art":15,"lat":18.3654071,"lng":-65.6251796,"name":"Laguna Grande","area":"Fajardo","note":"红树林水道通往荧光泻湖，浮游生物受水流扰动时会发出蓝光。图钉标示 Kayak Village 集合区，各团签到点以订单为准。","tags":["荧光海","红树林"],"address":"Kayak Village, PR-987, Las Croabas, Fajardo, PR 00738","source":"https://accesstourspr.com/product/fajardo-bio-bay-night-kayaking-tour"},
+  {"id":12,"island":0,"layer":1,"art":15,"lat":17.975,"lng":-67.047,"name":"La Parguera","area":"Lajas","note":"主岛西南岸的渔村，以夜间乘船观赏生物荧光闻名。从圣胡安出发的往返团约需 9 小时，接送范围因团而异。","tags":["荧光海","夜间船游"]},
+  {"id":13,"island":0,"layer":1,"art":13,"lat":18.466722,"lng":-66.086675,"name":"Escambrón","area":"San Juan","note":"圣胡安市区的海滩，风浪平缓时近岸礁石间能看到鱼群。游泳和浮潜受海滩旗示及离岸流警报限制。","tags":["近城海滩","浮潜"],"address":"Balneario El Escambrón, San Juan, PR 00901","approx":true},
+  {"id":14,"island":0,"layer":2,"art":0,"lat":18.4678,"lng":-66.1166,"name":"Calle Sol","area":"Old San Juan","note":"Calle Sol 和相邻的 Calle Luna 是老城两条平行的街道。彩色外墙、窄阳台和木百叶窗沿坡道排开。","tags":["老城","彩色街巷"]},
+  {"name":"Castillo San Felipe del Morro","area":"Old San Juan","address":"501 Calle Norzagaray, San Juan, 00901, Puerto Rico","lat":18.470628,"lng":-66.12392,"layer":6,"tags":["海角古堡","联票","$10"],"note":"古堡扼守圣胡安湾入口，灯塔与石砌岗亭面向大西洋。成人联票 24 小时内也可进入 San Cristóbal 城堡。","source":"https://www.nps.gov/saju/planyourvisit/fees.htm","placeId":"ChIJuWLC2b1uA4wRI18mdUpCAGo","island":0,"id":15,"guide":true,"art":14,"score":4.8,"count":17056,"review":"https://wanderlog.com/place/details/137/castillo-san-felipe-del-morro"},
+  {"id":16,"island":0,"layer":2,"art":1,"lat":18.463481,"lng":-66.11644,"name":"Paseo de la Princesa","area":"Old San Juan","note":"老城墙外的林荫步道，临海一端是 Raíces 雕塑喷泉。傍晚从这里能看到夕阳下的石墙与圣胡安湾。","address":"FV7M+9CV, Paseo de la Princesa, San Juan, 00901, Puerto Rico","placeId":"ChIJs9vyO8tvA4wRMEGD123Fq8A","tags":["海滨步道","雕塑喷泉"]},
+  {"id":17,"island":0,"layer":2,"art":0,"lat":18.451207,"lng":-66.080146,"name":"Calle Cerra","area":"Santurce","note":"桑图尔塞街头艺术集中的一条街，大幅壁画覆盖沿街楼房的整面外墙。图钉位于 Manuel Fernández Juncos 大道路口。","tags":["街头艺术","壁画"],"address":"Calle Cerra & Av. Manuel Fernández Juncos, Santurce, San Juan, PR 00907","source":"https://www.openstreetmap.org/way/22229488"},
+  {"id":18,"island":0,"layer":2,"art":1,"lat":18.454874,"lng":-66.058164,"name":"Ocean Park Beach","area":"San Juan","note":"Ocean Park 住宅区外是一片面向大西洋的开阔沙滩。海岸迎风，存在离岸流风险。","tags":["海景","沙滩"],"address":"Ocean Park, San Juan, PR 00911","approx":true},
+  {"name":"Librería Laberinto","area":"Old San Juan","address":"251 Calle de la Cruz, San Juan, 00901, Puerto Rico","lat":18.464695,"lng":-66.11605,"layer":3,"tags":["独立书店","本地文学"],"note":"老城的独立书店，选书以西班牙语作品为主。书架上有波多黎各作家的诗集、小说和本地历史读物。","source":"https://librerialaberintopr.com/","island":0,"id":19,"guide":true,"art":16,"score":4.9,"count":470,"review":"https://wanderlog.com/place/details/1472983/librer%C3%ADa-laberinto-viejo-san-juan","placeId":"ChIJdx43EsduA4wR0ca3ZSIE-zQ"},
+  {"name":"Puerto Rican Art & Crafts","area":"Old San Juan","address":"204 C. de la Fortaleza, San Juan, 00901, Puerto Rico","lat":18.464947,"lng":-66.115655,"layer":3,"tags":["本地手作","彩绘面具"],"note":"店里陈列波多黎各艺术家的手作。最醒目的是多角彩绘节庆面具（vejigante），另有木雕、版画和手工首饰。","source":"https://wanderlog.com/place/details/56317/puerto-rican-art--crafts","placeId":"ChIJXcJJPMduA4wRXmv7RYTg_kk","island":0,"id":20,"guide":true,"art":17,"score":4.8,"count":453,"review":"https://wanderlog.com/place/details/56317/puerto-rican-art--crafts"},
+  {"name":"MADMi · Museo de Arte y Diseño de Miramar","area":"Miramar","address":"607 C. Cuevillas, San Juan, 00907, Puerto Rico","lat":18.454781,"lng":-66.083076,"layer":6,"tags":["设计馆","现代主义","$6"],"note":"这座粉红色老宅里的设计馆，展出家具、日用器物与现代工业设计作品。周二至周六 10:00–17:00 开放。","source":"https://www.madmi.org/visita","placeId":"ChIJ1fOU6S9vA4wRJEWoDL6Crro","island":0,"id":21,"guide":true,"art":22,"score":4.8,"count":221,"review":"https://wanderlog.com/place/details/143372/madmi-museo-de-arte-y-diseño-de-miramar"},
+  {"id":22,"island":1,"layer":0,"art":10,"lat":18.095405,"lng":-65.473418,"name":"Duffy’s Esperanza","area":"Esperanza","note":"Esperanza 海滨步道旁的餐厅，临海座位能望见码头。菜单有汉堡和炸鱼塔可，店内不接受订位。","tags":["汉堡","炸鱼塔可","海滨步道"],"address":"140 Calle Flamboyán, Esperanza, Vieques, PR 00765","source":"https://www.duffysesperanza.com/"},
+  {"id":23,"island":1,"layer":0,"art":6,"lat":18.095424,"lng":-65.473926,"name":"Bananas","area":"Esperanza","note":"Esperanza 海滨步道一带的餐厅兼酒吧，菜单曾有鱼肉塔可和 Tripleta 汉堡。图钉仅标示街区，确切店址和营业状态待核实。","tags":["海滨餐厅","营业待核实"],"address":"Malecón de Esperanza, Calle Flamboyán, Vieques, PR 00765","approx":true},
+  {"id":24,"island":1,"layer":1,"art":15,"lat":18.1019,"lng":-65.4457,"name":"Mosquito Bay","area":"Vieques","note":"桨划过水面时，海湾里的浮游生物会泛起蓝光，月色越亮越难看清。夜游须由持牌向导带队，湾内禁止游泳，普通日间船票不含夜游返程。","tags":["荧光海","夜划"],"address":"Puerto Mosquito, Vieques, PR 00765","approx":true},
+  {"id":25,"island":1,"layer":1,"art":13,"lat":18.112613,"lng":-65.388332,"name":"Playa La Chiva","area":"Vieques","note":"这片白沙滩又叫 Blue Beach，位于 V 岛自然保护区内。沿海公路有多个入口通往不同的浅湾，道路开放情况与浮潜条件受天气影响。","tags":["保护区","浮潜"],"address":"Vieques National Wildlife Refuge, Vieques, PR 00765","approx":true},
+  {"id":26,"island":1,"layer":2,"art":1,"lat":18.09743,"lng":-65.46144,"name":"Sun Bay","area":"Vieques","note":"V 岛南岸的弧形白沙滩，岸边成排的椰树形成大片树荫。附近偶有野马出没，需保持距离。","tags":["白沙","椰林"],"address":"Balneario Sun Bay, PR-997, Vieques, PR 00765","approx":true},
+  {"id":27,"island":1,"layer":2,"art":0,"lat":18.0953,"lng":-65.4737,"name":"Malecón de Esperanza","area":"Vieques","note":"Esperanza 的海滨步道，一侧是彩色餐馆，另一侧能望见旧码头、停泊的小艇和近岸小岛。","tags":["海滨步道","小镇"],"address":"Calle Flamboyán, Esperanza, Vieques, PR 00765","approx":true},
+  {"id":28,"island":1,"layer":2,"art":1,"lat":18.1087,"lng":-65.4131,"name":"Playa Caracas","area":"Vieques","note":"这片白沙滩也叫 Red Beach，低矮的灌木围出一处小海湾，岸边设有凉亭。海滩位于自然保护区内，通行取决于园区道路开放情况。","tags":["白沙","保护区"],"address":"Vieques National Wildlife Refuge, Vieques, PR 00765","approx":true},
+  {"id":29,"island":2,"layer":0,"art":6,"lat":18.30224,"lng":-65.29935,"name":"Dinghy Dock Restaurant","area":"Dewey","note":"Dewey 港湾边的餐厅，临水座位旁就是停泊的小艇。主打烤鱼、汉堡和鸡尾酒，鱼鲜供应和厨房收单时间以当天为准。","tags":["水边餐厅","烤鱼","鸡尾酒"],"address":"Dewey, Culebra, PR 00775","approx":true},
+  {"id":30,"island":2,"layer":0,"art":8,"lat":18.30331,"lng":-65.30026,"name":"Zaco’s Tacos","area":"Dewey","note":"Dewey 小镇的墨西哥风味餐馆，主打塔可和玛格丽塔鸡尾酒。每周特餐曾推出蟹肉鲜虾玉米片，官网列明周三休息。","tags":["塔可","周三休息","玛格丽塔"],"address":"Dewey, Culebra, PR 00775","approx":true},
+  {"id":31,"island":2,"layer":1,"art":13,"lat":18.31832,"lng":-65.31808,"name":"Playa Tamarindo","area":"Culebra","note":"近岸礁石之间分布着海草床，水面平静时可见鱼群，偶尔有海龟觅食。浮潜时须与海龟保持距离，不追逐或触碰。","tags":["浮潜","海草床"],"address":"Playa Tamarindo, Culebra, PR 00775","approx":true},
+  {"id":32,"island":2,"layer":2,"art":1,"lat":18.3301,"lng":-65.32085,"name":"Playa Flamenco","area":"Culebra","note":"C 岛西北岸的月牙形白沙滩，近岸海水呈浅蓝色，沙滩后方有小吃摊。图钉位于 A 区附近，游泳条件以现场旗示为准。","tags":["白沙海滩","浅蓝海湾"],"address":"Playa Flamenco, PR-251, Culebra, PR 00775","approx":true},
+  {"id":33,"island":2,"layer":2,"art":0,"lat":18.302198,"lng":-65.299843,"name":"Dewey","area":"Culebra","note":"C 岛的港口小镇。彩桥横跨水道，渡轮码头、咖啡馆和临水餐厅集中在桥两侧的街巷里。","tags":["彩桥","港口小镇"],"address":"Puente de Culebra, Calle Castelar, Culebra, PR 00775","source":"https://www.openstreetmap.org/way/1135962106"},
+  {"id":34,"island":2,"layer":2,"art":1,"lat":18.323,"lng":-65.255,"name":"Playa Zoni","area":"Culebra","note":"C 岛东北岸较清静的沙滩，晴天能望见离岸小岛。岸边树荫和公共设施较少，返程接驳有限。","tags":["安静海岸","远眺小岛"],"address":"Playa Zoni, Culebra, PR 00775","approx":true},
+  {"id":35,"island":2,"layer":1,"art":13,"lat":18.303187,"lng":-65.310431,"name":"Playa Melones","area":"Culebra","note":"距 Dewey 约一公里的西向海滩，近岸礁石间栖息着多种鱼类，傍晚能望见海上日落。岸边碎石多且湿滑。","tags":["礁石海岸","日落"],"address":"Playa Melones, Culebra, PR 00775","approx":true},
+  {"id":36,"island":0,"layer":4,"art":3,"lat":18.2299683,"lng":-65.6183551,"name":"Ceiba Ferry Terminal","area":"Ceiba","note":"主岛往返 C 岛和 V 岛的渡轮码头。从 Ocean Park 乘车约需 75–90 分钟，船公司建议至少提前一小时到港。","tags":["渡轮","主岛码头"],"address":"Marina Dr, Roosevelt Roads, Ceiba, PR 00735","source":"https://www.puertoricoferry.com/en/routes-schedules/ceiba-vieques/"},
+  {"id":37,"island":1,"layer":4,"art":3,"lat":18.1523725,"lng":-65.4428525,"name":"Vieques Ferry Terminal","area":"Isabel II","note":"V 岛客运码头位于北岸的 Isabel II，往返主岛 Ceiba。到南岸 Esperanza 车程约 20–30 分钟，船公司建议至少提前一小时到港。","tags":["渡轮","北岸码头"],"address":"Calle Morropo, Isabel II, Vieques, PR 00765","source":"https://www.puertoricoferry.com/en/buy-tickets/ceiba-vieques/"},
+  {"id":38,"island":2,"layer":4,"art":3,"lat":18.3010075,"lng":-65.302315,"name":"Culebra Ferry Terminal","area":"Dewey","note":"C 岛的客运码头位于 Dewey，附近有前往 Flamenco 海滩的共享小巴。船公司建议至少提前一小时到港，班次以当日船务公告为准。","tags":["渡轮","岛上接驳"],"address":"Calle Pedro Márquez, Culebra, PR 00775","source":"https://www.puertoricoferry.com/en/buy-tickets/ceiba-culebra/"},
+  {"id":39,"island":1,"layer":4,"art":2,"lat":18.135292,"lng":-65.491621,"name":"VQS Airport","area":"Vieques","note":"V 岛北岸的地区机场，机场代码 VQS。前往南岸 Esperanza 的交通以出租车和租车为主。","tags":["机场","北岸"],"address":"Antonio Rivera Rodríguez Airport, Vieques, PR 00765","approx":true},
+  {"id":40,"island":2,"layer":4,"art":2,"lat":18.311995,"lng":-65.302139,"name":"CPX Airport","area":"Culebra","note":"C 岛的小型机场，位于 Dewey 北侧。岛上租车公司的机场接驳与取还车时间各不相同。","tags":["机场","岛上接驳"]},
+  {"id":41,"island":0,"layer":2,"art":1,"lat":18.362,"lng":-67.271,"name":"Faro de Punta Higüero","area":"Rincón","note":"Rincón 西岸岬角上的灯塔，俯瞰冲浪海域。岬角朝西，傍晚能望见海平面上的落日。","tags":["灯塔","日落"]},
+  {"id":42,"island":0,"layer":2,"art":0,"lat":18.012,"lng":-66.614,"name":"Parque de Bombas","area":"Ponce","note":"庞塞市中心广场的旧消防站，木质外墙漆成红黑相间的条纹。馆内陈列老式消防设备。","tags":["老消防站","博物馆"]},
+  {"name":"Café Regina","address":"1705 Calle Loiza Esquina, C. Taft, San Juan, 00911, Puerto Rico","lat":18.451791,"lng":-66.060933,"layer":0,"area":"Calle Loíza","tags":["咖啡","腰果奶拿铁","早午餐"],"note":"洛伊萨街的精品咖啡店，招牌冰拿铁用自制腰果奶、双份浓缩、枫糖和肉桂调制。周一休息。","source":"https://cafereginapr.com/","island":0,"id":43,"guide":true,"art":30,"score":4.6,"count":554,"review":"https://wanderlog.com/place/details/470018/café-regina","placeId":"ChIJ1SzoWTpvA4wR7WKEYmlZLzY"},
+  {"id":44,"island":0,"layer":0,"art":6,"lat":18.38,"lng":-65.732,"name":"La Parrilla","area":"Luquillo","note":"Luquillo 海滨小吃街上的海鲜餐厅，店面靠近主岛东北岸的 Luquillo 海滩。","tags":["海鲜","海滨小吃街"]},
+  {"id":45,"island":0,"layer":1,"art":13,"lat":18.460429,"lng":-66.082771,"name":"Parque de la Laguna del Condado","area":"Condado","note":"Condado 泻湖偶有海牛和海龟出没，只能远观，不可追逐或触碰。Paradise Snorkel PR 的浮潜体验要求能持续游泳，集合位置以向导通知为准。","source":"https://www.airbnb.com/experiences/7134326","tags":["海牛观察","浮潜"],"address":"Avenida Ashford, Condado, San Juan, PR 00907"},
+  {"id":46,"island":0,"layer":5,"art":9,"lat":18.450456,"lng":-66.070546,"name":"La Placita de Santurce","area":"Santurce","note":"白天是传统果蔬市场，入夜后广场四周的餐厅和酒吧热闹起来。周末常有人跟着音乐在街头跳舞。","address":"300 C. dos Hermanos, San Juan, 00909, Puerto Rico","placeId":"ChIJZafB0olvA4wRbI8jAAa_pyA","tags":["夜生活","传统市场"]},
+  {"id":47,"island":0,"layer":3,"art":9,"lat":18.450634,"lng":-66.070424,"name":"El Coco de Luis","area":"La Placita","note":"La Placita 市场一带的售卖亭，目前的营业状态尚未核实。","archived":true,"tags":["售卖亭"]},
+  {"name":"La Factoría","area":"Old San Juan","address":"51 C. de San José, San Juan, 00901, Puerto Rico","lat":18.467206,"lng":-66.117537,"layer":5,"tags":["鸡尾酒","Guanábana Punch"],"note":"老城酒吧里有几间相连的厅，音乐风格各异，深处有萨尔萨舞池。Guanábana Punch 用刺果番荔枝和朗姆酒调制。","source":"https://wanderlog.com/place/details/114589/la-factoría","placeId":"ChIJc9aTvp5oA4wRiQJndEa2cVg","island":0,"id":48,"guide":true,"art":9,"score":4.6,"count":4740,"review":"https://wanderlog.com/place/details/114589/la-factoría"},
+  {"id":49,"island":0,"layer":4,"art":2,"lat":18.456834,"lng":-66.098802,"name":"Isla Grande Airport SIG","area":"San Juan","note":"圣胡安市区的地区机场，设有往返 C 岛的短途航线。机场代码为 SIG，与国际机场 SJU 分属两处。","tags":["机场","岛际航班"]},
+  {"id":50,"island":0,"layer":1,"art":12,"lat":18.318803,"lng":-65.771331,"name":"La Coca Falls","area":"El Yunque","note":"瀑布沿着黑色岩壁倾泻而下，从 PR-191 公路旁的观景区就能看到。岩面常年湿滑，观景区开放情况受天气影响。","tags":["瀑布","雨林"],"address":"PR-191, El Yunque National Forest, Río Grande, PR","approx":true},
+  {"id":51,"island":0,"layer":2,"art":12,"lat":18.312409,"lng":-65.770243,"name":"Yokahú Tower","area":"El Yunque","note":"这座石砌瞭望塔高出雨林树冠，晴天可远眺海岸。低云常遮住远景，登塔受现场开放情况限制。","tags":["观景塔","树冠"],"address":"PR-191, El Yunque National Forest, Río Grande, PR","approx":true},
+  {"name":"Mi Pequeño San Juan","area":"Old San Juan","address":"152 C. de la Fortaleza, San Juan, 00901, Puerto Rico","lat":18.464704,"lng":-66.116627,"layer":3,"tags":["纪念品","迷你彩门"],"note":"店里把老圣胡安的彩色门面缩成一扇扇陶瓷小门，门框、窗格和屋檐都有细致刻画。部分款式可定制题字。","source":"https://wanderlog.com/place/details/821844/mi-pequeño-san-juan","placeId":"ChIJoWZ1acduA4wRQk2qXD6Jq8I","island":0,"id":52,"guide":true,"art":0,"score":4.8,"count":43,"review":"https://wanderlog.com/place/details/821844/mi-pequeño-san-juan"},
+  {"name":"The Poet's Passage","area":"Old San Juan","address":"203 C. de la Cruz, San Juan, 00901, Puerto Rico","lat":18.465164,"lng":-66.116158,"layer":3,"tags":["艺文小店","诗集与画作"],"note":"当地诗人 Lady Lee Andrews 开的书店兼画廊。诗集、画作和手工艺品陈列在一起，店内也有咖啡座。","source":"https://www.poetspassage.com/","placeId":"ChIJFxLoOMduA4wRA9MxPcyijKU","island":0,"id":53,"guide":true,"art":20,"score":4.8,"count":510,"review":"https://wanderlog.com/place/details/534/the-poets-passage"},
+  {"name":"Spicy Caribbee","area":"Old San Juan","address":"154 Calle del Cristo, San Juan, 00901, Puerto Rico","lat":18.465464,"lng":-66.118219,"layer":3,"tags":["香料铺","加勒比辣酱"],"note":"老城的加勒比香料铺。货架上有不同辣度的辣椒酱、混合调味粉和热带水果果酱。","source":"https://www.spicycaribbee.com/","placeId":"ChIJHU-jprhuA4wRtd7pwb7J9wQ","island":0,"id":54,"guide":true,"art":18,"score":4.6,"count":99,"review":"https://wanderlog.com/place/details/3939969/spicy-caribbee"},
+  {"name":"Café Cuatro Sombras","area":"Old San Juan","address":"259 C. del Recinto Sur, San Juan, 00901, Puerto Rico","lat":18.464325,"lng":-66.114336,"layer":0,"tags":["咖啡","番石榴酥卷"],"note":"主打本地烘焙咖啡，店内带小庭院。招牌点心 quesito 把番石榴和奶油芝士卷进酥皮里。","source":"https://cuatrosombras.com/","placeId":"ChIJ_Zna5sZuA4wR3UTMa4ystWU","island":0,"id":55,"guide":true,"art":30,"score":4.5,"count":2650,"review":"https://wanderlog.com/place/details/114613/café-cuatro-sombras"},
+  {"name":"Marmalade","area":"Old San Juan","address":"317 C. de la Fortaleza, San Juan, 00901, Puerto Rico","lat":18.465609,"lng":-66.113317,"layer":0,"tags":["精致晚餐","松露白豆汤"],"note":"老城的品鉴菜单餐厅，以松露白豆浓汤闻名。晚餐接受提前订位。","source":"https://www.marmaladepr.com/","placeId":"ChIJYXyNtcZuA4wRNttsW6Mi8gQ","island":0,"id":56,"guide":true,"art":28,"score":4.8,"count":2130,"review":"https://wanderlog.com/place/details/808496/marmalade"},
+  {"name":"El Batey Bar","area":"Old San Juan","address":"101 Calle del Cristo, San Juan, 00901, Puerto Rico","lat":18.46631,"lng":-66.118213,"layer":5,"tags":["老酒吧","Medalla 啤酒"],"note":"老酒吧的墙面写满历年涂鸦，吊灯由旧名片拼成。店里有黑胶唱机，也供应本地 Medalla 啤酒。","source":"https://wanderlog.com/place/details/770075/el-batey-bar","placeId":"ChIJC20ScTFvA4wRgONxH2uoaEw","island":0,"id":57,"guide":true,"art":19,"score":4.7,"count":572,"review":"https://wanderlog.com/place/details/770075/el-batey-bar"},
+  {"name":"El Bar Bero","address":"1507 C. Loíza, San Juan, 00911, Puerto Rico","lat":18.452051,"lng":-66.062991,"layer":5,"area":"Calle Loíza","tags":["鸡尾酒","烟熏古典","理发店"],"note":"以老式理发店为主题的鸡尾酒吧，店内摆着复古理发椅。招牌烟熏古典鸡尾酒以 Barrilito 朗姆酒为基酒。","source":"https://wanderlog.com/place/details/470035/el-bar-bero","island":0,"id":58,"guide":true,"art":24,"score":4.8,"count":213,"review":"https://wanderlog.com/place/details/470035/el-bar-bero","placeId":"ChIJAfgAP09vA4wRHOyXXkRpj1Q"},
+  {"name":"JungleBird","address":"254 C. Canals, San Juan, 00907, Puerto Rico","lat":18.450008,"lng":-66.070213,"layer":5,"area":"La Placita","tags":["鸡尾酒","朗姆","发酵菠萝"],"note":"La Placita 广场边的热带鸡尾酒吧。Tepache Colada 将发酵菠萝饮、Don Q Oro 朗姆酒和椰浆调在一起。","source":"https://wanderlog.com/place/details/409408/junglebird","island":0,"id":59,"guide":true,"art":9,"score":4.6,"count":526,"review":"https://wanderlog.com/place/details/409408/junglebird","placeId":"ChIJUVMJHjZvA4wRIUQb1ZqoIMM"},
+  {"name":"La Penúltima","address":"1359 Av. Juan Ponce de León, San Juan, 00907, Puerto Rico","lat":18.44864,"lng":-66.071485,"layer":5,"area":"Santurce","tags":["鸡尾酒","芝麻马天尼","咖啡古典"],"note":"酒单里的芝麻马天尼以金酒为基酒，带有坚果香。咖啡古典则用波本威士忌、咖啡利口酒和薄荷调制。","source":"https://www.barpenultima.com/menu","island":0,"id":60,"guide":true,"art":24,"score":4.6,"count":626,"review":"https://wanderlog.com/place/details/409407/la-penúltima","placeId":"ChIJOdT95jVvA4wRjkdVb7BeV00"},
+  {"name":"Electroshock","address":"1811 C. Loíza, San Juan, 00911, Puerto Rico","lat":18.451514,"lng":-66.058574,"layer":3,"area":"Calle Loíza","tags":["古着","黑胶","本地设计"],"note":"古着店里有八九十年代的印花 T 恤和黑胶唱片，也有本地设计师制作的配饰。","source":"https://wanderlog.com/place/details/409416/electroshock","island":0,"id":61,"guide":true,"art":19,"score":4.6,"count":154,"review":"https://wanderlog.com/place/details/409416/electroshock","placeId":"ChIJH5Vx3k9vA4wRFG6lvlK5MAE"},
+  {"name":"LUCA","address":"750 Av. Manuel Fernández Juncos, San Juan, 00907, Puerto Rico","lat":18.452589,"lng":-66.084441,"layer":3,"area":"Miramar","tags":["首饰","纯银","设计店"],"note":"Miramar 的首饰设计店，主打线条简洁的纯银饰品。细链、几何耳环、戒指和吊坠是常见款式。","source":"https://www.universoluca.com/","island":0,"id":62,"guide":true,"art":18,"score":4.9,"count":35,"review":"https://wanderlog.com/place/details/1117258/luca","placeId":"ChIJaelRFMduA4wR6_eXJQTwUjY"},
+  {"name":"Kasalta","address":"1966 Av. McLeary, San Juan, 00911, Puerto Rico","lat":18.45214,"lng":-66.054857,"layer":0,"area":"Ocean Park","tags":["面包店","番石榴酥","古巴三明治"],"note":"Ocean Park 的面包店兼简餐店。甜点柜里有番石榴芝士酥，咸食以热压古巴三明治见长。","source":"https://wanderlog.com/place/details/26450/kasalta","island":0,"id":63,"guide":true,"art":27,"score":4.3,"count":4775,"review":"https://wanderlog.com/place/details/26450/kasalta","placeId":"ChIJkQd9gFBvA4wRA0dJC6XSatw"},
+  {"name":"La Cueva del Mar | Calle Loíza","address":"1904 Calle Loíza, San Juan, PR 00911","lat":18.451195,"lng":-66.057547,"layer":0,"area":"Calle Loíza","tags":["海鲜","炸鱼塔可","蟹肉馅饼"],"note":"洛伊萨街的海鲜馆，炸鱼塔可和蟹肉馅饼（empanadillas）常配牛油果辣酱。菜单上还有海鲜饭和蒜香龙虾大蕉泥。","source":"https://wanderlog.com/place/details/470576/la-cueva-del-mar--calle-lo%C3%ADza","island":0,"id":64,"guide":true,"art":8,"score":4.5,"count":3597,"review":"https://wanderlog.com/place/details/470576/la-cueva-del-mar--calle-loíza","placeId":"ChIJm0YwI1BvA4wRrHOojO9rGhg"},
+  {"name":"Vianda","address":"1413 PR-25, San Juan, 00907, Puerto Rico","lat":18.447909,"lng":-66.070495,"layer":0,"area":"Santurce","tags":["时令菜","黑蒜大蕉泥","椰香虾饼"],"note":"菜单随季节更换。12 月的菜式有椰香鲜虾馅饼，还有用猪肉高汤、黑蒜和腌洋葱调味的大蕉泥。","source":"https://www.viandapr.com/menu","island":0,"id":65,"guide":true,"art":4,"score":4.8,"count":686,"review":"https://wanderlog.com/place/details/26457/vianda","placeId":"ChIJibSd8TVvA4wRSnVVJCgwE4M"},
+  {"name":"Cocina al Fondo","address":"658 C. San Juan, San Juan, 00907, Puerto Rico","lat":18.451179,"lng":-66.077389,"layer":0,"area":"Santurce","tags":["创意菜","炸芋饼","咸鳕鱼"],"note":"餐厅以本地食材演绎波多黎各菜。炸芋饼上铺着咸鳕鱼沙拉，佐哈瓦那辣椒蛋黄酱。周一、周二休息。","source":"https://www.cocinaalfondo.com/menu-eng","island":0,"id":66,"guide":true,"art":28,"score":4.7,"count":756,"review":"https://wanderlog.com/place/details/409406/cocina-al-fondo","placeId":"ChIJRyAqOj1vA4wR7MK3ms5hOY4"},
+  {"name":"Castillo San Cristóbal","area":"Old San Juan","address":"501 Calle Norzagaray, San Juan, 00901, Puerto Rico","lat":18.467365,"lng":-66.111008,"layer":6,"tags":["城堡","联票","$10"],"note":"这座城堡守着老城东侧的陆路入口，拱廊、地道和高处的城景各有特色。成人联票 24 小时内也可进入 El Morro。","source":"https://www.nps.gov/saju/planyourvisit/fees.htm","placeId":"ChIJDblZxcNuA4wRbSV3VbkJ5dM","island":0,"id":67,"guide":true,"art":14,"score":4.8,"count":8494,"review":"https://wanderlog.com/place/details/522/castillo-san-cristóbal"},
+  {"name":"Museo de las Américas","area":"Old San Juan","address":"C. Beneficencia, San Juan, 00901, Puerto Rico","lat":18.467725,"lng":-66.120186,"layer":6,"tags":["民俗馆","木雕","$8"],"note":"博物馆设在旧军营内，展览涵盖泰诺文化和民间木雕圣像。周二至周五 12:00–13:00 休馆。","source":"https://www.museolasamericas.org/horario-costos-localizacion/","placeId":"ChIJdR3iJL9uA4wRkwh6Yd-6pFA","island":0,"id":68,"guide":true,"art":17,"score":4.6,"count":862,"review":"https://wanderlog.com/place/details/545/museo-de-las-americas"},
+  {"name":"Museo de Arte de Puerto Rico","area":"Santurce","address":"299 Avenida José de Diego, San Juan, 00909, Puerto Rico","lat":18.448276,"lng":-66.066284,"layer":6,"tags":["美术馆","雕塑园","$20"],"note":"馆内收藏波多黎各艺术家的绘画，户外另有雕塑花园。周四 17:00–20:00 通常免费开放，特殊活动期间可能调整。","source":"https://mapr.org/en/planifica-tu-visita/","placeId":"ChIJGYZKTeNoA4wR6HGDU33r-LU","island":0,"id":69,"guide":true,"art":20,"score":4.7,"count":2457,"review":"https://wanderlog.com/place/details/535/museo-de-arte-de-puerto-rico"},
+  {"name":"Museo Casa Blanca","area":"Old San Juan","address":"1 C. de San Sebastián, San Juan, 00901, Puerto Rico","lat":18.466402,"lng":-66.120072,"layer":6,"tags":["历史宅邸","花园"],"note":"老城西端的白色宅邸，曾是庞塞·德莱昂家族的住所。庭院里有喷泉和热带植物，室内展厅的开放时间可能调整。","source":"https://sanjuanpuertorico.com/casa-blanca-museum-old-viejo-san-juan/","placeId":"ChIJ27Ja0rhuA4wRKFXso8d5xmI","island":0,"id":70,"guide":true,"art":0,"score":4.6,"count":718,"review":"https://wanderlog.com/place/details/21431/casa-blanca"},
+  {"name":"La Fortaleza","area":"Old San Juan","address":"63 C. de la Fortaleza, San Juan, 00901, Puerto Rico","lat":18.464106,"lng":-66.11923,"layer":6,"tags":["总督府","免费导览","需预约"],"note":"这座临海宫邸是波多黎各总督府。工作日提供免费的英语或西班牙语导览，入内需预约确认并出示带照片的有效证件。","source":"https://www.fortaleza.pr.gov/palacio-de-santa-catalina#recorridos","placeId":"ChIJWTzwjLhuA4wRfAiunz4LVcc","island":0,"id":71,"guide":true,"art":0,"score":4.5,"count":310,"review":"https://wanderlog.com/place/details/21428/la-fortaleza"},
+  {"name":"Puerta de San Juan","area":"Old San Juan","address":"FV8J+354, Caleta de San Juan, San Juan, 00901, Puerto Rico","lat":18.465134,"lng":-66.119533,"layer":6,"tags":["红色城门","海滨步道"],"note":"鲜红的拱形城门连接圣胡安湾和老城。门外是沿城墙延伸的海滨步道，门内的坡道直通大教堂。","source":"https://sanjuanpuertorico.com/paseo-del-morro-old-san-juan/","placeId":"ChIJhxdl6rhuA4wRSksPbJ7afN4","island":0,"id":72,"guide":true,"art":14,"score":4.8,"count":3342,"review":"https://wanderlog.com/place/details/21429/puerta-de-san-juan"},
+  {"name":"Catedral Basílica Menor de San Juan Bautista","area":"Old San Juan","address":"151 Calle del Cristo, San Juan, 00901, Puerto Rico","lat":18.465918,"lng":-66.117961,"layer":6,"tags":["大教堂","历史建筑"],"note":"教堂保留了高耸的拱顶，庞塞·德莱昂的陵墓也在堂内。弥撒期间参观受限。","source":"https://sanjuanpuertorico.com/catedral-basilica-menor-de-san-juan-bautista/","placeId":"ChIJk7zeV8duA4wRMAYEkUjE_M0","island":0,"id":73,"guide":true,"art":21,"score":4.8,"count":2846,"review":"https://wanderlog.com/place/details/544/catedral-basilica-menor-de-san-juan-bautista"},
+  {"name":"Iglesia San José","area":"Old San Juan","address":"FV9J+4G2, Calle del Cristo, San Juan, 00901, Puerto Rico","lat":18.46757,"lng":-66.118483,"layer":6,"tags":["哥特教堂","壁画"],"note":"老城的哥特式教堂。修复工程揭开了曾被遮盖的早期壁画、窗洞和壁龛，礼拜期间参观受限。","source":"https://sanjuanpuertorico.com/iglesia-de-san-jose-san-juan-puerto-rico/","placeId":"ChIJp7VMVABvA4wRU1EdGEhQ9rw","island":0,"id":74,"guide":true,"art":21,"score":4.9,"count":21,"review":"https://wanderlog.com/place/details/17167469/iglesia-san-josé"},
+  {"name":"Museo del Mar","area":"Old San Juan","address":"360 C. de San Francisco, San Juan, 00901, Puerto Rico","lat":18.466328,"lng":-66.112819,"layer":6,"tags":["航海馆","船模","购票"],"note":"这座小型航海馆收藏老式航海仪器和精细船模。馆内还陈列着一批印有不同船名的救生圈。","source":"https://wanderlog.com/place/details/124154/museo-del-mar","placeId":"ChIJ2Xw_T8FuA4wRXG5tMaU4MN4","island":0,"id":75,"guide":true,"art":3,"score":4.8,"count":316,"review":"https://wanderlog.com/place/details/124154/museo-del-mar"},
+  {"name":"Museo de San Juan","area":"Old San Juan","address":"150 Calle Norzagaray 3er piso, San Juan, 00901, Puerto Rico","lat":18.468023,"lng":-66.11749,"layer":6,"tags":["城市博物馆","老市场"],"note":"老市场改建的城市博物馆，展览讲述圣胡安的历史。周六内院还有农夫市集。","source":"https://sanjuanpuertorico.com/old-san-juan-things-to-do-places-to-visit/","placeId":"ChIJNcsKkMBuA4wRbo3gvM4rNkc","island":0,"id":76,"guide":true,"art":22,"score":4.6,"count":443,"review":"https://wanderlog.com/place/details/21444/museo-de-san-juan"},
+  {"name":"Cementerio Santa María Magdalena de Pazzis","area":"Old San Juan","address":"FV9J+R4R, Cemetery St, San Juan, 00901, Puerto Rico","lat":18.469611,"lng":-66.119724,"layer":6,"tags":["滨海墓园","远眺"],"note":"滨海墓园坐落在城墙与大西洋之间。从 El Morro 草坪边缘能俯瞰成片的白色墓碑和红顶小堂。","source":"https://sanjuanpuertorico.com/santa-maria-magdalena-de-pazzis-cemetery/","placeId":"ChIJNQHkq79uA4wR9MMNmmlPxLY","island":0,"id":77,"guide":true,"art":23,"score":4.7,"count":259,"review":"https://wanderlog.com/place/details/537/cementerio-santa-maría-magdalena-de-pazzis"},
+  {"id":78,"name":"DoubleTree by Hilton San Juan","address":"105 Avenida José de Diego, San Juan, PR 00911","island":0,"lat":18.4512618,"lng":-66.0646577,"layer":4,"art":0,"area":"Santurce","note":"这家酒店位于 Santurce 的 José de Diego 大道，曾列为原雨林团的参考上车点。改期仍待回复，新集合点尚未确认。","source":"https://zh.airbnb.com/experiences/556794","tags":["酒店","旧集合参考"]},
+  {"name":"Los Pinos Café Calle Loíza","address":"2054 C. Loíza, San Juan, PR 00911","lat":18.4499472,"lng":-66.0520833,"phone":"+17876998554","area":"Calle Loíza","layer":0,"tags":["24 小时","大蕉泥","三明治"],"note":"洛伊萨街 2054 号的分店全天营业。菜单从便于外带的三明治到炸猪肉配蒜香大蕉泥都有，深夜热食供应可能变化。","source":"https://los-pinos-cafe-calle-loiza.placejoys.com/menu","source2":"https://www.openstreetmap.org/node/12840356001","hours":"每天 24 小时","id":79,"island":0,"guide":true,"art":27,"late":true},
+  {"name":"SuperMax De Diego","address":"114 Av. José de Diego, San Juan, PR 00911","lat":18.4514241,"lng":-66.0649228,"phone":"+17877231611","area":"De Diego","layer":3,"tags":["24 小时超市","即食餐","水"],"note":"De Diego 大道上的 24 小时超市，出售冷藏即食餐、水果和饮用水。深夜热食柜是否营业尚未确认。","source":"https://www.openstreetmap.org/node/5020685837","source2":"https://www.supermaxonline.com/servicios.html","hours":"每天 24 小时","id":80,"island":0,"guide":true,"art":32,"late":true},
+  {"name":"Degetau Sea Food Restaurant","lat":18.44782,"lng":-66.052499,"area":"Calle Degetau","address":"224 C. Degetau, San Juan, 00911, Puerto Rico","layer":0,"tags":["海鲜","炸红鲷鱼","深夜营业"],"note":"这家街区海鲜馆供应炸红鲷鱼（chillo）。第三方资料列周一营业至次日 02:00，厨房可能提前停止接单。","source":"https://wanderlog.com/place/details/2084338/degetau-sea-food-restaurant","phone":"+19392040437","id":81,"island":0,"guide":true,"art":6,"late":true},
+  {"name":"Walmart San Juan Supercenter","address":"701 Avenida Roberto H. Todd, San Juan, PR 00907","area":"Santurce","island":0,"lat":18.447722,"lng":-66.076049,"layer":3,"art":32,"tags":["水鞋","06:00 开门"],"phone":"+17876415600","source":"https://www.walmart.com/store/5803-san-juan-pr/shoe-store","note":"圣胡安 5803 号店每日 06:00 开始营业。鞋部目录列有男女水鞋，包脚防滑款的尺码与门店库存尚未确认。","id":82},
+  {"name":"Mamacita’s Restaurant & Bar","address":"64 Cll Castelar, Culebra, PR 00775","area":"Dewey","island":2,"lat":18.302082,"lng":-65.300236,"layer":0,"art":6,"tags":["椰蓉虾","海鲜木薯泥","水边"],"phone":"+17877420090","source":"https://www.eatatmamacitas.com/menu","placeId":"ChIJVXK_f9jpBIwRDdO57wNh5Ps","note":"Dewey 彩桥边的餐厅，距码头步行约 5–10 分钟。特色菜有椰蓉虾、海鲜木薯泥和整尾炸红鲷鱼，官网列每日 13:00 开始营业。","id":83},
+  {"name":"Culebra Coffee","address":"2 Cll Pedro Marquez, Culebra, PR 00775","area":"Dewey","island":2,"lat":18.301804,"lng":-65.302175,"layer":0,"art":4,"tags":["咖啡","三明治"],"placeId":"ChIJr3zvZUvpBIwREJyEgaUxzZI","source":"https://wanderlog.com/place/details/2903721/culebra-coffee","note":"距 Dewey 码头步行约两分钟的小咖啡馆，选用波多黎各本地咖啡豆。店里供应拿铁、冷萃和早餐三明治，营业时间以当日公告为准。","id":84},
+  {"name":"Humberto Vidal","address":"1953 Calle Loíza, San Juan, PR 00911","area":"Calle Loíza","island":0,"lat":18.4511466,"lng":-66.0557494,"layer":3,"art":32,"tags":["鞋店","可能已停业"],"phone":"+17872684668","source":"https://humbertovidal.com/pages/ed-our-stores","note":"品牌有魔术贴防滑水鞋。洛伊萨街这家门店有停业记录，当前营业状态和库存未获确认。","id":85},
+  {"id":86,"name":"San Juan Marriott Resort & Stellaris Casino","address":"1309 Ashford Avenue, San Juan, PR 00907","island":0,"lat":18.456027,"lng":-66.070342,"layer":4,"art":0,"area":"Condado","tags":["V 岛夜游","上车点"],"note":"这家酒店位于 Condado 的 Ashford 大道。I VENTURES 的 V 岛夜游接送方案列周五 10:45 在酒店正门外上车，实际时间以订单为准。","source":"https://www.iventurescaribbean.com/vieques-biobay-ferry-day-trip-san-juan"},
+  {"name":"Moni & Coli","address":"1762 C. Loíza #3a, San Juan, 00911, Puerto Rico","lat":18.451456,"lng":-66.059883,"score":4.9,"count":22,"placeId":"ChIJL29jv09vA4wRLD3RcV-WpNQ","id":87,"island":0,"area":"Calle Loíza","layer":3,"art":19,"source":"https://moniandcoli.com/","review":"https://wanderlog.com/place/details/1117261/moni--coli","guide":true,"tags":["女装","设计师首饰","配饰"],"note":"洛伊萨街的独立女装店。除了连衣裙和鞋包，店里还集合了多位设计师的耳环、项链和银饰。官网列周一至周六 11:00–18:00 营业。"}
 ];
 </script>
 <script data-file="routes.js">
@@ -1821,12 +1883,18 @@ function readStore(key,fallback){
   try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}
 }
 let hintTimer
-function hint(label){
+function hint(label,undo){
  const node=document.getElementById('toast')
  if(!node)return
  clearTimeout(hintTimer)
  node.hidden=false;node.textContent=label
- hintTimer=setTimeout(()=>{node.hidden=true},2800)
+ if(undo){
+   const action=document.createElement('button')
+   action.textContent='撤销'
+   action.onclick=()=>{node.hidden=true;undo()}
+   node.append(action)
+ }
+ hintTimer=setTimeout(()=>{node.hidden=true},undo?5500:2800)
 }
 function saveStore(key,value){
  try{localStorage.setItem(key,JSON.stringify(value))}
@@ -2113,8 +2181,8 @@ function localPlan({text = '', day = 0, weather = {}, history = [], current = []
     return suggest(intro+reply,list.map(v=>({title:v.title,ids:[v.id]})))
   }
   if(test(/买.*鞋|涉水鞋|防滑鞋|溯溪鞋|水鞋/) && !test(/带什么/)) {
-    const options=[82,85].filter(available).map(id=>({title:places.find(p=>p.id===id).name,ids:[id]}))
-    return suggest('Calle Loíza 的 Humberto Vidal 离住处近，也可问 Walmart San Juan。先确认雨林团改期和向导要求，再电话查包脚防滑鞋的尺码、库存。',options)
+    const options=[82].filter(available).map(id=>({title:places.find(p=>p.id===id).name,ids:[id]}))
+    return suggest('Calle Loíza 的 Humberto Vidal 可能已停业。Walmart San Juan 的鞋部目录有水鞋。先确认雨林团改期和向导要求，再电话查包脚防滑鞋的尺码、库存。',options)
   }
   if (airportRide && !departing && (arrivalDay || test(/从机场|从sju|落地|下飞机|取行李/))) return answer(afterBags)
   const numbers = test(/航班号|班次号|哪一?班|编号|航班代码|flightnumber|aa3059|aa1740|aa419|aa5017|dl3857|dl1913/)
@@ -2930,7 +2998,7 @@ function homeOverlay(container,adapter,adding=false){
  back.className='house-back';back.type='button';back.textContent='返回原图';back.hidden=true
  container.append(badge,back)
  const text=badge.lastElementChild, leader=badge.firstElementChild
- let resume=null
+ let resume=null,offset=[0,0]
  const label=()=>flightAccess.home()?'民宿':'住宿区'
  function position(){
    if(!container.isConnected)return
@@ -2952,6 +3020,10 @@ function homeOverlay(container,adapter,adding=false){
    }
    text.textContent=label()
    // Keep numbered stops clickable even when the house and restaurant share a block.
+   if(adapter.moving?.()){
+     badge.style.left=(x+offset[0])+'px';badge.style.top=(y+offset[1])+'px'
+     return
+   }
    const box=container.getBoundingClientRect()
    const others=[...container.querySelectorAll('.pin:not([hidden])')].map(p=>{
      const rect=p.getBoundingClientRect()
@@ -2966,6 +3038,7 @@ function homeOverlay(container,adapter,adding=false){
      const cost=(blocked?10000:0)+collision*750+r
      if(cost<best){dx=xx;dy=yy;best=cost}
    }
+   offset=[dx,dy]
    badge.style.left=(x+dx)+'px';badge.style.top=(y+dy)+'px'
    if(adapter.leader){
      // Draw beneath map labels so the line never crosses a word.
@@ -3000,7 +3073,7 @@ function homeOverlay(container,adapter,adding=false){
  }
  window.addEventListener('trip-home-changed',onAccess)
  schedule()
- return {schedule,remove:()=>{
+ return {schedule,badge,remove:()=>{
    window.removeEventListener('trip-home-changed',onAccess)
    cancelAnimationFrame(raf);badge.remove();back.remove()
  }}
@@ -3008,15 +3081,37 @@ function homeOverlay(container,adapter,adding=false){
 function houseLeaflet(map,adding=false){
  const onDraft=map.getContainer().id==='draft-map'
  const connector=onDraft&&L.polyline([],{interactive:false,color:'#ae462b',weight:1.6}).addTo(map)
+ let moving=false
  const view=homeOverlay(map.getContainer(),{
+   moving:()=>moving,
    leader:onDraft?pos=>connector.setLatLngs(pos?[homeLocation(),map.containerPointToLatLng(pos)]:[]):null,
    project:p=>map.latLngToContainerPoint(p),
    view:()=>({center:map.getCenter(),zoom:map.getZoom()}),
    set:(c,z)=>map.setView(c,z,{animate:false})
  },adding)
- map.on('move resize zoomend',view.schedule)
+ // During the CSS zoom Leaflet emits only the target, not intermediate
+ // frames. Move the home badge with its underlying street and pins.
+ function zoom({center,zoom}){
+   const {badge}=view
+   if(badge.classList.contains('house-away'))return
+   const origin=map.latLngToContainerPoint(homeLocation())
+   const target=map.project(homeLocation(),zoom).subtract(map.project(center,zoom)).add(map.getSize().divideBy(2))
+   const shift=target.subtract(origin)
+   badge.style.transition='left .25s cubic-bezier(0,0,.25,1), top .25s cubic-bezier(0,0,.25,1)'
+   badge.style.left=(parseFloat(badge.style.left)+shift.x)+'px'
+   badge.style.top=(parseFloat(badge.style.top)+shift.y)+'px'
+ }
+ function start(){moving=true}
+ function settle(){
+   moving=false
+   view.badge.style.transition=''
+   view.schedule()
+ }
+ map.on('movestart',start).on('zoomanim',zoom).on('moveend',settle)
+ map.on('move resize',view.schedule)
  map.once('unload',()=>{
-   map.off('move resize zoomend',view.schedule)
+   map.off('movestart',start).off('zoomanim',zoom).off('moveend',settle)
+   map.off('move resize',view.schedule)
    view.remove()
  })
 }
@@ -3118,93 +3213,147 @@ const dayIdeas=[null,'ocean','culebra','old','vieques','santurce','lagoon',null]
 const palette=['#008877','#d45e20','#8053be']
 const regionsToExplore={
  ocean:{
+   overview:'海滨、商业街与住宅区，步行串联',
    title:'住宿附近',area:'Ocean Park',art:'beach',intro:'海滩、咖啡和洛伊萨街',
    tip:'想看海可以去 Ocean Park，饿了就在 Calle Loíza 找餐厅。雨天可逛古着店或坐下来喝咖啡。',
    zones:[
-    {name:'海滨',ids:[18,63],shape:[[18.4558,-66.0621],[18.4566,-66.0575],[18.4553,-66.0518],[18.4517,-66.0529],[18.4520,-66.0556],[18.4530,-66.0616]]},
-    {name:'洛伊萨街',ids:[64,43,61,6,58,85,80],shape:[[18.4526,-66.0659],[18.4529,-66.0618],[18.4519,-66.0549],[18.4506,-66.0544],[18.4503,-66.0599],[18.4504,-66.0656]]},
-    {name:'街区南侧',ids:[79,81,5],shape:[[18.4505,-66.0546],[18.4503,-66.0510],[18.4469,-66.0504],[18.4426,-66.0518],[18.4422,-66.0553],[18.4472,-66.0554]]}
+    {name:'海滨',feature:'沙滩与烘焙',mode:'步行',
+     why:'Ocean Park 沙滩和 Kasalta 之间只隔几排街屋，两处同属海滨生活圈。',walk:[18, 63],
+     ids:[18,63],shape:[[18.4558,-66.0621],[18.4566,-66.0575],[18.4553,-66.0518],[18.4517,-66.0529],[18.4520,-66.0556],[18.4530,-66.0616]]},
+    {name:'洛伊萨街',feature:'社区小店与咖啡',mode:'步行',
+     why:'沿 Calle Loíza 的几段街面聚集了咖啡馆、餐馆和古着店，街口也有超市。',walk:[43, 64],
+     ids:[64,43,61,6,58,87,80],shape:[[18.4526,-66.0659],[18.4529,-66.0618],[18.4519,-66.0549],[18.4506,-66.0544],[18.4503,-66.0599],[18.4504,-66.0656]]},
+    {name:'街区南侧',feature:'本地家常菜',mode:'步行',
+     why:'Degetau 和 Tapia 一带有海鲜店与家常菜馆，餐馆从商业街边缘延伸进住宅区。',walk:[79, 81],
+     ids:[79,81,5],shape:[[18.4505,-66.0546],[18.4503,-66.0510],[18.4469,-66.0504],[18.4426,-66.0518],[18.4422,-66.0553],[18.4472,-66.0554]]}
    ],
    labels:{18:'Ocean Park',64:'La Cueva',43:'Regina',79:'Los Pinos',5:'Casita Blanca'}
  },
  culebra:{
+   overview:'西岸玩水，港口吃喝，东岸看海',
    title:'C 岛',area:'Culebra',art:'boat',intro:'白沙滩、礁湾和港口小镇',
    tip:'Flamenco 适合看白沙与海色，Tamarindo 适合在海况平稳时浮潜。想吃饭、喝咖啡就看 Dewey 一带。',
    more:'从圣胡安到 Ceiba 码头，车程预留约 75–90 分钟。客船约 45 分钟，客货船约 90 分钟。先核对三个人的往返票、海况和回城接送，提前一小时到港。车留在主岛，岛上可搭小巴或另租车。',
    links:['cTickets','cSchedule','service','cSea','ferryRide'],
    zones:[
-    {name:'西岸海滩',ids:[32,31,35],shape:[[18.335,-65.330],[18.334,-65.314],[18.324,-65.311],[18.307,-65.3065],[18.299,-65.3075],[18.301,-65.315],[18.313,-65.322],[18.323,-65.324]]},
-    {name:'Dewey 小镇',ids:[83,84,33,29,38,30],shape:[[18.307,-65.306],[18.309,-65.299],[18.305,-65.295],[18.298,-65.293],[18.294,-65.301],[18.297,-65.306]]},
-    {name:'东岸',ids:[34],shape:[[18.326,-65.263],[18.330,-65.256],[18.325,-65.250],[18.318,-65.249],[18.315,-65.259],[18.319,-65.265]]}
+    {name:'西岸海滩',feature:'白沙、浮潜与日落',mode:'海滩间乘车',
+     why:'Flamenco、Tamarindo 和 Melones 分布在不同海湾。白沙、海草床和礁岸各有特色，沿岸没有连续步道。',
+     ids:[32,31,35],shape:[[18.335,-65.330],[18.334,-65.314],[18.324,-65.311],[18.307,-65.3065],[18.299,-65.3075],[18.301,-65.315],[18.313,-65.322],[18.323,-65.324]]},
+    {name:'Dewey 小镇',feature:'港湾餐馆与咖啡',mode:'步行',
+     why:'渡轮码头、彩桥和水边餐馆集中在港口两侧，小镇内可步行换店。',walk:[84, 83],
+     ids:[83,84,33,29,38,30],shape:[[18.307,-65.306],[18.309,-65.299],[18.305,-65.295],[18.298,-65.293],[18.294,-65.301],[18.297,-65.306]]},
+    {name:'东岸',feature:'安静海岸与离岛远景',mode:'往返约车',
+     why:'Zoni 远离西岸和码头，公共接驳较少，返程车辆需另行确认。',
+     ids:[34],shape:[[18.326,-65.263],[18.330,-65.256],[18.325,-65.250],[18.318,-65.249],[18.315,-65.259],[18.319,-65.265]]}
    ],
    labels:{32:'Flamenco',31:'Tamarindo',34:'Zoni',83:'Mamacita’s',38:'码头'}
  },
  old:{
+   overview:'沿城墙和街巷分区，步行可达',
    title:'老圣胡安',area:'Viejo San Juan',art:'street',intro:'城墙、彩色街巷和老字号',
    tip:'想看海风和城墙就选西北角。中间的彩色街巷适合逛小店，下雨也有美术馆、博物馆和咖啡馆。',
    links:['park'],
    zones:[
-    {name:'城堡区',ids:[15,68,70,72,77],shape:[[18.4716,-66.125],[18.4716,-66.1218],[18.4700,-66.1194],[18.4686,-66.1195],[18.4661,-66.1188],[18.4642,-66.1190],[18.4655,-66.1216],[18.4696,-66.1238]]},
-    {name:'街巷小店',ids:[55,0,20,19,53,52,2,1,16,73,54],shape:[[18.4661,-66.1186],[18.4657,-66.1130],[18.4629,-66.1137],[18.4627,-66.1178],[18.4641,-66.1188]]},
-    {name:'北街',ids:[67,48,57,3,14,76,74],shape:[[18.4691,-66.1190],[18.4692,-66.1110],[18.4660,-66.1100],[18.4659,-66.1135],[18.46625,-66.1188]]}
+    {name:'城堡区',feature:'海防遗迹与博物馆',mode:'步行',
+     why:'El Morro 要塞、旧兵营和城门沿西北城墙分布，草坪和石板路连通几个入口。',walk:[15, 68],
+     ids:[15,68,70,72,77],shape:[[18.4716,-66.125],[18.4716,-66.1218],[18.4700,-66.1194],[18.4686,-66.1195],[18.4661,-66.1188],[18.4642,-66.1190],[18.4655,-66.1216],[18.4696,-66.1238]]},
+    {name:'街巷小店',feature:'书店、手工艺与甜品',mode:'步行',
+     why:'独立店铺和老字号分布在南侧相邻街巷，步行一两个路口就有不同的店。',walk:[19, 20],
+     ids:[55,0,20,19,53,52,2,1,16,73,54],shape:[[18.4661,-66.1186],[18.4657,-66.1130],[18.4629,-66.1137],[18.4627,-66.1178],[18.4641,-66.1188]]},
+    {name:'北街',feature:'历史街道与老酒吧',mode:'步行',
+     why:'北侧街道从圣何塞教堂一带向东延伸到 San Cristóbal，沿途有酒吧、教堂和博物馆。',walk:[48, 67],
+     ids:[67,48,57,3,14,76,74],shape:[[18.4691,-66.1190],[18.4692,-66.1110],[18.4660,-66.1100],[18.4659,-66.1135],[18.46625,-66.1188]]}
    ],
    labels:{15:'El Morro',67:'San Cristóbal',0:'Manolín',48:'La Factoría'}
  },
  vieques:{
+   overview:'北岸抵达，南岸小镇，东南海湾',
    title:'V 岛',area:'Vieques',art:'kayak',intro:'南岸海湾、海滨餐厅和荧光海',
    tip:'Esperanza 有海边餐厅，Sun Bay 适合在树荫下看海。想看 Mosquito Bay 的荧光，先解决夜间回程或住宿。',
    more:'从 Ceiba 乘船到北岸 Isabel II 后，过岛去南岸需约 20–30 分钟车程。预留还车和候船时间。普通日归不含夜游，夜划要确认三人能否拼艇、是否含晚船和回城接送。也可以换到主岛东岸。',
    links:['vTickets','vSchedule','service','vSea','tourV','ferryRide'],
    zones:[
-    {name:'南岸小镇',ids:[26,22,27],shape:[[18.104,-65.484],[18.105,-65.461],[18.100,-65.454],[18.092,-65.458],[18.090,-65.476],[18.095,-65.484]]},
-    {name:'东南海湾',ids:[24,28,25],shape:[[18.112,-65.456],[18.121,-65.396],[18.116,-65.378],[18.106,-65.381],[18.097,-65.429],[18.094,-65.451]]},
-    {name:'北岸',ids:[37,39],shape:[[18.150,-65.503],[18.158,-65.446],[18.152,-65.431],[18.140,-65.459],[18.129,-65.498]]}
+    {name:'南岸小镇',feature:'海滨餐馆与沙滩',mode:'步行或短途车',
+     why:'Esperanza 的餐馆集中在海滨步道旁。Sun Bay 紧邻小镇东侧，走到沙滩要多留些时间。',walk:[27, 26],
+     ids:[26,22,27],shape:[[18.104,-65.484],[18.105,-65.461],[18.100,-65.454],[18.092,-65.458],[18.090,-65.476],[18.095,-65.484]]},
+    {name:'东南海湾',feature:'荧光海与自然保护区',mode:'分段乘车',
+     why:'Mosquito Bay 夜游和保护区海滩分用不同入口，海湾之间需要走陆路。夜游集合点由向导确认。',
+     ids:[24,28,25],shape:[[18.112,-65.456],[18.121,-65.396],[18.116,-65.378],[18.106,-65.381],[18.097,-65.429],[18.094,-65.451]]},
+    {name:'北岸',feature:'渡轮与航空接驳',mode:'乘车',
+     why:'Isabel II 港和机场是岛上两个到达点，彼此相隔数公里，去南岸还要穿过岛内公路。',
+     ids:[37,39],shape:[[18.150,-65.503],[18.158,-65.446],[18.152,-65.431],[18.140,-65.459],[18.129,-65.498]]}
    ],
    labels:{37:'Isabel II',26:'Sun Bay',24:'Mosquito Bay',25:'La Chiva',22:'Duffy’s'}
  },
  east:{
+   overview:'海鲜街、夜划点与渡轮港分处三镇',
    title:'主岛东岸',area:'Fajardo',art:'kayak',intro:'荧光泻湖、海鲜和渡轮',
    tip:'想留在主岛看荧光海，可以在 Fajardo 参加 Laguna Grande 的夜划。白天的选择有 Luquillo 海鲜和雨林周边。',
    more:'从圣胡安开车到 Las Croabas 预留约 90 分钟，也可问向导能否接送。夜划穿过红树林，月光会影响亮度。雨林团仍在等改期回复。',
    links:['kayak','service'],
    zones:[
-    {name:'Luquillo',ids:[44],shape:[[18.386,-65.744],[18.386,-65.717],[18.370,-65.705],[18.364,-65.743]]},
-    {name:'Fajardo',ids:[11],shape:[[18.380,-65.645],[18.385,-65.614],[18.361,-65.611],[18.343,-65.637],[18.355,-65.656]]},
-    {name:'Ceiba',ids:[36],shape:[[18.252,-65.644],[18.240,-65.610],[18.222,-65.602],[18.213,-65.636]]}
+    {name:'Luquillo',feature:'海滨小吃与海鲜',mode:'摊位间步行',
+     why:'海鲜店沿海滩旁的小吃街集中，餐馆之间步行很近，去 Fajardo 则需乘车。',
+     ids:[44],shape:[[18.386,-65.744],[18.386,-65.717],[18.370,-65.705],[18.364,-65.743]]},
+    {name:'Fajardo',feature:'红树林与荧光泻湖',mode:'乘车转夜划',
+     why:'Laguna Grande 位于主岛东北角，夜划集合通常在 Las Croabas 一带，具体登艇点随团而定。',
+     ids:[11],shape:[[18.380,-65.645],[18.385,-65.614],[18.361,-65.611],[18.343,-65.637],[18.355,-65.656]]},
+    {name:'Ceiba',feature:'两条离岛航线',mode:'乘车转渡轮',
+     why:'往 C 岛和 V 岛的渡轮都在这个港口出发，候船区距离城镇中心较远。',
+     ids:[36],shape:[[18.252,-65.644],[18.240,-65.610],[18.222,-65.602],[18.213,-65.636]]}
    ],
    labels:{44:'La Parrilla',11:'荧光泻湖',36:'Ceiba 码头'}
  },
  santurce:{
+   overview:'壁画街、夜生活与美术馆各成一片',
    title:'桑图尔塞',area:'Santurce',art:'mural',intro:'壁画、美术馆和广场夜生活',
    tip:'Calle Cerra 看壁画，美术馆适合躲雨。和同学碰面可以选 La Placita 一带，聚餐前问问大桌。',
    links:['museum'],
    zones:[
-    {name:'壁画街',ids:[17,66],shape:[[18.4535,-66.0821],[18.4530,-66.0755],[18.4492,-66.0757],[18.4486,-66.0818]]},
-    {name:'La Placita',ids:[7,46,59,60,65],shape:[[18.4524,-66.0735],[18.4519,-66.0688],[18.447,-66.0684],[18.4465,-66.0719],[18.449,-66.0738]]},
-    {name:'美术馆',ids:[69],shape:[[18.451,-66.0683],[18.450,-66.0638],[18.4465,-66.0639],[18.446,-66.0677]]}
+    {name:'壁画街',feature:'大型壁画与创意餐馆',mode:'步行',
+     why:'Calle Cerra 的外墙画和附近餐厅分布在相邻几个街口。',walk:[17, 66],
+     ids:[17,66],shape:[[18.4535,-66.0821],[18.4530,-66.0755],[18.4492,-66.0757],[18.4486,-66.0818]]},
+    {name:'La Placita',feature:'市场、晚餐与酒吧',mode:'步行',
+     why:'酒吧和餐馆围绕市场广场分布，门店之间多是短街。',walk:[7, 59],
+     ids:[7,46,59,60,65],shape:[[18.4524,-66.0735],[18.4519,-66.0688],[18.447,-66.0684],[18.4465,-66.0719],[18.449,-66.0738]]},
+    {name:'美术馆',feature:'波多黎各艺术与花园',mode:'馆内步行',
+     why:'艺术馆有独立展厅和雕塑花园，参观时间取决于展览和开放时段。',
+     ids:[69],shape:[[18.451,-66.0683],[18.450,-66.0638],[18.4465,-66.0639],[18.446,-66.0677]]}
    ],
    labels:{17:'Calle Cerra',69:'美术馆',7:'Santaella',59:'JungleBird',65:'Vianda'}
  },
  lagoon:{
+   overview:'按水岸、内街和外海沙滩分区',
    title:'康达多泻湖',area:'Condado',art:'manatee',intro:'海牛浮潜、海滩和独立小店',
    tip:'想找海牛可以看看 Condado 泻湖的浮潜体验。海牛是野生动物，不能保证遇到。想在岸上逛，就看 Miramar 的小店和餐厅。',
    more:'浮潜尚未预订，需要会游泳。出发前问向导水质和能见度，以订单为准。远观海牛和海龟，不追逐、不触摸。',
    links:['snorkel','pin'],
    zones:[
-    {name:'泻湖',ids:[45],shape:[[18.4630,-66.0852],[18.462,-66.079],[18.4604,-66.0758],[18.4576,-66.0767],[18.4570,-66.0822]]},
-    {name:'Miramar',ids:[62,4,21],shape:[[18.4567,-66.0867],[18.4564,-66.0819],[18.4534,-66.0808],[18.4505,-66.0849],[18.4532,-66.0874]]},
-    {name:'北岸沙滩',ids:[13],shape:[[18.4685,-66.0908],[18.468,-66.0831],[18.4647,-66.0817],[18.4636,-66.0879]]}
+    {name:'泻湖',feature:'静水与海牛栖息地',mode:'向导带队',
+     why:'这里面向内湾，水域环境和外海不同。图钉标出浮潜体验的参考区，海牛出没没有固定时间。',
+     ids:[45],shape:[[18.4630,-66.0852],[18.462,-66.079],[18.4604,-66.0758],[18.4576,-66.0767],[18.4570,-66.0822]]},
+    {name:'Miramar',feature:'设计店、博物馆与餐馆',mode:'步行',
+     why:'泻湖南侧的独立设计店、MADMi 和餐馆聚集在几条内街，集中在陆地一侧。',walk:[4, 21],
+     ids:[62,4,21],shape:[[18.4567,-66.0867],[18.4564,-66.0819],[18.4534,-66.0808],[18.4505,-66.0849],[18.4532,-66.0874]]},
+    {name:'北岸沙滩',feature:'外海沙滩与近岸礁石',mode:'跨区乘车',
+     why:'Escambrón 面向外海，风浪与内湾有别，往返泻湖要沿道路绕行。',
+     ids:[13],shape:[[18.4685,-66.0908],[18.468,-66.0831],[18.4647,-66.0817],[18.4636,-66.0879]]}
    ],
    labels:{45:'浮潜集合区',4:'Casita Miramar',13:'Escambrón',62:'LUCA',21:'MADMi'}
  },
  rain:{
+   overview:'按林区和公路沿线观景点分区',
    title:'云雀雨林',area:'El Yunque',art:'rain',intro:'改期待回复 · 尚未确定日期',
    tip:'雨林团在等改期回复。瀑布和瞭望塔是区域参考，是否经过要看向导安排和水位。',
-   more:'拿到新的集合信息后再安排交通。要买包脚防滑鞋可先打给市区的 Walmart 或洛伊萨街的 Humberto Vidal，确认尺码和库存。',
-   extra:[82,85],
+   more:'拿到新的集合信息后再安排交通。市区 Walmart 的鞋部列有水鞋，包脚防滑款需另查尺码和库存。',
+   extra:[82],
    zones:[
-    {name:'森林腹地',ids:[10],shape:[[18.308,-65.794],[18.31,-65.781],[18.295,-65.777],[18.292,-65.791]]},
-    {name:'瀑布和塔',ids:[50,51],shape:[[18.324,-65.776],[18.321,-65.765],[18.308,-65.766],[18.306,-65.776]]}
+    {name:'森林腹地',feature:'热带雨林与溪流',mode:'接送待定',
+     why:'图钉仅标示森林腹地，实际活动范围随水位和步道开放情况变化。雨林团改期和集合点待确认。',
+     ids:[10],shape:[[18.308,-65.794],[18.31,-65.781],[18.295,-65.777],[18.292,-65.791]]},
+    {name:'瀑布和塔',feature:'公路沿线观景点',mode:'乘车分站',
+     why:'La Coca 瀑布与 Yokahú 塔同在 PR-191 沿线。山路弯多，步行条件有限，跟团是否停靠尚未确定。',
+     ids:[50,51],shape:[[18.324,-65.776],[18.321,-65.765],[18.308,-65.766],[18.306,-65.776]]}
    ],
    labels:{10:'El Yunque',50:'La Coca 瀑布',51:'Yokahú 塔'}
  }
@@ -3213,6 +3362,230 @@ const guideFilters=[
  {name:'全部',layers:null},{name:'吃喝',layers:[0]},{name:'景点',layers:[1,2,6]},
  {name:'小店',layers:[3]},{name:'酒吧',layers:[5]},{name:'交通',layers:[4]}
 ]
+</script>
+<script data-file="reviews.js">
+'use strict'
+// Individual Google reviews, summarized in Chinese. Each links to its source.
+const reviewNotes={
+ 0:{"author":"Adriana P","date":"2026-02-16","text":"带皮大猪排 Chuleta Kan Kan 分量足，调味和酥脆的外皮最出彩。这位食客独自到店很快入座，大桌客人则要久等。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT25JeVZrUlJhVlJmWW1kb1ZtSlVVMjUzYkdaa2VWRRAB!2m1!1s0x8c036ec7227bf335:0xfd024b0514b69878!3m1!1s2"},
+ 1:{"author":"Tyler","date":"2026-09-03","text":"酸橘汁腌鱼和加勒比风味米饭都很合口味。当晚有萨克斯和钢琴现场演奏，音量刚好，同桌聊天也听得清。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2pkVFlsRkViblZUYlRWQ1JYVXpSbDlvVUd3M2MxRRAB!2m1!1s0x8c036ec776527d65:0x64fd6e8d6e62bc2c!3m1!1s2"},
+ 2:{"author":"Constantine D","date":"2026-07-26","text":"五种夹心巧克力里，朗姆酒和覆盆子最讨喜。咸口的 Latin Smash Burger 把草饲牛肉和甜大蕉夹在一起，很有饱腹感。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2sxTFVESk5OR1JhZEdWUWNrbDFSRzlDT0ZaSmJFRRAB!2m1!1s0x8c036ec731c37afb:0xedd5c09fab4ffc80!3m1!1s2"},
+ 3:{"author":"Natalya","date":"2026-03-03","text":"推荐两到四人分享的综合拼盘，一桌就能尝到好几种风味。那天开门四十分钟后到店，又等了约三十五分钟。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2pKSFlqTjFVRlpXWldwNFRFcDJOelF5VTNKQ2NrRRAB!2m1!1s0x8c036ec0b6d00e75:0x6440465bcd9b10bc!3m1!1s2"},
+ 4:{"author":"Aaron","date":"2026-05-25","text":"三奶蛋糕 Tres Leches 好吃到值得专程再来。那次用餐主菜约 30 美元，服务员没先询问就上了 7 美元的瓶装水。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT25wUFNsZFpUblF6UlcxV00wVnhXVmxXYzNOaGRIYxAB!2m1!1s0x8c036f2f777d09ff:0xe7ee6488788e0f78!3m1!1s2"},
+ 5:{"author":"Ximena F","date":"2026-03-05","text":"上午十一点一刻到店，门外已经排起队。服务普通，但菜肴有家常味，用料实在，分量也大。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2t0clpsRlBiakpsVEhGRVMzUm1VM1pvT1ZkbU9WRRAB!2m1!1s0x8c036f5372d88091:0x1411b3c260629a6c!3m1!1s2"},
+ 6:{"author":"Alex B","date":"2026-08-04","text":"炸红鲷鱼外皮酥脆，鱼肉嫩得一片片散开。几款馅饼里，最意外的惊喜是奶酪配番石榴。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2pSSk1YbEZSRnB4ZHpKUU5GbFdiVVpxVW5OUlpGRRAB!2m1!1s0x8c036f4f14363cdb:0xd2615af0b699d5b6!3m1!1s2"},
+ 7:{"author":"Emily M","date":"2026-04-24","text":"鲷鱼好吃到只剩一副鱼骨。甜点里，做法简单的 Nutella 榛果巧克力三明治反倒最让人惊喜。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT21sT1ZFRmhPV2hyVVRoWVR6TXhPRnBoVFRaeFZGRRAB!2m1!1s0x8c036f49e7304d5d:0xa202d24a465b4f2b!3m1!1s2"},
+ 10:{"author":"Jagrithi M","date":"2026-11-14","text":"很喜欢这里的短程徒步和瀑布。当天上午十点后，人车渐多，热门景点和步道口的车位就难找了。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT25sQkxWSlJNblk1U0VkbFlsUjVSVEZpYzBKNVVsRRAB!2m1!1s0x8c04a1b32efdd0c9:0x8342f6bc9bb224d1!3m1!1s2"},
+ 11:{"author":"Danette B","date":"2026-04-03","subject":"Puerto Rico Bio Bay Tours 夜划体验","text":"满月那晚，同行的家人只看到些许荧光，但划着皮艇穿过月光照亮的红树林水道，景色格外难忘。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2pKSGMwOWlhbUpwYkROS2JVaFFkVkZEWDBaTE5FRRAB!2m1!1s0x8c049722390eea7d:0x5187324148a96862!3m1!1s2"},
+ 12:{"author":"Pedro M","date":"2026-06-30","subject":"La Parguera 游艇码头的 El Turrumote 餐厅","text":"餐厅能望见游艇码头，炸红鲷鱼和章鱼沙拉尤其出色。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2w5M1JuQXpPWEZ5YnpKdVlsUmpORlZDYkdWdFkxRRAB!2m1!1s0x8c1d49713f7852d1:0x5aec6b798921bc3a!3m1!1s2"},
+ 13:{"author":"Evelyn P","date":"2026-09-06","text":"天然屏障让近岸水面有泳池般的感觉。岸上有棕榈树遮阴，也有冲洗海水和换衣服的地方。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT21GV1FVVlJSbGh3YTFWT1ZHUkJlRWxLZFdwVFpHYxAB!2m1!1s0x8c036f22266e0da7:0xba03f3b403acc947!3m1!1s2"},
+ 14:{"author":"Samuel S","date":"2026-05-27","subject":"沿街的 Al Fresco Rooftop Wine Bar（156 C. del Sol 三楼）","text":"屋顶能望见老城，气氛轻松。这位客人估计只有八到十张小桌，适合三五好友饭后喝一杯。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT21nNE9YUnFNMkZGZW1aRVZUVlhNVXhQTTBwblpWRRAB!2m1!1s0x8c036ec0b12f3275:0xc5fd4819c9f5dcbd!3m1!1s2"},
+ 15:{"author":"Lynette G","date":"2026-07-15","text":"当时一张 10 美元的门票能参观两座城堡，从这里步行到另一座约半小时。周三上午十点半，最近的 Ballajá 停车场已经满了。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2t4T05VdEhSRzlmVEMxWlZHZHZhSEZYVlZOSGVrRRAB!2m1!1s0x8c036ebdd9c262b9:0x6a00424a75265f23!3m1!1s2"},
+ 16:{"author":"Lisey L","date":"2026-03-19","text":"步道有树荫，沿途散布着售卖本地手工艺品的小摊，边散步边逛很舒服。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2sxaGFESkhObkJWWVd0ek0xcDVkMVF4WVU0dFNIYxAB!2m1!1s0x8c036fcb3bf2dbb3:0xc0abc56dd7834130!3m1!1s2"},
+ 17:{"author":"Taylor C","date":"2025-08-05","subject":"Santurce Art Walk · Calle Cerra","text":"当地和国际艺术家把波多黎各的故事画成了巨幅彩色壁画，几乎每拐过一个街角就有新作品。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT21WM1FsZGZZVUpDWVU5d05XcElTRzQzTW01bk5GRRAB!2m1!1s0x8c036faeb0a2917d:0xcb094f14a6ed5f5b!3m1!1s2"},
+ 18:{"author":"Gabi G","date":"2026-05-29","text":"沙滩很干净，马路对面停车方便。当天浪大，留在岸边看海或在近岸玩趴板更合适。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2tkM09XUkRhV2hIVmtSYVJ6QTBOM0pDTTJoMk1FRRAB!2m1!1s0x8c036f5ae7c2a6fb:0x7e370863d216e9c2!3m1!1s2"},
+ 19:{"author":"Lezah M","date":"2026-08-04","text":"小小的英文书区里既有畅销书和经典作品，也能找到波多黎各本地作家的英译本。店员很乐意帮忙找书。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2pCQmNIbE1kakZtYjJSMFFpMURUMUJrVmpOT2RFRRAB!2m1!1s0x8c036ec712371e77:0x34fb042265b7c6d1!3m1!1s2"},
+ 20:{"author":"Wm Z","date":"2026-03-15","text":"这位买家在店里挑了一副约 30 厘米见方的 Vejigante 节庆面具。店员包得很严实，寄到俄勒冈州时完好无损。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2kxYVJGOWxlV1JFVUZvMFJFOUZNVlk0VmpKSVZrRRAB!2m1!1s0x8c036ec73c49c25d:0x49fee08445fb6b5e!3m1!1s2"},
+ 21:{"author":"Shelly B","date":"2024-04-24","text":"馆不大，把每块展板都读完也只花了约一小时。那次最让人惊喜的是特展，门票也很实惠。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sChZDSUhNMG9nS0VJQ0FnSUNqcmJPU09nEAE!2m1!1s0x8c036f2fe994f3d5:0xbaae82be0ca84524!3m1!1s2"},
+ 22:{"author":"Evgeniya R","date":"2026-02-21","text":"店里能望见 Esperanza 的海岸。鲜鱼和爽脆的沙拉都很出色，最难忘的是那杯椰林飘香。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT21SWk1YZEhNRE4wYjNkWVZIUjJSbVIyZG5kdlpVRRAB!2m1!1s0x8c04b7ff85505df3:0xe67eb2fd8d738bca!3m1!1s2"},
+ 23:{"author":"Annabeth E","date":"2026-11-09","text":"去了两次，早午餐的纯素大蕉泥和晚餐的红鲷鱼都很合口味，配菜也出色，上菜很快。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT25OVU4zRnNNSEZ2Yms5TWJHTTJXbkJEU1dkemFWRRAB!2m1!1s0x8c04c8005167dcc7:0x903d8065809d9386!3m1!1s2"},
+ 24:{"author":"Rob F","date":"2026-07-17","text":"夜色越深，水中的荧光越明显。评论者更推荐晚上八点以后的场次，并建议在岛上过夜。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2xKWlFtZGhVRWMyYW5GNmNXNXRkQzEwVDNaQ2NIYxAB!2m1!1s0x8c04c7de7f48a1cd:0x4afd9442554730bb!3m1!1s2"},
+ 25:{"author":"Alyse","date":"2026-03-28","text":"两次到访的海况差别很大。风小时海水湛蓝平静，风大那天海里和岸上都是海草，浮潜更适合挑风小的日子。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2twVlEwMXhRV0ZhVG05c2EzcEJNMnBhWldKTVZHYxAB!2m1!1s0x8c04c673efeb835b:0xca08150276bcaa1f!3m1!1s2"},
+ 26:{"author":"Leanne S","date":"2026-06-20","text":"入口停车场附近的沙滩坡陡、浪大。沿海岸往左约一公里，浮绳围出的泳区坡度缓得多，但那边没有洗手间。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2t4Q1RIZDNTbk5HYmkxSGMwTnJSMFZETVVWeWFsRRAB!2m1!1s0x8c04c80a879d5485:0xee9ba90a97798b4!3m1!1s2"},
+ 27:{"author":"Tanaya P","date":"2025-03-04","text":"沿海这条街能看到老码头和落日，对面是餐馆和酒吧。街上也有皮划艇租赁点和荧光海、浮潜团的门店。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sChZDSUhNMG9nS0VJQ0FnTUNRd1pYMk1REAE!2m1!1s0x8c04c8010291f68d:0x90d3e9d8cb919e62!3m1!1s2"},
+ 28:{"author":"Michael C","date":"2026-02-24","text":"周一去也很热闹，是这趟人最多、也最喜欢的海滩。当时停车免费，野餐亭能遮阳。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2tOVWFqVmxZVzR0ZDB0bVVrNUZRVW8zYkVKM2NuYxAB!2m1!1s0x8c04c63906960671:0xdca24912e84c274b!3m1!1s2"},
+ 29:{"author":"KARIM E","date":"2026-02-01","text":"晚餐时可能要等位。几道前菜里烤章鱼最出彩，炸鱼条和椰蓉虾相对普通，主菜里的马鲛鱼也不错。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT25RdGJra3dXak00WjBvelFtWm1SbmxSYVc1d05YYxAB!2m1!1s0x8c04e88ee46ba875:0xe1b0cfc992b7fbd0!3m1!1s2"},
+ 30:{"author":"Mark G","date":"2026-05-01","text":"烤牛肉卷饼是这顿饭的亮点。玉米片上的芝士和牛油果酱给得很足，搭塔可的绿色辣酱也很够味。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2pGWmRWWnFlbFJITUZrNExXaDFZMkpoV0hsUVowRRAB!2m1!1s0x8c04e88f00e6d721:0x2328b8de696e3cd6!3m1!1s2"},
+ 31:{"author":"Thu-Nga M","date":"2025-05-25","text":"入水处有海胆，海草很多，水也比较深。这次浮潜没见到海龟，却看到了几条鳐鱼，其中一条是鹰鳐。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sChZDSUhNMG9nS0VMU1hzT0Q4c1ktaVlnEAE!2m1!1s0x8c04e8e9b975964b:0xb28ca094ff352db1!3m1!1s2"},
+ 32:{"author":"Elianny S","date":"2026-11-20","text":"从码头有接驳车到海滩，现场有储物柜和只限清水冲洗的淋浴。小吃亭的椰子玛格丽特甜度刚好。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2w5aVEzSXphM0JxVjBsUFRVWlJlbEZ4ZUVaUlZHYxAB!2m1!1s0x8c04e8c677f1080d:0x7170eea9f0405c15!3m1!1s2"},
+ 33:{"author":"Jessica L","date":"2026-05-07","subject":"Playa Flamenco 游客谈 C 岛镇中心","text":"住在镇中心两晚，比当天往返轻松。下船就有出租车，这趟没租车也省下了一笔。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT25GSWVTMDJiMjFOVEd0V2EwWTBhbmQzUVd4MU9WRRAB!2m1!1s0x8c04e8c677f1080d:0x7170eea9f0405c15!3m1!1s2"},
+ 34:{"author":"Benjamin S","date":"2026-02-01","text":"白沙滩很宽，到访时几乎没人，海水也很清澈。代价是车位有限，海滩没有配套设施。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2tOdVlsVlhaRVJZVW5aalVHUTFVQzFGU0ZKcE9IYxAB!2m1!1s0x8c04e66e64f7c625:0xe419573c0a606bfd!3m1!1s2"},
+ 35:{"author":"A V","date":"2023-05-06","text":"离岸不远的礁石旁就能看到不少鱼。沙滩虽小，树荫却很好，比几处大海滩清静。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sChZDSUhNMG9nS0VJQ0FnSURScjczSGNnEAE!2m1!1s0x8c04e8f343d08a45:0x5c6a0e3749d83b5e!3m1!1s2"},
+ 36:{"author":"Lee S","date":"2026-07-15","subject":"Playa Flamenco 游客谈 Ceiba 出发的船程","text":"从 Ceiba 乘船到 C 岛、再安排岛上交通相当折腾，偏偏当时海滩上还有大片马尾藻。这位游客更推荐主岛的 Luquillo。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT25sS1FrUTRMWEpIUTNZM2QwOXRTbVZ2VjBwUVQyYxAB!2m1!1s0x8c04e8c5ad271729:0x40ce8e3b574db214!3m1!1s2"},
+ 37:{"author":"Pranavi P","date":"2025-05-27","subject":"Esperanza Beach 游客谈 V 岛码头接驳","text":"两人从 V 岛码头搭出租车到 Esperanza，单程约 15 分钟，当时共付了 20 美元。这里也有荧光海夜划团的集合点。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sChdDSUhNMG9nS0VKX0N0Si1Qc3FURG13RRAB!2m1!1s0x8c04c8011c61cbe1:0xa9378d4bdd4bf89e!3m1!1s2"},
+ 38:{"author":"Jeff M","date":"2026-07-12","subject":"Flamenco 海滩游客谈 C 岛下船接驳","text":"海上风浪大时，渡轮会很颠簸。抵达 C 岛后很容易打到去 Flamenco 海滩的出租车，那次每人约 5 美元。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2pWTlZFc3dXVWhYYUVzeVZsWlpNbVJDZFRGNFEzYxAB!2m1!1s0x8c04e8c677f1080d:0x7170eea9f0405c15!3m1!1s2"},
+ 39:{"author":"Jiao Z","date":"2025-01-20","subject":"机场旁的 Isla Nena Crabwalk Cafe","text":"等飞机时来这家小店歇脚很方便。这里有手工包的饺子，评论者尤其推荐蒸饺。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sChdDSUhNMG9nS0VJQ0FnSURfa011U25RRRAB!2m1!1s0x8c04b86536f700a3:0x56c52abeea31a6c5!3m1!1s2"},
+ 40:{"author":"RAJAT J","date":"2021-11-01","subject":"Culebra National Wildlife Refuge 评论中提及的 CPX 机场","text":"这位旅客到访时，大部分是六至八座的小飞机。机场有饮用水、咖啡吧和干净的洗手间，步行约两分钟就有租车行。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sChZDSUhNMG9nS0VJQ0FnSUNHMGM3eU1nEAE!2m1!1s0x8c04e5d94e4a087d:0x74fad7e507500f04!3m1!1s2"},
+ 41:{"author":"F V","date":"2026-06-12","text":"灯塔旁偶尔有摊贩，尽头的酒吧能欣赏落日，是这位游客特别喜欢的一站。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2s5NmVGZDBTWHBhYlZGaFRXaFNaMWRwZUdKeVpsRRAB!2m1!1s0x8c02a5c51daa3279:0x9363bb4eafe62beb!3m1!1s2"},
+ 42:{"author":"Rose G","date":"2026-10-26","text":"馆内除了老照片和工具，还陈列了世界各地警局和消防队捐赠的臂章。参观当天免费。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2xSM1JUVnpWVU41TjJKalUxSTNNMGRJUmxkR1FtYxAB!2m1!1s0x8c1cd588fc555555:0xf3d72d5875c86f7a!3m1!1s2"},
+ 43:{"author":"Stephen F","date":"2026-07-15","text":"当天的 Cortado 用 Metric 咖啡豆，滴滤用 DAK，两杯都很出色。早餐里的隔夜燕麦加了杏仁酱、蜂蜜和柠檬皮屑，尤其难忘。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2s1QlNFRjFNMDFVT0cxTU5qaDVMWGxwY1VSUU5sRRAB!2m1!1s0x8c036f3a59e82cd5:0x362f5969628462ed!3m1!1s2"},
+ 44:{"author":"Leo Z","date":"2026-05-29","text":"最喜欢奶油汁石斑鱼，鱼肉嫩而入味，配的薯条也脆。龙虾馅炸青蕉味道好，但口感偏干。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT25KTlVVTnFZbk5vYlZJM2Frc3dkWEpHZEVoMlJYYxAB!2m1!1s0x8c049941cfaafd8b:0xfe7a1cbee4f11c46!3m1!1s2"},
+ 45:{"author":"Angel M","date":"2026-07-19","subject":"Laguna del Condado 泻湖","text":"公园有步道和健身器材，水上能划皮艇、玩桨板。这位游客特别提到，在泻湖还常有机会看见海牛。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2sxemFYRkdialZpTldwUFFrNVNSVmszYjFneVlsRRAB!2m1!1s0x8c036f3ab927e797:0x4e8934246a1e4275!3m1!1s2"},
+ 46:{"author":"Anonymous B","date":"2026-07-13","text":"周五晚上各家酒吧放着不同风格的音乐，起初气氛轻松，到了夜里十一点半就很拥挤了。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT25WM1lXRXRlbTlHYzFKcFdIRXhXRTVmYlhaYVMxRRAB!2m1!1s0x8c036f89d2c1a765:0x20a7bf0600238f6c!3m1!1s2"},
+ 48:{"author":"Bastien","date":"2026-08-20","text":"Guanábana Punch 和 Peligroso 都有鲜明的加勒比风味。这位客人周四到店时，下午五点前只供应酒水。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT25kTU1Xb3hZM2RGYUZoM2N5MXFZbXRzUm1kWVNXYxAB!2m1!1s0x8c03689ebe93d673:0x5871b64674670289!3m1!1s2"},
+ 50:{"author":"Jocelyn P","date":"2026-02-03","text":"小瀑布就在主路旁。周末停车不易，清早人相对少，也要留意来往的旅游巴士。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2pSZlgxRXRlRWRVUWxaa01reHhUbEp0U21WSlNrRRAB!2m1!1s0x8c049f24e1d62801:0x9d6914089a4c29a2!3m1!1s2"},
+ 51:{"author":"Jemlnlx","date":"2026-07-26","text":"专用停车场离塔只有几步，塔底有家小礼品店。沿螺旋楼梯到顶，视野很好。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2xKM1pISTNWMmRFUlRjMlgwRjFZbEJFYXkwelJHYxAB!2m1!1s0x8c04a1fd060d0795:0xb856416a183b484c!3m1!1s2"},
+ 52:{"author":"M D","date":"2026-02-24","text":"当地手艺人把老圣胡安的建筑立面做成陶瓷缩影，让这位顾客每次来圣胡安都要逛一趟。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2poMVRuTjZkMmxRU0dnMlJEbFhka2MxVVVWS2FYYxAB!2m1!1s0x8c036ec7697566a1:0xc2ab893e5caa4d42!3m1!1s2"},
+ 53:{"author":"Homa S","date":"2025-11-12","text":"展厅里满是色彩和诗意。最打动这位访客的是开放麦之夜，店主为其他创作者提供了展示作品的舞台。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2pSdFZ6UTVjWFZrTkcxSVRqaE9iR2xPTnpSS2MwRRAB!2m1!1s0x8c036ec738e81217:0xa58ca2cc3d31d303!3m1!1s2"},
+ 54:{"author":"Jocilyn G","date":"2026-06-13","text":"这位老顾客多年回购 Fuego 辣酱。到店又买了百香果辣酱、Green Heat 和几款果酱，最爱依然是 Fuego。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT25SWE4wNXdNRVJJUkV0cmVVeHNkMmxsY0U1V05tYxAB!2m1!1s0x8c036eb8a6a34f1d:0x4f7c9bec1e9deb5!3m1!1s2"},
+ 55:{"author":"Isaac C","date":"2026-01-21","text":"在热闹的老城中心，这里难得清静。最推荐的搭配是番石榴奶酪酥 Guava Quesito 和一小杯 Cortadito 咖啡。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2pSeFJucFpOV04wU3pReFpERkhNbE4zUjNGeFRGRRAB!2m1!1s0x8c036ec6e6da99fd:0x65b5ac8c6bcc44dd!3m1!1s2"},
+ 56:{"author":"Krushna D","date":"2026-10-28","text":"同桌一人吃纯素、一人吃素，店员都照顾得很周到。两人最喜欢头盘 Fire and Ice，调酒师还为他们定制了无酒精鸡尾酒。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2tGcWFuZFhWVkU1TTFaaFkzbE1hM1JUV1RWNVJFRRAB!2m1!1s0x8c036ec6b58d7c61:0x4f222a35b6cdb36!3m1!1s2"},
+ 57:{"author":"Edward I","date":"2026-07-10","text":"这对旅伴几次回到吧台，喝着无酒精 Corona，听音响大声放着 Iggy & the Stooges，慢慢打量满屋的装饰。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT21Rd1N6UllaekExVFc1c00yNURkMGx5Tm05R01VRRAB!2m1!1s0x8c036f3171126d0b:0x4c68a86b1f71e380!3m1!1s2"},
+ 58:{"author":"Chris O","date":"2024-10-16","text":"平时不爱喝金酒的客人也觉得 El Bigote de Luigi 格外清爽，另一款推荐是用 Barrilito 朗姆酒调的烟熏 Old Fashioned。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sChZDSUhNMG9nS0VJQ0FnSUNYNW9XYmFBEAE!2m1!1s0x8c036f4f3f00f801:0x548f69445e97ec1c!3m1!1s2"},
+ 59:{"author":"Dominic I","date":"2026-05-12","text":"这位在加州经营两家 Tiki 酒吧的客人，特别喜欢 Painkiller 和 Jungle Bird。店里自制的甜椰浆尤其出色。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2xGdmRFbENiRzgyWlVadGEyVXlRbDkzZW5BM1dGRRAB!2m1!1s0x8c036f361e095351:0xc320a89ad51b4421!3m1!1s2"},
+ 60:{"author":"Mike M","date":"2025-10-08","text":"向调酒师要一杯有波多黎各风味的经典酒，得到的是朗姆酒版 Old Fashioned。配店里的 Disco Fries 薯条，正合这位客人的口味。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2pJMlQzcHdRWGhVVUhweFlsQTViMjVrWjFWWE9YYxAB!2m1!1s0x8c036f35e6fdd439:0x4d575eb06f55478e!3m1!1s2"},
+ 61:{"author":"Alisande","date":"2025-11-06","text":"从复古衣鞋、手袋到家居摆件都有。那件亮眼的八十年代连衣裙，没买下来让这位顾客一直惦记。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2pjM2NEWnRkMHd4V1ROM1dXOXJlRFJ1YWtKSlNXYxAB!2m1!1s0x8c036f4fde71951f:0x130b952bea56e14!3m1!1s2"},
+ 62:{"author":"Courtney K","date":"2024-01-13","text":"极简首饰价格偏高，其中一些由店主亲手制作。店员对每件作品的材质和来历都了如指掌。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sChdDSUhNMG9nS0VJQ0FnSUNOeXZYenlnRRAB!2m1!1s0x8c036ec71451e969:0x3652f0042597f7eb!3m1!1s2"},
+ 63:{"author":"Kenzie W","date":"2026-04-09","text":"尝了四款甜点，最喜欢湿润、味道细腻的三奶蛋糕。第二名是椰子布丁，轻盈顺滑，还有淡淡的肉桂香。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2pNd1J6ZEhkbE5aY0hvd01VdHZVR2hhU1VFNWRWRRAB!2m1!1s0x8c036f50807d0791:0xdc6ad2a50b494703!3m1!1s2"},
+ 64:{"author":"Darby H","date":"2026-04-28","text":"Frutti di Mare 意面一盘就能尝到好几种海鲜，还附沙拉和面包。当天点的桑格利亚酒偏果香，店里虽忙，上菜却快。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2taalpGRm5PSFZXWkRocGFuSjJja0l6ZHpVdFoyYxAB!2m1!1s0x8c036f502330469b:0x181a6bef8ca873ac!3m1!1s2"},
+ 65:{"author":"Emily S","date":"2026-02-08","text":"芒果炸鸡有辣味，分寸把握得很好。最值得点的是猪肉可丽饼，酒单里则推荐澄清咖啡马天尼。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT20xTGFFOHpkVTVGY21WbFpVaHJOR05hVlU0d05XYxAB!2m1!1s0x8c036f35f19db489:0x831330282455754a!3m1!1s2"},
+ 66:{"author":"Rahat A","date":"2026-04-13","text":"羊排和金枪鱼塔塔最出彩，炖虾和茄子也很有水准。上菜节奏恰好，既不催人，也没有让人久等。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT25sRldGa3hUbVp3TUdvMVYwVnRNVEJqTjJjNWFHYxAB!2m1!1s0x8c036f3d3a2a2047:0x8e3961ce9ab7c2ec!3m1!1s2"},
+ 67:{"author":"Josh P","date":"2026-06-20","text":"通往上层的螺旋楼梯很值得找一找，登顶后的景色尤其好。同一张票当天还能参观另一座城堡。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2xaSlJtOURabXBXY1RReWVsaHdSaTEwVVVGSVJWRRAB!2m1!1s0x8c036ec3c559b90d:0xd3e509b95577256d!3m1!1s2"},
+ 68:{"author":"Jennifer S","date":"2026-01-31","text":"最喜欢泰诺人的历史和加勒比原住民雕塑。大部分展板都有英文翻译，但涉及波多黎各独立与美国接管的部分只有英文摘要。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2xvdGNqVjRPRVZYU2pSWlVWcGFVbTVMVm1wS1dVRRAB!2m1!1s0x8c036ebf24e21d75:0x50a4badf617a0893!3m1!1s2"},
+ 69:{"author":"Angelica P","date":"2026-08-01","text":"细看四层展厅、三个特展和植物园，花了近五小时。这位访客估计，快些逛的话约两小时也能看完。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT205b2RFRnFORzVzYWxSSVIyTk1aM0ZKVkRscFdGRRAB!2m1!1s0x8c0368e34d4a8619:0xb5f8eb7d538371e8!3m1!1s2"},
+ 70:{"author":"A S","date":"2025-06-02","text":"从这里俯瞰老圣胡安，视野很好。这位访客到访时花园免费开放，最喜欢喷泉旁的那一角。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sChZDSUhNMG9nS0VMR1FsYkNnNkliRFVnEAE!2m1!1s0x8c036eb8d25ab2db:0x62c679c7a3ec5528!3m1!1s2"},
+ 71:{"author":"Karen R","date":"2026-02-23","text":"参观当天总督恰好离岛，导览破例开放了平时看不到的房间，包括总督办公室和私人图书室。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2pCMVNYTXlSRzFaVkVWNVVYcExNV0pJU210eU9WRRAB!2m1!1s0x8c036eb88cf03c59:0xc7550b3e9fae087c!3m1!1s2"},
+ 72:{"author":"Angel S","date":"2026-07-25","text":"城门的建筑细节从不同角度拍都好看。沿路有一段上坡，附近还有总督府和粉红楼 Casa Rosa。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2pWZlRtSkZhMlJsUzNSbFdUa3djRkZYZERCdFJtYxAB!2m1!1s0x8c036eb8ea651787:0xde7cda9e6c0f4b4a!3m1!1s2"},
+ 73:{"author":"Jeronimo G","date":"2026-05-10","text":"教堂外墙很朴素，走进教堂却别有天地。中殿里的错视画让空间更有纵深，色调温暖而雅致。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2sxaldEUkRNVzlZVWxsVlMybFlkMnhJTVVkclQzYxAB!2m1!1s0x8c036ec757debc93:0xcdfcc44891040630!3m1!1s2"},
+ 74:{"author":"Roselyn E","date":"2026-03-29","text":"这位访客觉得教堂很美，还参加了当天下午五点为游客举行的英语弥撒。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT25WTmJrSmxXR05sT1ZGQlpWZ3lRMkZuV1d0QmRIYxAB!2m1!1s0x8c036f00544cb5a7:0xbcf65048181d5153!3m1!1s2"},
+ 75:{"author":"Chase","date":"2026-08-27","text":"这位访客原本只来寄存行李，意外发现寄存费还包含参观。行李存放在后方独立房间，中途也能回来取东西。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2pSeU9UUlphamgyUTFWNVduaEthVTlxUjJadWNrRRAB!2m1!1s0x8c036ec14f3f7cd9:0xde3038a5316d6e5c!3m1!1s2"},
+ 76:{"author":"RAINA C","date":"2026-03-28","text":"这位访客入馆时无需门票，展品说明有西班牙语和英语两个版本，读下来对波多黎各历史有了更深的了解。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT25NeFpUZE1RVWRITm10UE1qaEtabWxpVVVRM1ZIYxAB!2m1!1s0x8c036ec0900acb35:0x47362bcebce08d6e!3m1!1s2"},
+ 77:{"author":"Been’ T","date":"2026-07-26","text":"从城堡那边不容易找到海边的墓园。入口要经过桥下和一道大门，步行路段也有车辆通行。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT25SWE5EQjFjRVppUkZZelVsRXRhWFJQWVVwR2FrRRAB!2m1!1s0x8c036ebfabe40135:0xb6c44f699a0dc3f4!3m1!1s2"},
+ 78:{"author":"R M","date":"2026-10-29","text":"住客从酒店步行约 7 分钟就到海滩。酒店也有沙滩接驳车，岸边浪头较猛。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT201Zk9XMURlRUZ1TVRNeU5XcFFTMDFDZVRkalYwRRAB!2m1!1s0x8c036edccae1ec59:0x59f954a7debcd898!3m1!1s2"},
+ 79:{"text":"这桌点了鸡肉酿牛油果和炸猪肉，两道都好吃，分量也很足。","url":"https://los-pinos-cafe-calle-loiza.placejoys.com/#reviews"},
+ 80:{"author":"Muhammad أ","date":"2026-06-25","text":"店内有熟食餐厅和果昔摊，盒装午餐的选择也多。这位顾客尤其推荐去海滩前顺路带一份。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT21oNmNFWk1hWGR1VFdaWFVUTlRTMnRNWDFWZlNtYxAB!2m1!1s0x8c036f48d98d8d1f:0x341fd0b0f18f97bb!3m1!1s2"},
+ 81:{"author":"Brenda R","date":"2026-10-13","text":"7 Potencias 海鲜汤饭汤底浓郁，炸红鲷鱼也很入味。不过这桌等了约一小时才上菜。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2twRk1VOWZXbEp2WjFwV2FFVjBWWEZVYWxSNVdFRRAB!2m1!1s0x8c036f514bf2cda9:0x877cd71dd926744e!3m1!1s2"},
+ 83:{"author":"Anna A","date":"2026-09-27","text":"第一次吃用木薯做底的 Mofongo 碗，最惊喜的是上面铺的海鲜，吃起来特别新鲜。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2pSdlQyZEhlWE41UlZkVFVVMURVRlpwY2xka1RrRRAB!2m1!1s0x8c04e9d87fbf7255:0xfbe46103efb9d30d!3m1!1s2"},
+ 84:{"author":"Maitri H","date":"2025-01-04","text":"码头转角就到，赶船前吃早餐很方便。蔬菜三明治和咖啡都是现做的，味道也好。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sChZDSUhNMG9nS0VJQ0FnSURmZ3F5M1lBEAE!2m1!1s0x8c04e94b65ef7caf:0x92cd31a581849c10!3m1!1s2"},
+ 86:{"author":"Michael M","date":"2026-08-31","text":"酒店紧靠沙滩，大堂和大堂酒吧都很宽敞，周围餐厅、酒吧和商店密集。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2tWMlZXcFlXamxzWW01Q1pFNU9TV3QyVXpOa2VFRRAB!2m1!1s0x8c036f3811932cb3:0x49006d5637a6e543!3m1!1s2"},
+ 87:{"author":"Jasmine C","date":"2023-08-22","text":"原本只打算买耳环，最后还带走了仿皮托特包、连衣裙和几条项链。这位顾客第二天又回店里挑礼物。","url":"https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sChZDSUhNMG9nS0VJQ0FnSURwN3NlZEh3EAE!2m1!1s0x8c036f4fbf636f2f:0xd4a4965f71d13d2c!3m1!1s2"},
+}
+</script>
+<script data-file="deck.js">
+'use strict'
+// Recommendations are a per-date, per-area view. Routes and favorites have their own stores.
+const deckKey='pr-guide-decks-v1'
+const storedDecks=readStore(deckKey,{})
+const deckEdits=storedDecks&&typeof storedDecks==='object'&&!Array.isArray(storedDecks)?storedDecks:{}
+const deckName=view=>view.dayIndex+'-'+view.key
+function deckFor(r,view){
+ const saved=deckEdits[deckName(view)]||{}
+ const all=areaIDs(r)
+ const existing=ids=>Array.isArray(ids)?ids.filter(id=>all.includes(id)):[]
+ return {order:[...new Set([...existing(saved.order),...all])],hidden:new Set(existing(saved.hidden))}
+}
+function visibleDeck(r,view){
+ const {order,hidden}=deckFor(r,view)
+ return order.filter(id=>!hidden.has(id))
+}
+function applyDeck(view,values){
+ deckEdits[deckName(view)]={order:values.order,hidden:[...values.hidden]}
+ saveStore(deckKey,deckEdits)
+ if(values.hidden.has(view.focus))view.focus=null
+ if(view===guideViews[day]&&$('journey'))updateJourney(true)
+}
+function hideCard(id){
+ const view=guideViews[day],r=optionFor(),key=view.key
+ if(!r||!areaIDs(r).includes(id))return
+ const deck=deckFor(r,view)
+ deck.hidden.add(id)
+ if(dialog.open)dialog.close()
+ applyDeck(view,deck)
+ hint(stops().includes(id)?'卡片已隐藏，已选路线保留':'已从当天推荐移除',()=>{
+   if(view!==guideViews[day]||key!==view.key)return
+   const current=deckFor(r,view)
+   current.hidden.delete(id)
+   applyDeck(view,current)
+ })
+}
+function editCards(){
+ const view=guideViews[day],r=optionFor()
+ const draft=deckFor(r,view)
+ modal(`<section class="deck-editor">
+ <h2 id="detail-title">编辑卡片 · 12/${day+14}</h2>
+ <p>${r.title}的卡片和图钉同步显示。隐藏只影响这一天的推荐，已选路线和收藏保留。</p>
+ <div class="deck-items"></div>
+ <div class="deck-confirm"><button data-reset>恢复默认</button><button class="action primary" data-done>完成</button></div></section>`)
+ const list=dialog.querySelector('.deck-items')
+ function refresh(){
+   const items=draft.order.filter(id=>!draft.hidden.has(id))
+   const slot=(id,i)=>{
+     const p=places[id],hidden=draft.hidden.has(id),name=esc(shortTitle(p))
+     return `<div class="deck-row" data-id="${id}">${guideImage(p)}<span>${name}</span>
+     ${hidden?'':`<button data-shift="-1" aria-label="上移 ${name}" ${i?'':'disabled'}>${icon('next')}</button>
+       <button data-shift="1" aria-label="下移 ${name}" ${i===items.length-1?'disabled':''}>${icon('next')}</button>`}
+     <button data-toggle aria-label="${hidden?'恢复':'隐藏'} ${name}">${hidden?'恢复':'隐藏'}</button></div>`
+   }
+   list.innerHTML=items.map(slot).join('')+
+    (draft.hidden.size?`<h3>已隐藏 · ${draft.hidden.size}</h3>`+[...draft.hidden].map(slot).join(''):'')
+ }
+ list.onclick=e=>{
+   const b=e.target.closest('button')
+   if(!b)return
+   const row=b.closest('.deck-row'),id=Number(row.dataset.id)
+   if(b.hasAttribute('data-toggle')){
+     if(draft.hidden.has(id))draft.hidden.delete(id)
+     else draft.hidden.add(id)
+   }else{
+     const pos=draft.order.indexOf(id),delta=Number(b.dataset.shift)
+     let next=pos+delta
+     while(draft.hidden.has(draft.order[next]))next+=delta
+     if(next<0||next>=draft.order.length)return
+     ;[draft.order[pos],draft.order[next]]=[draft.order[next],draft.order[pos]]
+   }
+   refresh()
+   if(b.dataset.shift){
+     const moved=list.querySelector(`[data-id="${id}"]`)
+     moved.querySelector(`[data-shift="${b.dataset.shift}"]:enabled, [data-toggle]`).focus({preventScroll:true})
+     moved.scrollIntoView({block:'nearest'})
+   }
+ }
+ dialog.querySelector('[data-reset]').onclick=()=>{
+   draft.order=areaIDs(r);draft.hidden.clear();refresh();list.scrollTop=0
+ }
+ dialog.querySelector('[data-done]').onclick=()=>{
+   dialog.close()
+   applyDeck(view,draft)
+ }
+ refresh()
+}
+
+function areaLegend(r,v){
+ const z=r.zones[v.zone]
+ return `<button class="zone-reason" onclick="explainArea()" aria-haspopup="dialog">
+   <span>${z?z.feature+' · '+z.mode:r.overview}</span>
+   <b>分区说明 ${icon('next')}</b></button>`
+}
+function zoneWalk(zone){
+ if(!zone.walk||typeof walkData==='undefined')return ''
+ const pair=zone.walk.map(id=>places[id])
+ let detail
+ routeSketch.plan(pair,{status:text=>detail=text})
+ if(!detail?.startsWith('步行约'))return ''
+ return `<small>${pair.map(p=>esc(shortTitle(p))).join(' ↔ ')}<br>${detail}</small>`
+}
+function explainArea(){
+ const r=optionFor()
+ let hasWalk=false
+ const rows=r.zones.map((z,i)=>{
+  const walk=zoneWalk(z)
+  if(walk)hasWalk=true
+  return `<button class="zone-row" style="--tint:${palette[i]}" onclick="dialog.close();browseZone(${i},true)">
+   <b><i></i>${z.name}<em>${z.mode}</em>${icon('next')}</b>
+   <span>${z.why}</span>${walk}</button>`
+ }).join('')
+ modal(`<h2 id="detail-title">${r.title} · 分区说明</h2>
+ <p>沿街道、海岸和出入口划分相邻地点，再按看点和交通方式细分。色块只标大致范围，同色地点之间也可能需要乘车。</p>
+ <div class="zone-rows">${rows}</div>
+ ${hasWalk?'<p class="walk-method">示例步行时间按 OpenStreetMap 路网和每分钟 75 米估算，不含停留和等候。</p>':''}`)
+}
+
+
+function reviewBlurb(p){
+ if(p.custom)return ''
+ const note=reviewNotes[p.id]
+ if(!note)return `<a class="review-lookup" href="${esc(mapsURL(p))}" ${external}>去 Google 地图查看评价 ${icon('external')}</a>`
+ const direct=note.url.startsWith('https://www.google.com/maps/reviews/')
+ const byline=[note.author,note.date].filter(Boolean).join(' · ')
+ return `<aside class="review-blurb">
+   <a href="${esc(note.url)}" ${external}>
+    <b>${note.subject?'Google 相关点评':'Google 点评'} · 中文意译</b><span>${direct?'原评':'转载页'} ${icon('external')}</span>
+   </a>
+   ${note.subject?`<small>${esc(note.subject)}</small>`:''}
+   <div>${esc(note.text)}</div>
+   <small>${esc(byline||'转载页未列署名与日期')}</small>
+ </aside>`
+}
 </script>
 <script data-file="journey.js">
 'use strict'
@@ -3241,7 +3614,7 @@ function thumbnail(key){
 const regionPrefs=readStore('pr-areas-v1',{})
 const guideViews=dayIdeas.map((fallback,i)=>({
  key:fallback&&Object.hasOwn(regionsToExplore,regionPrefs?.[i])?regionPrefs[i]:fallback,
- zone:-1,filter:0,focus:null
+ dayIndex:i,zone:-1,filter:0,focus:null
 }))
 const optionFor=(i=day)=>regionsToExplore[guideViews[i]?.key]
 const areaIDs=region=>region.zones.flatMap(z=>z.ids)
@@ -3250,7 +3623,7 @@ let releasePreview=()=>{},zoomVenue=()=>{}
 const titles={15:'El Morro',67:'San Cristóbal',68:'美洲博物馆',69:'波多黎各美术馆',45:'Condado 泻湖',10:'El Yunque',11:'Laguna Grande',83:'Mamacita’s',37:'Isabel II 码头',38:'Dewey 码头',36:'Ceiba 码头',0:'Café Manolín',21:'MADMi',1:'Princesa',22:'Duffy’s',29:'Dinghy Dock',79:'Los Pinos Café',82:'Walmart San Juan'}
 const shortTitle=p=>titles[p.id]||p.name.split(' | ')[0]
 const placeScene=p=>({
-  10:'rain',11:'kayak',24:'kayak',45:'manatee',31:'reef',35:'sunset',33:'harbor',83:'shrimp',29:'fish',19:'crafts',20:'crafts',53:'crafts',27:'harbor',85:'shoes',
+  10:'rain',11:'kayak',24:'kayak',45:'manatee',31:'reef',35:'sunset',33:'harbor',83:'shrimp',29:'fish',19:'crafts',20:'crafts',53:'crafts',87:'crafts',27:'harbor',85:'shoes',
   17:'mural',15:'fort',67:'fort',36:'terminal',37:'boat',38:'boat',43:'cafe',55:'cafe',
   63:'cafe',84:'iced',64:'tacos',30:'tacos',69:'gallery',68:'gallery',21:'gallery',50:'rain',51:'tower',
   78:'shuttle',86:'shuttle',18:'beach',32:'beach',26:'beach',34:'beach',13:'beach',28:'beach',25:'reef'
@@ -3260,9 +3633,9 @@ function guideImage(p){
  return pic?thumbnail(pic):`<span class="activity-image souvenir">${art(p.art)}</span>`
 }
 function shownIDs(region,view){
- const ids=view.zone===-1?areaIDs(region):region.zones[view.zone].ids
+ const zone=region.zones[view.zone]
  const {layers}=guideFilters[view.filter]
- return ids.filter(id=>!layers||layers.includes(places[id].layer))
+ return visibleDeck(region,view).filter(id=>(!zone||zone.ids.includes(id))&&(!layers||layers.includes(places[id].layer)))
 }
 function zonesMenu(){
  const keys=Object.keys(regionsToExplore)
@@ -3276,25 +3649,33 @@ function zonesMenu(){
 }
 function chooseRegion(key){
  if(!Object.hasOwn(regionsToExplore,key))return
+ clearAreaView(guideViews[day])
  dialog.close()
  Object.assign(guideViews[day],{key,zone:-1,filter:0,focus:null})
  saveStore('pr-areas-v1',guideViews.map(v=>v.key))
  $('scene').innerHTML=scene()
  updateJourney()
 }
-function browseZone(index){
+function browseZone(index,select=false){
+ clearAreaView(guideViews[day])
  const view=guideViews[day]
- Object.assign(view,{zone:view.zone===index?-1:index,filter:0,focus:null})
+ Object.assign(view,{zone:!select&&view.zone===index?-1:index,filter:0,focus:null})
  updateJourney()
 }
 function filterSpots(index){
+ clearAreaView(guideViews[day])
  Object.assign(guideViews[day],{filter:index,focus:null})
  updateJourney()
 }
-function updateJourney(){
+function updateJourney(preserve=false){
+ const scroll=preserve?['.card-strip','.spot-types','.zone-tabs'].map(q=>{
+   const el=document.querySelector(q);return [q,el.scrollLeft,el.scrollTop]
+ }):[]
+ if(!preserve)$('toast').hidden=true
  releasePreview()
  $('journey').outerHTML=journeyCard()
  mountJourney()
+ for(const [q,x,y] of scroll)document.querySelector(q)?.scrollTo({left:x,top:y,behavior:'instant'})
  if(!stops().length){
    const qs=questionsFor(day)
    document.querySelectorAll('.suggest button').forEach((b,k)=>b.textContent=qs[k])
@@ -3304,8 +3685,8 @@ function updateJourney(){
 function rainNotice(){
  modal(`<h2 id="detail-title">雨林团 · 改期待回复</h2>
  <p>15 日下午才落地，赶不上原场次。新日期、时间和集合点都还没确认，暂时不用赶去集合。</p>
- <p>等向导回复后再确认鞋款、接送和水位。想提前问防滑鞋库存，可以点开下面两家店。</p>
- ${planChips([[82,'Walmart'],[85,'Humberto Vidal']])}
+ <p>等向导回复后再确认鞋款、接送和水位。下方有 Walmart 鞋部的地址和电话，库存需另行确认。</p>
+ ${planChips([[82,'Walmart']])}
  <div class="sheet-actions"><button class="action primary" onclick="chooseRegion('rain')">看看雨林区域 ${icon('next')}</button></div>`)
 }
 function journeyCard(){
@@ -3315,7 +3696,7 @@ function journeyCard(){
  const sample=v.zone===-1?areaIDs(r):r.zones[v.zone].ids
  const filters=guideFilters.map((f,i)=>!f.layers||sample.some(id=>f.layers.includes(places[id].layer))?
   `<button aria-pressed="${i===v.filter}" onclick="filterSpots(${i})">${f.name}</button>`:'').join('')
- const routeCount=stops().length
+ const routeCount=stops().length,hiddenCount=deckFor(r,v).hidden.size
  const extras=[...(r.extra||[]).map(id=>[id,shortTitle(places[id])]),...(r.links||[])]
  return `<section id="journey" aria-label="12 月 ${14+day} 日自由选点">
    ${day===1?`<button class="rain-update" onclick="rainNotice()">${art(12)}雨林团 · 改期待回复 ${icon('next')}</button>`:''}
@@ -3323,21 +3704,27 @@ function journeyCard(){
     <h1><button onclick="zonesMenu()" class="switch-region" aria-haspopup="dialog" aria-label="切换区域，当前${r.title}">${r.title}<small>${r.area}</small><span>换区${icon('next')}</span></button></h1>
     <button class="view-plan" onclick="showMyPlan()">${icon('map')}我的路线 <b>${routeCount}</b></button>
    </div>
-   <div class="zone-tabs" role="group" aria-label="聚焦彩色区域">
+   <div class="zone-pane"><div class="zone-tabs" role="group" aria-label="聚焦彩色区域">
     <button onclick="browseZone(-1)" aria-pressed="${v.zone===-1}">全区</button>
     ${r.zones.map((z,i)=>`<button aria-pressed="${v.zone===i}" onclick="browseZone(${i})" style="--tint:${palette[i]}"><i></i>${z.name}</button>`).join('')}
    </div>
+   ${areaLegend(r,v)}</div>
    <div id="draft-map" aria-label="${r.title}地点地图"></div>
    <div class="discover">
-    <div class="spot-types" role="group" aria-label="地点类别">${filters}</div>
+    <div class="discover-bar">
+     <div class="spot-types" role="group" aria-label="地点类别">${filters}</div>
+     <button class="edit-cards" aria-label="编辑推荐卡片，已隐藏 ${hiddenCount} 张" onclick="editCards()">${icon('edit')}编辑${hiddenCount?`<b>${hiddenCount}</b>`:''}</button>
+    </div>
     <div class="card-strip" role="group" aria-label="推荐地点">
      ${ids.map(id=>{
        const p=places[id],chosen=stops().includes(id)
-       return `<button class="activity-card" data-stop="${id}" onclick="openVenue(${id})" aria-haspopup="dialog">
+       return `<div class="card-slot"><button class="activity-card" data-stop="${id}" onclick="openVenue(${id})" aria-haspopup="dialog">
         ${guideImage(p)}${chosen?`<span class="picked">${icon('check')}</span>`:''}
         <strong>${esc(shortTitle(p))}</strong>
-        <span class="card-venue" style="--tint:${pinColor(r,id)}"><i></i>${esc(venueTag(p))}</span></button>`
+        <span class="card-venue" style="--tint:${pinColor(r,id)}"><i></i>${esc(venueTag(p))}</span></button>
+        <button class="hide-card" title="从当天推荐移除" aria-label="从当天推荐移除 ${esc(p.name)}" onclick="hideCard(${id})">${icon('close')}</button></div>`
      }).join('')}
+     ${ids.length?'':`<button class="empty-deck" onclick="editCards()">当前筛选下的卡片均已隐藏。<b>恢复卡片 ↗</b></button>`}
     </div>
    </div>
    <div class="area-tip"><p>${r.tip}</p>
@@ -3356,7 +3743,8 @@ function mountJourney(){
  const rail=document.querySelector('.card-strip')
  rail.onkeydown=e=>{
   if(!['ArrowLeft','ArrowRight'].includes(e.key))return
-  const cards=[...rail.children], k=cards.indexOf(e.target)
+  const cards=[...rail.querySelectorAll('.activity-card')], k=cards.indexOf(e.target)
+  if(k<0)return
   e.preventDefault()
   cards[k+(e.key==='ArrowLeft'?-1:1)]?.focus()
  }
@@ -3369,6 +3757,7 @@ function venueSlide(id){
   <div class="place-intro"><div><small>${esc(p.area)} · ${layers[p.layer]}</small><h3>${esc(p.name)}</h3></div>${heart(id)}</div>
   ${tags(p)}
   <p>${esc(p.note)}</p>
+  ${reviewBlurb(p)}
   <a class="activity-address" href="${esc(mapsURL(p))}" ${external}>${icon('map')}<span>${esc(p.address||p.area)}${p.approx?'（区域参考）':''}</span>${icon('external')}</a>
   <div class="activity-actions">
    <button class="action primary pick-venue" onclick="pickVenue(${id})" ${!chosen&&stops().length>=8?'disabled':''}>${chosen?'移出我的路线':stops().length>=8?'路线已满':'＋ 加入我的路线'}</button>
@@ -3378,7 +3767,8 @@ function venueSlide(id){
   <div class="day-links"><a href="${esc(mapsURL(p))}" ${external}>Google Maps ↗</a>
    ${links.map(planLink).join('')}
    ${p.score?`<a href="${esc(p.review)}" ${external}>★ ${p.score.toFixed(1)} · ${p.count.toLocaleString('en-US')} 条评价 ↗</a>`:''}
-   ${p.source&&p.source!==p.review?`<a href="${esc(p.source)}" ${external}>查看来源 ↗</a>`:''}</div>
+   ${p.source&&p.source!==p.review?`<a href="${esc(p.source)}" ${external}>查看来源 ↗</a>`:''}
+   <button class="hide-detail" onclick="hideCard(${id})">从当天推荐移除</button></div>
  </article>`
 }
 function pickVenue(id){
@@ -3448,7 +3838,7 @@ function journeyAdvice(r,text){
  if(q==='怎么去码头'&&r===regionsToExplore.culebra)return info(r.more)
  if(q==='怎么去码头'&&r===regionsToExplore.vieques)return info('从住宿区到 Ceiba 码头预留约 75–90 分钟车程，先订好往返船票和回程车。'+r.more)
  if(/^(附近吃什么|附近有什么吃的|有什么好吃的|吃什么|哪里吃饭)$/.test(q)){
-   const list=areaIDs(r).filter(id=>places[id].layer===0&&!(day===2&&id===30)).slice(0,3)
+   const list=visibleDeck(r,guideViews[day]).filter(id=>places[id].layer===0&&!(day===2&&id===30)).slice(0,3)
    return info(list.length?list.map(id=>shortTitle(places[id])+'，'+places[id].tags.slice(0,2).join('、')).join('。')+'。点地图上的餐厅可看地址和介绍。':'这片区域暂时没有收录餐厅，可以切回住宿附近看吃喝。')
  }
  return null
@@ -3474,32 +3864,53 @@ function closeMyPlan(){
 </script>
 <script data-file="journey-map.js">
 'use strict'
+// Each day's viewing position lives only as long as that tab. Editing cards
+// rebuilds the DOM, so keep the viewport independently of Leaflet's container.
+const areaViews=new WeakMap()
+function clearAreaView(view){areaViews.delete(view)}
 // Regional discovery is separate from the ordered route chosen by the traveler.
 function mountAreaMap(region,view,ids){
  const el=$('draft-map'),spots=ids.map(id=>places[id])
  const zones=view.zone<0?region.zones:[region.zones[view.zone]]
- let disposed=false,map,watch
+ const key=[view.key,view.zone,view.filter].join('/')
+ const previous=areaViews.get(view)
+ const fit={paddingTopLeft:[39,48],paddingBottomRight:[37,39],maxZoom:17}
+ let disposed=false,map,watch,zoneTap,bounds
  releasePreview=()=>{
    disposed=true
+   clearTimeout(zoneTap)
    watch?.disconnect()
    map?.remove()
    releasePreview=zoomVenue=()=>{}
  }
- function frame(){
-   const bounds=L.latLngBounds(spots)
-   if((view.zone<0&&!view.filter)||ids.length===1)for(const z of zones)bounds.extend(L.latLngBounds(z.shape))
-   if(view.focus!=null&&ids.includes(view.focus))map.setView(places[view.focus],view.focus===10?13:17,{animate:false})
-   else map.fitBounds(bounds,{paddingTopLeft:[39,48],paddingBottomRight:[37,39],maxZoom:17,animate:false})
+ function frame(animate=false){
+   const options={animate:animate&&map.options.zoomAnimation,duration:.42}
+   if(view.focus!=null&&ids.includes(view.focus))map.flyTo(places[view.focus],view.focus===10?13:17,options)
+   else map.flyToBounds(bounds,{...fit,...options})
  }
  withAtlas(el,()=>{
    if(disposed)return
-   map=L.map(el,{trackResize:typeof ResizeObserver==='undefined',attributionControl:false,zoomAnimation:false,fadeAnimation:false,scrollWheelZoom:false,zoomSnap:.25,minZoom:8,maxZoom:19})
-   frame()
+   bounds=L.latLngBounds(spots)
+   if((view.zone<0&&!view.filter)||ids.length<=1)for(const z of zones)bounds.extend(L.latLngBounds(z.shape))
+   map=travelMap(el,{trackResize:typeof ResizeObserver==='undefined',minZoom:8})
+   if(view.focus!=null&&!ids.includes(view.focus))view.focus=null
+   const sameView=previous?.key===key&&previous.focus===view.focus&&previous.size.equals(map.getSize())
+   const remember=()=>areaViews.set(view,{key,focus:view.focus,center:map.getCenter(),zoom:map.getZoom(),size:map.getSize()})
+   if(sameView&&ids.length)map.setView(previous.center,previous.zoom)
+   else frame()
+   remember()
+   map.on('moveend',remember)
    streetAtlas(map,spots)
+   // Wait for a second tap before committing to a zone. A double-tap on
+   // a colored polygon should zoom at that coordinate, just like the canvas.
+   map.on('dblclick movestart',()=>clearTimeout(zoneTap))
    region.zones.forEach((zone,i)=>{
      const distant=view.zone>=0&&view.zone!==i
      const block=L.polygon(zone.shape,{weight:1.8,color:palette[i],opacity:distant ? .22 : .84,fillOpacity:distant ? .04 : .24,lineJoin:'round',smoothFactor:.4}).addTo(map)
-     block.on('click',()=>browseZone(i))
+     block.on('click',()=>{
+       clearTimeout(zoneTap)
+       zoneTap=setTimeout(()=>browseZone(i),300)
+     })
      block.bindTooltip(zone.name,{sticky:true,className:'zone-name'})
    })
    houseLeaflet(map)
@@ -3509,16 +3920,17 @@ function mountAreaMap(region,view,ids){
    reset.setAttribute('aria-label','还原区域地图')
    reset.innerHTML=icon('enlarge')
    L.DomEvent.disableClickPropagation(reset)
-   reset.onclick=()=>{view.focus=null;frame();redraw()}
-   const redraw=paintVenues(map,region,view,spots)
-   zoomVenue=id=>{view.focus=id;frame();redraw()}
+   reset.onclick=()=>{view.focus=null;frame(true)}
+   paintVenues(map,region,view,spots,bounds)
+   zoomVenue=id=>{view.focus=id;frame(true)}
    if(typeof ResizeObserver!=='undefined'){
      let size=map.getSize()
      watch=new ResizeObserver(()=>{
        if(disposed||!el.isConnected||size.x===el.clientWidth&&size.y===el.clientHeight)return
-       map.invalidateSize({animate:false,pan:false})
+       const resized=Math.abs(el.clientWidth-size.x)>size.x*.2
+       map.invalidateSize({animate:false,pan:true})
        size=map.getSize()
-       frame()
+       if(resized)frame()
      })
      watch.observe(el)
    }
@@ -3526,17 +3938,18 @@ function mountAreaMap(region,view,ids){
 }
 // Offset crowded markers just enough to leave each venue independently tappable.
 // Fine leaders join the offset icons to the geographic anchors, never to one another.
-function paintVenues(map,region,view,spots){
+function paintVenues(map,region,view,spots,bounds){
  const leaders=L.layerGroup().addTo(map)
  const condensed=new Set(), groups=[]
- const expandZoom=map.getZoom()+.75
+ const visible=new Set(spots.map(p=>p.id))
  if(!view.filter&&view.zone===-1){
    region.zones.forEach((zone,index)=>{
-     if(zone.ids.length<5)return
+     const ids=zone.ids.filter(id=>visible.has(id))
+     if(ids.length<5)return
      // Leave two landmarks visible, with a separate button opening every pin in the block.
-     const featured=zone.ids.filter(id=>region.labels[id]).slice(0,2)
-     for(const id of zone.ids)if(featured.length<2&&!featured.includes(id))featured.push(id)
-     const extra=zone.ids.filter(id=>!featured.includes(id))
+     const featured=ids.filter(id=>region.labels[id]).slice(0,2)
+     for(const id of ids)if(featured.length<2&&!featured.includes(id))featured.push(id)
+     const extra=ids.filter(id=>!featured.includes(id))
      extra.forEach(id=>condensed.add(id))
      const p=L.latLngBounds(extra.map(id=>places[id])).getCenter()
      const title='展开'+zone.name+'的另外 '+extra.length+' 个地点'
@@ -3545,7 +3958,7 @@ function paintVenues(map,region,view,spots){
      const el=m.getElement()
      el.style.backgroundColor=palette[index]
      el.setAttribute('aria-label',title)
-     groups.push({p,el,group:true})
+     groups.push({p,el,group:true,color:palette[index]})
    })
  }
  const markers=spots.map(p=>{
@@ -3569,17 +3982,23 @@ function paintVenues(map,region,view,spots){
    if(home.x<19||home.y<22||home.x>w-19||home.y>h-22)reserved.push([w-106,0,w,46])
    else reserved.push([home.x-24,home.y-22,home.x+24,home.y+33])
    leaders.clearLayers()
-   const compact=groups.length>0&&map.getZoom()<expandZoom&&view.focus==null
+   const compact=groups.length>0&&view.focus==null&&map.getZoom()<map.getBoundsZoom(bounds,false,[76,87])+.75
    const busy=!compact&&spots.length>14
    const sorted=view.focus==null?markers:[...markers].sort((a,b)=>Number(b.p.id===view.focus)-Number(a.p.id===view.focus))
-   for(const {p,el,tag,group} of [...sorted,...groups]){
+   for(const marker of [...sorted,...groups]){
+     const {p,el,tag,group,color,offset}=marker
      el.hidden=group ? !compact : compact&&condensed.has(p.id)
      if(el.hidden)continue
      const at=map.latLngToContainerPoint(p),focus=!group&&view.focus===p.id
      el.classList.toggle('focused',focus)
      const off=at.x<0||at.y<0||at.x>w||at.y>h
-     el.style.visibility=off?'hidden':''
-     if(off)continue
+     // Let the map container clip offscreen icons. They'll re-enter during a
+     // pan instead of abruptly appearing once the user lifts their finger.
+     el.inert=off
+     if(off){
+       el.style.marginLeft=el.style.marginTop='-18px'
+       continue
+     }
      if(tag)tag.hidden=false
      const half=tag?Math.ceil(tag.offsetWidth/2):0
      let best=Infinity,x=at.x,y=at.y,show=false,box
@@ -3594,7 +4013,10 @@ function paintVenues(map,region,view,spots){
            const l=xx-width,r=xx+width,t=yy-20,b=yy+(label?39:20)
            if(l<1||r>w-1||t<0||b>h)continue
            const collide=reserved.some(([x1,y1,x2,y2])=>l<x2&&r>x1&&t<y2&&b>y1)
-           const cost=(collide?1000:0)+ring+(!label&&tag?2.2:0)
+           // For equally good positions keep a marker on the same side of
+           // its anchor across small zooms, even if screen rounding changed.
+           const motion=offset?Math.hypot(xx-at.x-offset.x,yy-at.y-offset.y):0
+           const cost=(collide?1000:0)+ring+(!label&&tag?2.2:0)+Math.min(.8,motion/100)
            if(cost<best){best=cost;x=xx;y=yy;show=label;box=[l,t,r,b]}
          }
        }
@@ -3602,10 +4024,11 @@ function paintVenues(map,region,view,spots){
      }
      if(box)reserved.push(box)
      if(tag)tag.hidden=!show
+     marker.offset={x:x-at.x,y:y-at.y}
      el.style.marginLeft=(x-at.x-18)+'px'
      el.style.marginTop=(y-at.y-18)+'px'
      if(x===at.x&&y===at.y)continue
-     const link={interactive:false,color:pinColor(region,p.id),weight:1.2,opacity:.86}
+     const link={interactive:false,color:color||pinColor(region,p.id),weight:1.2,opacity:.86}
      L.polyline([p,map.containerPointToLatLng([x,y])],link).addTo(leaders)
      L.circleMarker(p,{...link,radius:2.8,fillOpacity:1,fillColor:link.color,color:'#fff'}).addTo(leaders)
    }
@@ -3613,7 +4036,6 @@ function paintVenues(map,region,view,spots){
  map.on('moveend resize',layout)
  map.once('unload',()=>map.off('moveend resize',layout))
  layout()
- return layout
 }
 </script>
 <script data-file="trip.js">
@@ -4019,9 +4441,9 @@ const rows=list=>list.map(p=>`<article class="row" data-id="${p.id}">
 function modal(html){body.innerHTML=html;if(!dialog.open)dialog.showModal();dialog.scrollTop=0}
 function details(id){
  const p=places[id]
- modal(`${art(p.art)}<h2 id="detail-title">${p.name}</h2>${tags(p)}<p>${p.note}</p>
+ modal(`${art(p.art)}<h2 id="detail-title">${p.name}</h2>${tags(p)}<p>${esc(p.note)}</p>${reviewBlurb(p)}
   ${p.address?`<p>${address(p)}${p.approx?'（图钉为近似位置）':''}</p>`:''}
-  ${p.score?`<p class="rating"><a ${external} href="${p.review}">★ ${p.score.toFixed(1)} · ${p.count.toLocaleString('en-US')} 条 Google 评价 ↗</a><br>Wanderlog 收录 · 2026/12/13 查阅</p>`:''}
+  ${p.score?`<p class="rating"><a ${external} href="${p.review}">★ ${p.score.toFixed(1)} · ${p.count.toLocaleString('en-US')} 条 Google 评价 ↗</a><br>Wanderlog 收录 · 2026 年 12 月查阅</p>`:''}
   <div class="sheet-actions">
   <a class="action primary" ${external} href="${mapsURL(p)}">Google Maps ${icon('external')}</a>
   <button class="action" onclick="locate(${id})">地图定位</button>${heart(id)}${stopButton(id)}
@@ -4072,7 +4494,7 @@ function tabs(values,selected,key){
  return `<div class="filters">${values.map(([id,label])=>`<button class="pill" aria-pressed="${id===selected}" onclick="change('${key}',${id})">${label}</button>`).join('')}</div>`
 }
 function change(key,v){
- if(key==='day'){day=v;speaker=1;line=0}
+ if(key==='day'){$('toast').hidden=true;day=v;speaker=1;line=0}
  if(key==='mapDay'){mapDay=!!v;focusId=null}
  if(key==='area'){area=v;layer=-1;focusId=null}
  if(key==='layer'){layer=v;focusId=null}
@@ -4092,7 +4514,7 @@ function guide(){
  const order=(a,b)=>(b.score||0)-(a.score||0)||(b.count||0)-(a.count||0)
  $('main').innerHTML=`<div class="guide-head"><h1 class="title">${group===2?'三岛去处':'圣胡安指南'}</h1>
  <select aria-label="筛选区域" onchange="change('district',+this.value)">${['所有区域',...districts].map((s,i)=>`<option value="${i-1}" ${district===i-1?'selected':''}>${s}</option>`).join('')}</select></div>
- <div class="sections">${['吃喝逛 · 30','文化景点 · 13','更多去处'].map((s,i)=>`<button aria-pressed="${i===group}" onclick="change('group',${i})">${s}</button>`).join('')}</div>
+ <div class="sections">${[`吃喝逛 · ${indexed.filter(p=>p.guide&&p.layer!==6).length}`,`文化景点 · ${indexed.filter(p=>p.layer===6).length}`,'更多去处'].map((s,i)=>`<button aria-pressed="${i===group}" onclick="change('group',${i})">${s}</button>`).join('')}</div>
  ${group===1?'':tabs(controls,kind,'kind')}
  <input type="search" placeholder="搜索所有地点、特色菜、街区" aria-label="搜索所有地点" id="query">
  <div id="guide-count" aria-live="polite"></div><div class="grid" id="results"></div>`
@@ -4165,26 +4587,31 @@ function withAtlas(el,mount){
 function draw(list,focus,frame,route=false){
  withAtlas($('atlas'),()=>mountAtlas(list,focus,frame,route))
 }
+// Changing the basemap or reordering a route should keep the current view.
+let atlasView
 function mountAtlas(list,focus,frame,route){
  const status=text=>{if(live&&$('route-summary'))$('route-summary').textContent=text}
  const el=$('atlas')
  const b=L.latLngBounds(frame)
  const home=homeLocation()
  if(!focus&&(route||area===1)&&frame.some(p=>meterDistance(p,home)<1800))b.extend(home)
- const overview=page==='map'&&layer===-1&&area>=3&&!focus
+ const overview=!route&&page==='map'&&layer===-1&&area>=3&&!focus
  if(overview){
    const box=area===3?[[18.074,-65.58],[18.17,-65.275]]:[[18.28,-65.35],[18.354,-65.239]]
    b.extend(L.latLngBounds(box))
  }
- const center=focus?L.latLng(focus):b.getCenter()
+ const viewKey=JSON.stringify([route?day:null,route?null:area,focus?.id,frame.map(p=>p.id).sort(),el.clientWidth,el.clientHeight])
+ const savedView=atlasView?.key===viewKey?atlasView:null
+ const center=savedView?.center||(focus?L.latLng(focus):b.getCenter())
  const nw=L.CRS.EPSG3857.latLngToPoint(b.getNorthWest(),0)
  const se=L.CRS.EPSG3857.latLngToPoint(b.getSouthEast(),0)
  const fit=Math.log2(Math.min((el.clientWidth-(overview?20:84))/(se.x-nw.x),(el.clientHeight-92)/(se.y-nw.y)))
- const zoom=focus?18:Math.min(16,Math.max(7,Math.floor(fit*4)/4))
+ const zoom=savedView?.zoom??(focus?18:Math.min(16,Math.max(7,Math.floor(fit*4)/4)))
  let disposeGoogle,disposeRoute,leaf,live=true
  function fallback(){
    if(!live||leaf)return
-   const map=leaf=L.map(el,{zoomAnimation:false,fadeAnimation:false,zoomSnap:0.25,scrollWheelZoom:false,minZoom:7,maxZoom:19,attributionControl:false,maxBounds:[[17.62,-67.78],[18.86,-64.92]]})
+   const map=leaf=travelMap(el)
+   map.on('moveend',()=>{if(live)atlasView={key:viewKey,center:map.getCenter(),zoom:map.getZoom()}})
    map.setView(center,zoom)
    houseLeaflet(map)
    const attribution=L.control.attribution({prefix:false}).addTo(map)
@@ -4287,14 +4714,17 @@ const streetAtlas = (() => {
   ]
   function paint(map,canvas,pins){
     const size=map.getSize()
-    const w=size.x,h=size.y,d=Math.min(2,window.devicePixelRatio||1)
-    if(!w||!h)return
+    if(!size.x||!size.y)return
+    // Keep a gutter around the visible view so a short pan or zoom-out
+    // can use a transformed copy of the same drawing until the gesture ends.
+    const dx=Math.ceil(size.x*.25),dy=Math.ceil(size.y*.25)
+    const w=size.x+2*dx,h=size.y+2*dy,d=Math.min(2,window.devicePixelRatio||1)
     const z=map.getZoom(), center=projection.project(map.getCenter())
     const scale=map.options.crs.scale(z)/36000000
     const tx=w/2-(center.x-zero.x)/unit*scale, ty=h/2+(center.y-zero.y)/unit*scale
     canvas.width=w*d;canvas.height=h*d
     canvas.style.width=w+'px';canvas.style.height=h+'px'
-    L.DomUtil.setPosition(canvas,map.containerPointToLayerPoint([0,0]))
+    L.DomUtil.setPosition(canvas,map.containerPointToLayerPoint([-dx,-dy]))
     const ctx=canvas.getContext('2d')
     ctx.scale(d,d)
     ctx.lineJoin='round';ctx.lineCap='round'
@@ -4339,16 +4769,16 @@ const streetAtlas = (() => {
     }
     const used=[]
     for (const p of pins){
-      const {x,y}=map.latLngToContainerPoint(p)
+      const {x,y}=map.latLngToContainerPoint(p).add([dx,dy])
       if(!used.some(([l,t])=>Math.hypot(l+23-x,t+23-y)<46))used.push([x-23,y-23,x+24,y+24])
     }
-    used.push([5,5,43,74])
+    used.push([dx+5,dy+5,dx+43,dy+74])
     function labelAt(label,x,y,angle,font,color,limit=Infinity){
       ctx.font=font
       const length=ctx.measureText(label).width
       if(length>limit)return false
       const a=Math.abs(Math.cos(angle))*length/2+7,b=Math.abs(Math.sin(angle))*length/2+7
-      if(x-a<3||x+a>w-3||y-b<4||y+b>h-14||used.some(([l,t,r,u])=>l<x+a+2&&r>x-a-2&&t<y+b+2&&u>y-b-2))return false
+      if(x-a<dx+3||x+a>w-dx-3||y-b<dy+4||y+b>h-dy-14||used.some(([l,t,r,u])=>l<x+a+2&&r>x-a-2&&t<y+b+2&&u>y-b-2))return false
       used.push([x-a,y-b,x+a,y+b])
       ctx.save();ctx.translate(x,y);ctx.rotate(angle)
       ctx.textBaseline='middle';ctx.textAlign='center'
@@ -4358,11 +4788,11 @@ const streetAtlas = (() => {
     }
     for(const [lat,lng,name,min,max] of cities){
       if(z<min||z>max)continue
-      const {x,y}=map.latLngToContainerPoint([lat,lng])
+      const {x,y}=map.latLngToContainerPoint([lat,lng]).add([dx,dy])
       labelAt(name,x,y,0,'bold 13px Helvetica, Arial','#364e43')
     }
     const seen=new Set()
-    const bounds=L.bounds([0,0],[w,h])
+    const bounds=L.bounds([dx,dy],[w-dx,h-dy])
     labels.sort((a,b)=>(b.right-b.left+b.bottom-b.top)-(a.right-a.left+a.bottom-a.top))
     for(const {label,points} of labels){
       if(seen.has(label))continue
@@ -4402,21 +4832,77 @@ const streetAtlas = (() => {
     }
   }
   return (map,pins)=>{
-    const canvas=L.DomUtil.create('canvas','paper-streets',map.getPane('tilePane'))
-    let frame
+    const canvas=L.DomUtil.create('canvas','paper-streets leaflet-zoom-animated',map.getPane('tilePane'))
+    let frame,origin
     const redraw=()=>{
       frame=null
-      if(canvas.isConnected && map.getPane('mapPane'))paint(map,canvas,pins)
+      if(!canvas.isConnected||!map.getPane('mapPane'))return
+      const size=map.getSize()
+      const gutter=L.point(Math.ceil(size.x*.25),Math.ceil(size.y*.25))
+      origin={center:map.getCenter(),zoom:map.getZoom(),half:size.divideBy(2).add(gutter)}
+      paint(map,canvas,pins)
+    }
+    function transform({center=map.getCenter(),zoom=map.getZoom(),type}){
+      if(!origin)return
+      const scale=map.getZoomScale(zoom,origin.zoom)
+      const offset=map.project(origin.center,zoom).subtract(map.project(center,zoom))
+      const size=map.getSize(),half=origin.half.multiplyBy(scale)
+      const corner=size.divideBy(2).add(offset).subtract(half)
+      L.DomUtil.setTransform(canvas,map.containerPointToLayerPoint(corner),scale)
+      if(type==='zoomanim'){
+        cancelAnimationFrame(frame)
+        frame=null
+        return
+      }
+      const end=corner.add(half.multiplyBy(2))
+      if(corner.x>0||corner.y>0||end.x<size.x||end.y<size.y||scale>2)schedule()
     }
     const schedule=()=>{if(!frame)frame=requestAnimationFrame(redraw)}
-    map.on('move resize viewreset',schedule)
+    map.on('move zoomanim',transform)
+    map.on('moveend resize viewreset',schedule)
     map.once('unload',()=>{
-      map.off('move resize viewreset',schedule)
+      map.off('move zoomanim',transform)
+      map.off('moveend resize viewreset',schedule)
       cancelAnimationFrame(frame)
     })
     redraw()
   }
 })()
+
+// Deliberate map interactions enable the wheel. A page scroll passing over
+// an idle map remains a page scroll; trackpad pinches always zoom the map.
+function travelMap(el,options={}){
+  const animate=!matchMedia('(prefers-reduced-motion: reduce)').matches
+  const map=L.map(el,{
+    zoomAnimation:animate,fadeAnimation:false,inertia:animate,
+    zoomSnap:.125,zoomDelta:.5,bounceAtZoomLimits:false,
+    scrollWheelZoom:false,wheelDebounceTime:80,wheelPxPerZoomLevel:170,
+    minZoom:7,maxZoom:19,maxBounds:[[17.62,-67.78],[18.86,-64.92]],
+    maxBoundsViscosity:.7,attributionControl:false,...options
+  })
+  const wheel=map.scrollWheelZoom
+  let active=false
+  function enable(){active=true}
+  function leave(){active=false;wheel.disable()}
+  function guard(e){
+    if(active||e.ctrlKey||e.metaKey)wheel.enable()
+    else wheel.disable()
+  }
+  el.addEventListener('pointerdown',enable,true)
+  el.addEventListener('pointerleave',leave)
+  el.addEventListener('wheel',guard,{capture:true,passive:true})
+  el.setAttribute('aria-description','双指缩放，或点按地图后滚轮缩放')
+  map.once('unload',()=>{
+    // Leaflet 1.9.4 leaves a debounced wheel event and its 250ms transition
+    // fallback pending after remove(). Neither may touch a replaced pane.
+    clearTimeout(wheel._timer)
+    map._animatingZoom=false
+    el.removeEventListener('pointerdown',enable,true)
+    el.removeEventListener('pointerleave',leave)
+    el.removeEventListener('wheel',guard,true)
+  })
+  return map
+}
 </script>
 <script data-file="route-data.js">
 // © OpenStreetMap contributors · ODbL 1.0 · tools/walks.py

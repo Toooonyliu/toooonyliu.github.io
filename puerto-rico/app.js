@@ -64,9 +64,9 @@ const rows=list=>list.map(p=>`<article class="row" data-id="${p.id}">
 function modal(html){body.innerHTML=html;if(!dialog.open)dialog.showModal();dialog.scrollTop=0}
 function details(id){
  const p=places[id]
- modal(`${art(p.art)}<h2 id="detail-title">${p.name}</h2>${tags(p)}<p>${p.note}</p>
+ modal(`${art(p.art)}<h2 id="detail-title">${p.name}</h2>${tags(p)}<p>${esc(p.note)}</p>${reviewBlurb(p)}
   ${p.address?`<p>${address(p)}${p.approx?'（图钉为近似位置）':''}</p>`:''}
-  ${p.score?`<p class="rating"><a ${external} href="${p.review}">★ ${p.score.toFixed(1)} · ${p.count.toLocaleString('en-US')} 条 Google 评价 ↗</a><br>Wanderlog 收录 · 2026/12/13 查阅</p>`:''}
+  ${p.score?`<p class="rating"><a ${external} href="${p.review}">★ ${p.score.toFixed(1)} · ${p.count.toLocaleString('en-US')} 条 Google 评价 ↗</a><br>Wanderlog 收录 · 2026 年 12 月查阅</p>`:''}
   <div class="sheet-actions">
   <a class="action primary" ${external} href="${mapsURL(p)}">Google Maps ${icon('external')}</a>
   <button class="action" onclick="locate(${id})">地图定位</button>${heart(id)}${stopButton(id)}
@@ -117,7 +117,7 @@ function tabs(values,selected,key){
  return `<div class="filters">${values.map(([id,label])=>`<button class="pill" aria-pressed="${id===selected}" onclick="change('${key}',${id})">${label}</button>`).join('')}</div>`
 }
 function change(key,v){
- if(key==='day'){day=v;speaker=1;line=0}
+ if(key==='day'){$('toast').hidden=true;day=v;speaker=1;line=0}
  if(key==='mapDay'){mapDay=!!v;focusId=null}
  if(key==='area'){area=v;layer=-1;focusId=null}
  if(key==='layer'){layer=v;focusId=null}
@@ -137,7 +137,7 @@ function guide(){
  const order=(a,b)=>(b.score||0)-(a.score||0)||(b.count||0)-(a.count||0)
  $('main').innerHTML=`<div class="guide-head"><h1 class="title">${group===2?'三岛去处':'圣胡安指南'}</h1>
  <select aria-label="筛选区域" onchange="change('district',+this.value)">${['所有区域',...districts].map((s,i)=>`<option value="${i-1}" ${district===i-1?'selected':''}>${s}</option>`).join('')}</select></div>
- <div class="sections">${['吃喝逛 · 30','文化景点 · 13','更多去处'].map((s,i)=>`<button aria-pressed="${i===group}" onclick="change('group',${i})">${s}</button>`).join('')}</div>
+ <div class="sections">${[`吃喝逛 · ${indexed.filter(p=>p.guide&&p.layer!==6).length}`,`文化景点 · ${indexed.filter(p=>p.layer===6).length}`,'更多去处'].map((s,i)=>`<button aria-pressed="${i===group}" onclick="change('group',${i})">${s}</button>`).join('')}</div>
  ${group===1?'':tabs(controls,kind,'kind')}
  <input type="search" placeholder="搜索所有地点、特色菜、街区" aria-label="搜索所有地点" id="query">
  <div id="guide-count" aria-live="polite"></div><div class="grid" id="results"></div>`
@@ -210,26 +210,31 @@ function withAtlas(el,mount){
 function draw(list,focus,frame,route=false){
  withAtlas($('atlas'),()=>mountAtlas(list,focus,frame,route))
 }
+// Changing the basemap or reordering a route should keep the current view.
+let atlasView
 function mountAtlas(list,focus,frame,route){
  const status=text=>{if(live&&$('route-summary'))$('route-summary').textContent=text}
  const el=$('atlas')
  const b=L.latLngBounds(frame)
  const home=homeLocation()
  if(!focus&&(route||area===1)&&frame.some(p=>meterDistance(p,home)<1800))b.extend(home)
- const overview=page==='map'&&layer===-1&&area>=3&&!focus
+ const overview=!route&&page==='map'&&layer===-1&&area>=3&&!focus
  if(overview){
    const box=area===3?[[18.074,-65.58],[18.17,-65.275]]:[[18.28,-65.35],[18.354,-65.239]]
    b.extend(L.latLngBounds(box))
  }
- const center=focus?L.latLng(focus):b.getCenter()
+ const viewKey=JSON.stringify([route?day:null,route?null:area,focus?.id,frame.map(p=>p.id).sort(),el.clientWidth,el.clientHeight])
+ const savedView=atlasView?.key===viewKey?atlasView:null
+ const center=savedView?.center||(focus?L.latLng(focus):b.getCenter())
  const nw=L.CRS.EPSG3857.latLngToPoint(b.getNorthWest(),0)
  const se=L.CRS.EPSG3857.latLngToPoint(b.getSouthEast(),0)
  const fit=Math.log2(Math.min((el.clientWidth-(overview?20:84))/(se.x-nw.x),(el.clientHeight-92)/(se.y-nw.y)))
- const zoom=focus?18:Math.min(16,Math.max(7,Math.floor(fit*4)/4))
+ const zoom=savedView?.zoom??(focus?18:Math.min(16,Math.max(7,Math.floor(fit*4)/4)))
  let disposeGoogle,disposeRoute,leaf,live=true
  function fallback(){
    if(!live||leaf)return
-   const map=leaf=L.map(el,{zoomAnimation:false,fadeAnimation:false,zoomSnap:0.25,scrollWheelZoom:false,minZoom:7,maxZoom:19,attributionControl:false,maxBounds:[[17.62,-67.78],[18.86,-64.92]]})
+   const map=leaf=travelMap(el)
+   map.on('moveend',()=>{if(live)atlasView={key:viewKey,center:map.getCenter(),zoom:map.getZoom()}})
    map.setView(center,zoom)
    houseLeaflet(map)
    const attribution=L.control.attribution({prefix:false}).addTo(map)

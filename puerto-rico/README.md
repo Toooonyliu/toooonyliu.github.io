@@ -9,11 +9,13 @@
 修改 `tools/page.html`、脚本、样式或插画后，运行 `python3 tools/build.py` 并提交生成的 `index.html`。用 `python3 tools/build.py --check` 检查发布文件是否同步。浏览器先显示行程，再解析插画和地图。离线时保留内置街区地图和本地规划，在线预报和外部导航需要网络。用 `node --test tools/journey.test.mjs` 检查路线、地点和快捷提问。
 
 - `app.js` 保存旅伴和交互逻辑。`heads.webp` 中依次是蛙、鹦鹉、海龟。旅伴资料中的 portrait 决定头像。
-- `places.js` 以固定数字 ID 关联行程与本地收藏。内置地点只在末尾添加。每条指南记录包含来源和查阅时的资料，Google 评分来自 Wanderlog 转引（2026 年 12 月 13 日查阅）。书店 Librería Laberinto 使用官网地址和近似坐标。票价、开放时间和预报请出发前复核。
+- `places.js` 以固定数字 ID 关联行程与本地收藏。内置地点只在末尾添加。每条指南记录包含来源和查阅时的资料，Google 评分来自 Wanderlog 转引（2026 年 12 月查阅）。票价、开放时间和预报请出发前复核。
 - `paper.webp` 和 `objects.webp` 各有 16 个图标。`art` 从 0 起按行编号。
 - `journey-data.js` 的 `dayIdeas` 为 15–20 日提供默认浏览区域。为兼容原先的本地路线，索引 0 留空，15 日仍使用索引 1。雨林团改期待回复，暂未分配日期。
 - `journey.js` 和 `journey.css` 提供换区、筛选与可滑动的地点详情卡。插画来自 `journeys.webp`、`activities.webp` 和 `shore.webp`。每个日期的区域偏好保存在当前浏览器。
 - `journey-map.js` 在首页绘制彩色街区和可点选的地点。色块仅供探索，细线指回图钉在地图上的实际位置。点开聚合数字或放大地图可查看密集区域的其他地点。浏览不会改动已选路线。点“加入我的路线”后，可在“我的路线”中手动排序或移除。
+- `deck.js` 提供地点卡编辑、按日和区域隔离的隐藏列表与排序，以及分区说明。主图仅显示筛选和编辑后的图钉，指南、收藏和已选路线独立保留。编辑状态使用浏览器存储 `pr-guide-decks-v1`。色块按道路、岸线、出入口、特色和交通方式划分。只有标出具体起点和终点的步行示例使用本地路网估时，按每分钟 75 米计算。
+- `reviews.js` 记录单条 Google 用户评价的中文意译，保留来源、可查的署名和日期。大多根据 Wanderlog 展示的 Google 原评整理，Los Pinos 引用 Placejoys 的 Google 评价转载。街区、交通或活动的关联点评使用 `subject` 标出原始评价对象。无可核实评价时仅展示地图链接。未调用付费 Places API。
 - `trip.js` 提供每日对话界面。`local-plan.js` 按规则从指南中选点，支持“帮我规划老城路线”“去掉第二站”“加一个酒吧”等短句。默认使用本地规则。提议保存在内存中，只有在 suggestions.js 弹窗中接受调整后才写入路线。
 - `home.js` 在全部地图标注住宿街区，解锁后可查看民宿。sky.webp 的 9 格插画包括天气和民宿。
 - `weather.js` 以波多黎各日期获取美国国家气象局预报，必要时使用 Open-Meteo。页首只显示所选日期的圣胡安天气，点击可展开比较四地预报。缓存 15 分钟。断网时保留地点编辑和路线功能。
@@ -22,7 +24,7 @@
 
 ## 地图数据
 
-[Leaflet 1.9.4](https://leafletjs.com/) 的授权见 leaflet-LICENSE。插画模式由 `atlas.js` 在本地绘制，在老圣胡安、市区、V 岛、C 岛与部分雨林区域提供较细街道。主岛其余区域主要展示干道。标准街道模式在线读取 OpenStreetMap 瓦片。请遵守 [瓦片使用政策](https://operations.osmfoundation.org/policies/tiles/)，不批量抓取瓦片。
+[Leaflet 1.9.4](https://leafletjs.com/) 的授权见 leaflet-LICENSE。插画模式由 `atlas.js` 在本地绘制，在老圣胡安、市区、V 岛、C 岛与部分雨林区域提供较细街道。主岛其余区域主要展示干道。触屏用双指缩放。桌面可以点一下地图再滚动，或直接按住 Ctrl / ⌘ 滚动。标准街道模式在线读取 OpenStreetMap 瓦片。请遵守 [瓦片使用政策](https://operations.osmfoundation.org/policies/tiles/)，不批量抓取瓦片。
 
 `streets.js` 和 `route-data.js` 为 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 的衍生数据库，依据 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 开放。源数据来自 [Geofabrik Puerto Rico](https://download.geofabrik.de/north-america/us/puerto-rico.html)。可用下列命令在本地重新提取、简化并编码道路、海岸线和选定街区的建筑。
 

@@ -7,12 +7,18 @@ function readStore(key,fallback){
   try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}
 }
 let hintTimer
-function hint(label){
+function hint(label,undo){
  const node=document.getElementById('toast')
  if(!node)return
  clearTimeout(hintTimer)
  node.hidden=false;node.textContent=label
- hintTimer=setTimeout(()=>{node.hidden=true},2800)
+ if(undo){
+   const action=document.createElement('button')
+   action.textContent='撤销'
+   action.onclick=()=>{node.hidden=true;undo()}
+   node.append(action)
+ }
+ hintTimer=setTimeout(()=>{node.hidden=true},undo?5500:2800)
 }
 function saveStore(key,value){
  try{localStorage.setItem(key,JSON.stringify(value))}

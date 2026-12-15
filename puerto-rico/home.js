@@ -25,7 +25,7 @@ function homeOverlay(container,adapter,adding=false){
  back.className='house-back';back.type='button';back.textContent='返回原图';back.hidden=true
  container.append(badge,back)
  const text=badge.lastElementChild, leader=badge.firstElementChild
- let resume=null
+ let resume=null,offset=[0,0]
  const label=()=>flightAccess.home()?'民宿':'住宿区'
  function position(){
    if(!container.isConnected)return
@@ -47,6 +47,10 @@ function homeOverlay(container,adapter,adding=false){
    }
    text.textContent=label()
    // Keep numbered stops clickable even when the house and restaurant share a block.
+   if(adapter.moving?.()){
+     badge.style.left=(x+offset[0])+'px';badge.style.top=(y+offset[1])+'px'
+     return
+   }
    const box=container.getBoundingClientRect()
    const others=[...container.querySelectorAll('.pin:not([hidden])')].map(p=>{
      const rect=p.getBoundingClientRect()
@@ -61,6 +65,7 @@ function homeOverlay(container,adapter,adding=false){
      const cost=(blocked?10000:0)+collision*750+r
      if(cost<best){dx=xx;dy=yy;best=cost}
    }
+   offset=[dx,dy]
    badge.style.left=(x+dx)+'px';badge.style.top=(y+dy)+'px'
    if(adapter.leader){
      // Draw beneath map labels so the line never crosses a word.
@@ -95,7 +100,7 @@ function homeOverlay(container,adapter,adding=false){
  }
  window.addEventListener('trip-home-changed',onAccess)
  schedule()
- return {schedule,remove:()=>{
+ return {schedule,badge,remove:()=>{
    window.removeEventListener('trip-home-changed',onAccess)
    cancelAnimationFrame(raf);badge.remove();back.remove()
  }}
@@ -103,15 +108,37 @@ function homeOverlay(container,adapter,adding=false){
 function houseLeaflet(map,adding=false){
  const onDraft=map.getContainer().id==='draft-map'
  const connector=onDraft&&L.polyline([],{interactive:false,color:'#ae462b',weight:1.6}).addTo(map)
+ let moving=false
  const view=homeOverlay(map.getContainer(),{
+   moving:()=>moving,
    leader:onDraft?pos=>connector.setLatLngs(pos?[homeLocation(),map.containerPointToLatLng(pos)]:[]):null,
    project:p=>map.latLngToContainerPoint(p),
    view:()=>({center:map.getCenter(),zoom:map.getZoom()}),
    set:(c,z)=>map.setView(c,z,{animate:false})
  },adding)
- map.on('move resize zoomend',view.schedule)
+ // During the CSS zoom Leaflet emits only the target, not intermediate
+ // frames. Move the home badge with its underlying street and pins.
+ function zoom({center,zoom}){
+   const {badge}=view
+   if(badge.classList.contains('house-away'))return
+   const origin=map.latLngToContainerPoint(homeLocation())
+   const target=map.project(homeLocation(),zoom).subtract(map.project(center,zoom)).add(map.getSize().divideBy(2))
+   const shift=target.subtract(origin)
+   badge.style.transition='left .25s cubic-bezier(0,0,.25,1), top .25s cubic-bezier(0,0,.25,1)'
+   badge.style.left=(parseFloat(badge.style.left)+shift.x)+'px'
+   badge.style.top=(parseFloat(badge.style.top)+shift.y)+'px'
+ }
+ function start(){moving=true}
+ function settle(){
+   moving=false
+   view.badge.style.transition=''
+   view.schedule()
+ }
+ map.on('movestart',start).on('zoomanim',zoom).on('moveend',settle)
+ map.on('move resize',view.schedule)
  map.once('unload',()=>{
-   map.off('move resize zoomend',view.schedule)
+   map.off('movestart',start).off('zoomanim',zoom).off('moveend',settle)
+   map.off('move resize',view.schedule)
    view.remove()
  })
 }

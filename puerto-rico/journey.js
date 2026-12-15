@@ -24,7 +24,7 @@ function thumbnail(key){
 const regionPrefs=readStore('pr-areas-v1',{})
 const guideViews=dayIdeas.map((fallback,i)=>({
  key:fallback&&Object.hasOwn(regionsToExplore,regionPrefs?.[i])?regionPrefs[i]:fallback,
- zone:-1,filter:0,focus:null
+ dayIndex:i,zone:-1,filter:0,focus:null
 }))
 const optionFor=(i=day)=>regionsToExplore[guideViews[i]?.key]
 const areaIDs=region=>region.zones.flatMap(z=>z.ids)
@@ -33,7 +33,7 @@ let releasePreview=()=>{},zoomVenue=()=>{}
 const titles={15:'El Morro',67:'San Cristóbal',68:'美洲博物馆',69:'波多黎各美术馆',45:'Condado 泻湖',10:'El Yunque',11:'Laguna Grande',83:'Mamacita’s',37:'Isabel II 码头',38:'Dewey 码头',36:'Ceiba 码头',0:'Café Manolín',21:'MADMi',1:'Princesa',22:'Duffy’s',29:'Dinghy Dock',79:'Los Pinos Café',82:'Walmart San Juan'}
 const shortTitle=p=>titles[p.id]||p.name.split(' | ')[0]
 const placeScene=p=>({
-  10:'rain',11:'kayak',24:'kayak',45:'manatee',31:'reef',35:'sunset',33:'harbor',83:'shrimp',29:'fish',19:'crafts',20:'crafts',53:'crafts',27:'harbor',85:'shoes',
+  10:'rain',11:'kayak',24:'kayak',45:'manatee',31:'reef',35:'sunset',33:'harbor',83:'shrimp',29:'fish',19:'crafts',20:'crafts',53:'crafts',87:'crafts',27:'harbor',85:'shoes',
   17:'mural',15:'fort',67:'fort',36:'terminal',37:'boat',38:'boat',43:'cafe',55:'cafe',
   63:'cafe',84:'iced',64:'tacos',30:'tacos',69:'gallery',68:'gallery',21:'gallery',50:'rain',51:'tower',
   78:'shuttle',86:'shuttle',18:'beach',32:'beach',26:'beach',34:'beach',13:'beach',28:'beach',25:'reef'
@@ -43,9 +43,9 @@ function guideImage(p){
  return pic?thumbnail(pic):`<span class="activity-image souvenir">${art(p.art)}</span>`
 }
 function shownIDs(region,view){
- const ids=view.zone===-1?areaIDs(region):region.zones[view.zone].ids
+ const zone=region.zones[view.zone]
  const {layers}=guideFilters[view.filter]
- return ids.filter(id=>!layers||layers.includes(places[id].layer))
+ return visibleDeck(region,view).filter(id=>(!zone||zone.ids.includes(id))&&(!layers||layers.includes(places[id].layer)))
 }
 function zonesMenu(){
  const keys=Object.keys(regionsToExplore)
@@ -59,25 +59,33 @@ function zonesMenu(){
 }
 function chooseRegion(key){
  if(!Object.hasOwn(regionsToExplore,key))return
+ clearAreaView(guideViews[day])
  dialog.close()
  Object.assign(guideViews[day],{key,zone:-1,filter:0,focus:null})
  saveStore('pr-areas-v1',guideViews.map(v=>v.key))
  $('scene').innerHTML=scene()
  updateJourney()
 }
-function browseZone(index){
+function browseZone(index,select=false){
+ clearAreaView(guideViews[day])
  const view=guideViews[day]
- Object.assign(view,{zone:view.zone===index?-1:index,filter:0,focus:null})
+ Object.assign(view,{zone:!select&&view.zone===index?-1:index,filter:0,focus:null})
  updateJourney()
 }
 function filterSpots(index){
+ clearAreaView(guideViews[day])
  Object.assign(guideViews[day],{filter:index,focus:null})
  updateJourney()
 }
-function updateJourney(){
+function updateJourney(preserve=false){
+ const scroll=preserve?['.card-strip','.spot-types','.zone-tabs'].map(q=>{
+   const el=document.querySelector(q);return [q,el.scrollLeft,el.scrollTop]
+ }):[]
+ if(!preserve)$('toast').hidden=true
  releasePreview()
  $('journey').outerHTML=journeyCard()
  mountJourney()
+ for(const [q,x,y] of scroll)document.querySelector(q)?.scrollTo({left:x,top:y,behavior:'instant'})
  if(!stops().length){
    const qs=questionsFor(day)
    document.querySelectorAll('.suggest button').forEach((b,k)=>b.textContent=qs[k])
@@ -87,8 +95,8 @@ function updateJourney(){
 function rainNotice(){
  modal(`<h2 id="detail-title">雨林团 · 改期待回复</h2>
  <p>15 日下午才落地，赶不上原场次。新日期、时间和集合点都还没确认，暂时不用赶去集合。</p>
- <p>等向导回复后再确认鞋款、接送和水位。想提前问防滑鞋库存，可以点开下面两家店。</p>
- ${planChips([[82,'Walmart'],[85,'Humberto Vidal']])}
+ <p>等向导回复后再确认鞋款、接送和水位。下方有 Walmart 鞋部的地址和电话，库存需另行确认。</p>
+ ${planChips([[82,'Walmart']])}
  <div class="sheet-actions"><button class="action primary" onclick="chooseRegion('rain')">看看雨林区域 ${icon('next')}</button></div>`)
 }
 function journeyCard(){
@@ -98,7 +106,7 @@ function journeyCard(){
  const sample=v.zone===-1?areaIDs(r):r.zones[v.zone].ids
  const filters=guideFilters.map((f,i)=>!f.layers||sample.some(id=>f.layers.includes(places[id].layer))?
   `<button aria-pressed="${i===v.filter}" onclick="filterSpots(${i})">${f.name}</button>`:'').join('')
- const routeCount=stops().length
+ const routeCount=stops().length,hiddenCount=deckFor(r,v).hidden.size
  const extras=[...(r.extra||[]).map(id=>[id,shortTitle(places[id])]),...(r.links||[])]
  return `<section id="journey" aria-label="12 月 ${14+day} 日自由选点">
    ${day===1?`<button class="rain-update" onclick="rainNotice()">${art(12)}雨林团 · 改期待回复 ${icon('next')}</button>`:''}
@@ -106,21 +114,27 @@ function journeyCard(){
     <h1><button onclick="zonesMenu()" class="switch-region" aria-haspopup="dialog" aria-label="切换区域，当前${r.title}">${r.title}<small>${r.area}</small><span>换区${icon('next')}</span></button></h1>
     <button class="view-plan" onclick="showMyPlan()">${icon('map')}我的路线 <b>${routeCount}</b></button>
    </div>
-   <div class="zone-tabs" role="group" aria-label="聚焦彩色区域">
+   <div class="zone-pane"><div class="zone-tabs" role="group" aria-label="聚焦彩色区域">
     <button onclick="browseZone(-1)" aria-pressed="${v.zone===-1}">全区</button>
     ${r.zones.map((z,i)=>`<button aria-pressed="${v.zone===i}" onclick="browseZone(${i})" style="--tint:${palette[i]}"><i></i>${z.name}</button>`).join('')}
    </div>
+   ${areaLegend(r,v)}</div>
    <div id="draft-map" aria-label="${r.title}地点地图"></div>
    <div class="discover">
-    <div class="spot-types" role="group" aria-label="地点类别">${filters}</div>
+    <div class="discover-bar">
+     <div class="spot-types" role="group" aria-label="地点类别">${filters}</div>
+     <button class="edit-cards" aria-label="编辑推荐卡片，已隐藏 ${hiddenCount} 张" onclick="editCards()">${icon('edit')}编辑${hiddenCount?`<b>${hiddenCount}</b>`:''}</button>
+    </div>
     <div class="card-strip" role="group" aria-label="推荐地点">
      ${ids.map(id=>{
        const p=places[id],chosen=stops().includes(id)
-       return `<button class="activity-card" data-stop="${id}" onclick="openVenue(${id})" aria-haspopup="dialog">
+       return `<div class="card-slot"><button class="activity-card" data-stop="${id}" onclick="openVenue(${id})" aria-haspopup="dialog">
         ${guideImage(p)}${chosen?`<span class="picked">${icon('check')}</span>`:''}
         <strong>${esc(shortTitle(p))}</strong>
-        <span class="card-venue" style="--tint:${pinColor(r,id)}"><i></i>${esc(venueTag(p))}</span></button>`
+        <span class="card-venue" style="--tint:${pinColor(r,id)}"><i></i>${esc(venueTag(p))}</span></button>
+        <button class="hide-card" title="从当天推荐移除" aria-label="从当天推荐移除 ${esc(p.name)}" onclick="hideCard(${id})">${icon('close')}</button></div>`
      }).join('')}
+     ${ids.length?'':`<button class="empty-deck" onclick="editCards()">当前筛选下的卡片均已隐藏。<b>恢复卡片 ↗</b></button>`}
     </div>
    </div>
    <div class="area-tip"><p>${r.tip}</p>
@@ -139,7 +153,8 @@ function mountJourney(){
  const rail=document.querySelector('.card-strip')
  rail.onkeydown=e=>{
   if(!['ArrowLeft','ArrowRight'].includes(e.key))return
-  const cards=[...rail.children], k=cards.indexOf(e.target)
+  const cards=[...rail.querySelectorAll('.activity-card')], k=cards.indexOf(e.target)
+  if(k<0)return
   e.preventDefault()
   cards[k+(e.key==='ArrowLeft'?-1:1)]?.focus()
  }
@@ -152,6 +167,7 @@ function venueSlide(id){
   <div class="place-intro"><div><small>${esc(p.area)} · ${layers[p.layer]}</small><h3>${esc(p.name)}</h3></div>${heart(id)}</div>
   ${tags(p)}
   <p>${esc(p.note)}</p>
+  ${reviewBlurb(p)}
   <a class="activity-address" href="${esc(mapsURL(p))}" ${external}>${icon('map')}<span>${esc(p.address||p.area)}${p.approx?'（区域参考）':''}</span>${icon('external')}</a>
   <div class="activity-actions">
    <button class="action primary pick-venue" onclick="pickVenue(${id})" ${!chosen&&stops().length>=8?'disabled':''}>${chosen?'移出我的路线':stops().length>=8?'路线已满':'＋ 加入我的路线'}</button>
@@ -161,7 +177,8 @@ function venueSlide(id){
   <div class="day-links"><a href="${esc(mapsURL(p))}" ${external}>Google Maps ↗</a>
    ${links.map(planLink).join('')}
    ${p.score?`<a href="${esc(p.review)}" ${external}>★ ${p.score.toFixed(1)} · ${p.count.toLocaleString('en-US')} 条评价 ↗</a>`:''}
-   ${p.source&&p.source!==p.review?`<a href="${esc(p.source)}" ${external}>查看来源 ↗</a>`:''}</div>
+   ${p.source&&p.source!==p.review?`<a href="${esc(p.source)}" ${external}>查看来源 ↗</a>`:''}
+   <button class="hide-detail" onclick="hideCard(${id})">从当天推荐移除</button></div>
  </article>`
 }
 function pickVenue(id){
@@ -231,7 +248,7 @@ function journeyAdvice(r,text){
  if(q==='怎么去码头'&&r===regionsToExplore.culebra)return info(r.more)
  if(q==='怎么去码头'&&r===regionsToExplore.vieques)return info('从住宿区到 Ceiba 码头预留约 75–90 分钟车程，先订好往返船票和回程车。'+r.more)
  if(/^(附近吃什么|附近有什么吃的|有什么好吃的|吃什么|哪里吃饭)$/.test(q)){
-   const list=areaIDs(r).filter(id=>places[id].layer===0&&!(day===2&&id===30)).slice(0,3)
+   const list=visibleDeck(r,guideViews[day]).filter(id=>places[id].layer===0&&!(day===2&&id===30)).slice(0,3)
    return info(list.length?list.map(id=>shortTitle(places[id])+'，'+places[id].tags.slice(0,2).join('、')).join('。')+'。点地图上的餐厅可看地址和介绍。':'这片区域暂时没有收录餐厅，可以切回住宿附近看吃喝。')
  }
  return null

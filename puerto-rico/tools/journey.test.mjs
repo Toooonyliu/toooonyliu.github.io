@@ -3,12 +3,12 @@ import {runInNewContext} from 'node:vm'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-const source=['places.js','journey-data.js','journey.js','flights.js'].map(file=>
+const source=['places.js','journey-data.js','reviews.js','deck.js','journey.js','flights.js'].map(file=>
   readFileSync(new URL('../'+file,import.meta.url),'utf8')
 ).join('\n')
 const {regionsToExplore,dayIdeas,optionFor,areaIDs,shownIDs,guideFilters,places,
-       flightPanel,dayLinks,questionsFor,journeyAdvice,venueTag,palette}=runInNewContext(
-  source+'\n;({regionsToExplore,dayIdeas,optionFor,areaIDs,shownIDs,guideFilters,places,flightPanel,dayLinks,questionsFor,journeyAdvice,venueTag,palette})',
+       flightPanel,dayLinks,questionsFor,journeyAdvice,venueTag,palette,reviewNotes,deckFor,deckEdits,deckName}=runInNewContext(
+  source+'\n;({regionsToExplore,dayIdeas,optionFor,areaIDs,shownIDs,guideFilters,places,flightPanel,dayLinks,questionsFor,journeyAdvice,venueTag,palette,reviewNotes,deckFor,deckEdits,deckName})',
   {readStore:(_key,fallback)=>fallback,paperSky:()=>'',icon:()=>'',day:2,wantsRouteProposal:()=>false}
 )
 
@@ -38,10 +38,13 @@ for(const [key,r] of Object.entries(regionsToExplore)){
     const all=areaIDs(r)
     assert.equal(new Set(all).size,all.length)
     assert.ok(r.zones.length>=2&&r.zones.length<=palette.length)
-    assert.ok(r.title&&r.area&&r.tip)
+    assert.ok(r.title&&r.area&&r.tip&&r.overview)
     for(const link of r.links||[])assert.equal(new URL(dayLinks[link][1]).protocol,'https:')
     for(const [i,{name,ids,shape}] of r.zones.entries()){
       assert.ok(name&&ids.length&&shape.length>=3)
+      const z=r.zones[i]
+      assert.ok(z.why&&z.mode&&z.feature)
+      if(z.walk)assert.ok(z.walk.length===2&&z.walk.every(id=>z.ids.includes(id)))
       for(const id of ids){
         const p=places[id]
         assert.equal(p.id,id)
@@ -69,4 +72,41 @@ test('Culebra restaurants and beaches can be explored without a proposed order',
   }
   assert.match(journeyAdvice(c,'附近吃什么').reply,/Mamacita/)
   assert.doesNotMatch(journeyAdvice(c,'附近吃什么').reply,/Zaco/)
+})
+
+test('Every recommended card has a distinct sourced review or attributed local experience',()=>{
+  const guideIDs=new Set(Object.values(regionsToExplore).flatMap(areaIDs))
+  const seen=new Set()
+  for(const id of guideIDs){
+    const note=reviewNotes[id]
+    assert.ok(note?.text?.length>10,places[id].name)
+    assert.ok(!seen.has(note.url))
+    seen.add(note.url)
+    const url=new URL(note.url)
+    assert.equal(url.protocol,'https:')
+    if(id===79)assert.equal(url.host,'los-pinos-cafe-calle-loiza.placejoys.com')
+    else {
+      assert.ok(note.author&&note.date)
+      assert.equal(url.host,'www.google.com')
+      assert.ok(url.pathname.startsWith('/maps/reviews/'))
+    }
+  }
+  for(const id of [11,14,17,33,36,37,38,39,45])assert.ok(reviewNotes[id].subject)
+})
+
+test('Hiding and reordering cards survives filtering and stays scoped to a day and region',()=>{
+  const r=regionsToExplore.culebra
+  const view={dayIndex:2,key:'culebra',zone:-1,filter:0}
+  const key=deckName(view)
+  try{
+    deckEdits[key]={order:[83,32,32,500,2],hidden:[31,38,500]}
+    const deck=deckFor(r,view)
+    assert.deepEqual([...deck.hidden],[31,38])
+    assert.deepEqual([...shownIDs(r,view)].slice(0,3),[83,32,35])
+    assert.deepEqual([...shownIDs(r,{...view,zone:0,filter:2})],[32,35])
+    assert.deepEqual(shownIDs(r,{...view,dayIndex:4}),areaIDs(r))
+    assert.deepEqual(shownIDs(regionsToExplore.ocean,{...view,key:'ocean'}),areaIDs(regionsToExplore.ocean))
+    deckEdits[key].hidden=areaIDs(r)
+    assert.equal(shownIDs(r,view).length,0)
+  }finally{delete deckEdits[key]}
 })
